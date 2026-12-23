@@ -1,6 +1,6 @@
 # MIXORA - Journal de session (à relire pour reprendre le contexte)
 
-Dernière mise à jour : 23/12/2026 (soir) — J1 et J2 réalisés.
+Dernière mise à jour : 23/12/2026 (soir) — J1 à J3 réalisés (socle, admin de base, catalogue boutique/rayon).
 
 ## Projet
 - Boutique e-commerce MIXORA (Porto-Novo, Bénin) - site cliente mobile-first + administration.
@@ -31,7 +31,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 et J2 réalisés.
 - PHP : toujours `C:\xampp\php\php.exe` (8.2.12). Artisan : `cd boutique & C:\xampp\php\php.exe artisan ...`.
 
 ## État actuel (23/12/2026)
-**J1 et J2 du plan sont faits** (socle + design system + admin de base). 31 tests PHPUnit passent, build Vite OK, pages vérifiées en HTTP via Apache.
+**J1 à J3 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres). 43 tests PHPUnit passent, build Vite OK, pages vérifiées en HTTP via Apache.
 
 ### Application (`boutique/`)
 - Laravel 12.12.2 (framework 12.78.0), `.env` configuré (MySQL `mixora`, `APP_NAME=MIXORA`, `APP_URL=http://localhost/Projet_Mixora/boutique/public`, timezone `Africa/Porto-Novo`, locale `fr`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `MAIL_MAILER=log`). `config/app.php` lit `APP_TIMEZONE`.
@@ -44,7 +44,8 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 et J2 réalisés.
 - Composants Blade : `x-icon` (jeu d'icônes SVG maison), `x-product-card`, `x-ui.button`, `x-ui.input`, `x-ui.textarea`, `x-ui.badge`, `x-ui.card`, `x-ui.alert`, `x-ui.empty-state`, `x-ui.modal` (Alpine, événements `open-modal`/`close-modal`), `x-ui.toast`, `x-ui.pagination`, `x-admin.sidebar`.
 - **Layout client** (`resources/views/layouts/client.blade.php`) : bandeau infos, header sticky (menu, logo MIXORA, panier), drawer mobile Alpine, nav bureau, bouton WhatsApp flottant, footer 4 colonnes, bottom nav mobile (Accueil, Boutique, Panier, Compte), bandeau cookies.
 - **Accueil** (`resources/views/client/home.blade.php`) : recherche, bannière « Mille envies, une seule adresse. », carte infos (horaires, zones, livraison offerte), 6 rayons avec monogrammes, nouveautés (4 colonnes bureau / 2 mobile), bloc WhatsApp, 3 engagements. Ne montre que les rayons visibles et les produits visibles dont le rayon est visible.
-- **Pages** : `/pages/{slug}` (contenu + encart « Document de travail » sur les pages légales). Pages provisoires « bientôt » (`ComingSoonController`) : `/boutique`, `/panier`, `/compte`, `/suivre-ma-commande` (à remplacer à J3–J12).
+- **Pages** : `/pages/{slug}` (contenu + encart « Document de travail » sur les pages légales). Pages provisoires « bientôt » (`ComingSoonController`) : `/panier`, `/compte`, `/suivre-ma-commande` (à remplacer à J5–J12).
+- **Catalogue J3** (`ShopController`, vue `client/shop/index.blade.php`) : `/boutique` et `/rayon/{slug}` (404 si rayon masqué) ; recherche `q` sur nom + description (LIKE), tri `tri` = nouveautés (nouveautés d'abord puis plus récents) / prix croissant / prix décroissant, filtres rayon (chips + `?rayon=slug` accepté sur `/boutique`), « en stock uniquement » (`stock=1`), prix min/max (`prix_min`, `prix_max`), pagination 20 avec query string conservée ; états vides (recherche, filtres, rayon vide) ; produit épuisé affiché avec badge « Épuisé ». Seuls les produits visibles des rayons visibles sont listés. Lien loupe dans le header vers la recherche (`/boutique#recherche`). Liens des rayons de l'accueil → `/rayon/{slug}`.
 - **Admin** (`/admin`) : layout avec sidebar vert émeraude (éléments à venir grisés : Produits J8, Commandes J9), topbar mobile, toasts, footer.
   - Connexion (`admin/login`) : verrouillage 60 s après 5 échecs (RateLimiter), refus des comptes client/inactifs, « se souvenir de moi », déconnexion.
   - Tableau de bord : 8 KPI (nouvelles commandes, commandes du jour, CA jour/mois, panier moyen, produits en ligne, stock faible, ruptures), dernières commandes, stock à surveiller, produits les plus vendus, raccourcis — avec états vides.
@@ -52,7 +53,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 et J2 réalisés.
   - Réglages du magasin : identité, contact/WhatsApp, adresse/horaires/boutique ouverte, seuils livraison offerte & stock faible, moyens de paiement, réseaux sociaux. Validation FR, cache invalidé à l'enregistrement.
   - Permissions : propriétaire = tout ; gestionnaire = dashboard + rayons (403 sur réglages) ; lecteur = dashboard seulement (403 ailleurs) ; cliente = renvoyée au login admin.
 - `public/storage` lié à `storage/app/public` (`php artisan storage:link`).
-- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminSettingsTest` — **31 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
+- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminSettingsTest`, `ShopTest` — **43 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
 - `boutique/README.md` réécrit (installation, comptes, rôles, structure, commandes).
 
 ### Comptes et URL
@@ -79,7 +80,8 @@ npm run build
 
 ## Plan de développement V1 (20 jours ouvrés)
 - J1-J2 socle Laravel + design system + admin de base — **FAIT**
-- J3-J4 catalogue (accueil dynamique/stylée, page rayon, recherche, tri, fiche produit)
+- J3 accueil et boutique (grille, rayon, recherche, tri, filtres, pagination 20) — **FAIT**
+- J4 fiche produit (galerie, quantité, similaires, ajout panier session, WhatsApp, SEO/OG) — en cours
 - J5-J7 panier + commande + suivi (jalon J7)
 - J8-J11 administration complète (produits, commandes, stock, clientes, exports) — jalon J11
 - J12 comptes clientes
@@ -92,10 +94,10 @@ npm run build
 - J19 performance + compatibilité
 - J20 mise en ligne + formation + livraison
 
-## Prochaines étapes (J3)
-1. `ProductController` côté client : `/boutique` (grille 20/page, filtres rayon, recherche nom/description, tri nouveautés / prix croissant / décroissant), `/rayon/{category}` et `/produit/{product}` (fiche produit avec galerie, stock, WhatsApp).
-2. Remplacer les pages provisoires `ComingSoonController` pour `shop.index` (garder `cart`, `account`, `orders.track` en provisoire jusqu'à J5/J7/J12).
-3. Ajouter un bouton « Ajouter au panier » (branché au panier à J5) sur la fiche produit et les cartes.
+## Prochaines étapes (J4)
+1. Fiche produit `/produit/{slug}` : galerie jusqu'à 5 photos, prix/ancien prix, stock, quantité max = stock, description, produits similaires, bouton WhatsApp pré-rempli, meta/OG par page.
+2. Panier en session (`App\Support\Cart`) + `POST /panier/ajouter` + compteur dans le header ; page `/panier` complète à J5.
+3. Ajouter au panier depuis les cartes produits et la fiche produit ; lien des cartes vers la fiche produit.
 4. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
 
 ## Points en attente avec la cliente

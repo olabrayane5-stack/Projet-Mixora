@@ -87,7 +87,7 @@
                 <div class="mt-3 grid grid-cols-3 gap-3 sm:grid-cols-6">
                     @foreach ($categories as $category)
                         <a
-                            href="{{ route('shop.index') }}?rayon={{ $category->slug }}"
+                            href="{{ route('shop.category', $category) }}"
                             class="flex flex-col items-center gap-2 rounded-xl border border-line bg-white px-2 py-4 text-center transition hover:border-emerald-brand hover:shadow-soft"
                         >
                             @if ($category->image)

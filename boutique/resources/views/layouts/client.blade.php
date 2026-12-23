@@ -63,6 +63,22 @@
 
             <div class="flex flex-none items-center gap-2">
                 <a
+                    href="{{ route('shop.index') }}#recherche"
+                    class="inline-flex h-10 w-10 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:hidden"
+                    aria-label="Rechercher un produit"
+                    title="Rechercher"
+                >
+                    <x-icon name="search" class="h-4 w-4" />
+                </a>
+                <a
+                    href="{{ route('shop.index') }}#recherche"
+                    class="hidden h-10 w-10 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:inline-flex"
+                    aria-label="Rechercher un produit"
+                    title="Rechercher"
+                >
+                    <x-icon name="search" class="h-4 w-4" />
+                </a>
+                <a
                     href="{{ route('cart.index') }}"
                     class="relative inline-flex h-10 items-center gap-2 rounded-[9px] border border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-cream"
                     aria-label="Voir mon panier{{ $cartCount > 0 ? ' ('.$cartCount.' article'.($cartCount > 1 ? 's' : '').')' : '' }}"

@@ -1,0 +1,138 @@
+<?php
+
+namespace App\Http\Controllers\Client;
+
+use App\Http\Controllers\Controller;
+use App\Models\Category;
+use App\Models\Product;
+use Illuminate\Contracts\View\View;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+
+class ShopController extends Controller
+{
+    /**
+     * Tris proposés sur la boutique (clé = valeur du paramètre « tri »).
+     *
+     * @var array<string, string>
+     */
+    private const SORTS = [
+        'nouveautes' => 'Nouveautés',
+        'prix-asc' => 'Prix croissant',
+        'prix-desc' => 'Prix décroissant',
+    ];
+
+    private const PER_PAGE = 20;
+
+    /**
+     * Boutique globale : tous les rayons, avec filtre éventuel par « ?rayon=slug ».
+     */
+    public function index(Request $request): View
+    {
+        $category = null;
+        $rayon = trim((string) $request->query('rayon', ''));
+
+        if ($rayon !== '') {
+            $category = Category::query()->visible()->where('slug', $rayon)->first();
+        }
+
+        return $this->listing($request, $category);
+    }
+
+    /**
+     * Page d'un rayon (/rayon/{slug}).
+     */
+    public function category(Request $request, Category $category): View
+    {
+        abort_unless($category->is_visible, 404);
+
+        return $this->listing($request, $category);
+    }
+
+    private function listing(Request $request, ?Category $category): View
+    {
+        $q = trim((string) $request->query('q', ''));
+        $q = mb_substr($q, 0, 80);
+
+        $tri = (string) $request->query('tri', 'nouveautes');
+        if (! array_key_exists($tri, self::SORTS)) {
+            $tri = 'nouveautes';
+        }
+
+        $inStock = $request->boolean('stock');
+        $minPrice = $this->price((string) $request->query('prix_min', ''));
+        $maxPrice = $this->price((string) $request->query('prix_max', ''));
+
+        $query = Product::query()
+            ->visible()
+            ->whereHas('category', fn (Builder $sub) => $sub->visible())
+            ->with(['category', 'images']);
+
+        if ($category !== null) {
+            $query->where('category_id', $category->id);
+        }
+
+        if ($q !== '') {
+            $query->where(function (Builder $sub) use ($q): void {
+                $sub->where('name', 'like', '%'.$q.'%')
+                    ->orWhere('description', 'like', '%'.$q.'%');
+            });
+        }
+
+        if ($inStock) {
+            $query->where('stock', '>', 0);
+        }
+
+        if ($minPrice !== null) {
+            $query->where('price', '>=', $minPrice);
+        }
+
+        if ($maxPrice !== null) {
+            $query->where('price', '<=', $maxPrice);
+        }
+
+        match ($tri) {
+            'prix-asc' => $query->orderBy('price')->orderBy('name'),
+            'prix-desc' => $query->orderByDesc('price')->orderBy('name'),
+            default => $query->orderByDesc('is_new')->orderByDesc('created_at')->orderByDesc('id'),
+        };
+
+        $products = $query
+            ->paginate(self::PER_PAGE)
+            ->withQueryString();
+
+        $categories = Category::query()
+            ->visible()
+            ->ordered()
+            ->get();
+
+        return view('client.shop.index', [
+            'category' => $category,
+            'categories' => $categories,
+            'products' => $products,
+            'q' => $q,
+            'tri' => $tri,
+            'sortOptions' => self::SORTS,
+            'inStock' => $inStock,
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
+            'hasActiveFilters' => $q !== '' || $inStock || $minPrice !== null || $maxPrice !== null || $tri !== 'nouveautes',
+        ]);
+    }
+
+    /**
+     * Transforme une saisie de prix en entier positif (ou null si vide / invalide).
+     */
+    private function price(string $value): ?int
+    {
+        $value = trim($value);
+
+        if ($value === '' || ! is_numeric($value)) {
+            return null;
+        }
+
+        $amount = (int) round((float) $value);
+
+        return $amount >= 0 ? $amount : null;
+    }
+}

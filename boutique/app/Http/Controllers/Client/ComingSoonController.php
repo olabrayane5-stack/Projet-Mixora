@@ -11,14 +11,6 @@ use Illuminate\Contracts\View\View;
  */
 class ComingSoonController extends Controller
 {
-    public function shop(): View
-    {
-        return $this->soon(
-            'La boutique arrive bientôt',
-            "Les rayons, la recherche et les fiches produits seront disponibles à l'étape J3-J4 du plan de développement."
-        );
-    }
-
     public function cart(): View
     {
         return $this->soon(

@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Client\ComingSoonController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\PageController;
+use App\Http\Controllers\Client\ShopController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,8 +19,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/pages/{page}', [PageController::class, 'show'])->name('pages.show');
 
-// Pages du parcours client à venir (remplacées aux étapes J3 à J12 du plan).
-Route::get('/boutique', [ComingSoonController::class, 'shop'])->name('shop.index');
+// Catalogue (J3-J4).
+Route::get('/boutique', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/rayon/{category}', [ShopController::class, 'category'])->name('shop.category');
+
+// Pages du parcours client à venir (remplacées aux étapes J4 à J12 du plan).
 Route::get('/panier', [ComingSoonController::class, 'cart'])->name('cart.index');
 Route::get('/compte', [ComingSoonController::class, 'account'])->name('account.index');
 Route::get('/suivre-ma-commande', [ComingSoonController::class, 'track'])->name('orders.track');

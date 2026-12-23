@@ -30,10 +30,12 @@ class HomeTest extends TestCase
         $response->assertSee('Ouvert 08h - 21h');
         $response->assertSee('Livraison offerte dès 25 000 FCFA');
 
-        // Les 6 rayons sont affichés.
+        // Les 6 rayons sont affichés et pointent vers leur page.
         foreach (['Beauté', 'Maison', 'Cuisine', 'Électro', 'Kids', 'Mode'] as $name) {
             $response->assertSee($name);
         }
+        $response->assertSee(route('shop.category', 'beaute'), false);
+        $response->assertSee(route('shop.index'), false);
 
         // Les zones de livraison sont affichées.
         $response->assertSee('Porto-Novo');
@@ -68,6 +70,7 @@ class HomeTest extends TestCase
         $response->assertOk();
         $response->assertDontSee('Produit caché');
         $response->assertDontSee('Rayon Invisible');
+        $response->assertDontSee(route('shop.category', 'rayon-invisible'), false);
         $response->assertSee('Crème éclat visage');
         $response->assertSee('Ventilateur rechargeable');
     }

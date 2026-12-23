@@ -32,6 +32,22 @@ J18     Corrections 2 + polissage UX
 J19     Performance + compatibilite + finalisation
 J20     Mise en ligne + formation + livraison
 
+Suivi d'avancement (regle 22) :
+[x] J1-J2   Socle technique + design system + admin de base
+[x] J3      Accueil et boutique (rayons, recherche, tri, filtres, pagination 20)
+[ ] J4      Fiche produit
+[ ] J5-J7   Panier + commande + suivi
+[ ] J8-J11  Administration complete
+[ ] J12     Comptes clientes
+[ ] J13     Pages de contenu + WhatsApp + SEO meta
+[ ] J14     Paiements + emails + PDF recu
+[ ] J15     Qualite, securite, tests automatises
+[ ] J16     Contenus reels + recette interne
+[ ] J17     Recette cliente 1 + corrections
+[ ] J18     Corrections 2 + polissage UX
+[ ] J19     Performance + compatibilite + finalisation
+[ ] J20     Mise en ligne + formation + livraison
+
 ================================================================
 1. J1 - SOCLE TECHNIQUE
 ================================================================
