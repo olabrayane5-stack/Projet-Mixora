@@ -69,10 +69,12 @@ Implémentation : colonne `users.role` (enum `App\Enums\UserRole`), middleware `
 - `app/Http/Middleware/` : `EnsureUserIsAdmin`, `EnsureUserHasPermission`.
 - `resources/views/layouts/` : `client.blade.php` (header, drawer, bottom nav, footer, WhatsApp, cookies) et `admin.blade.php` (sidebar, topbar, toasts).
 - `resources/views/components/` : `product-card`, `icon`, `checkout/stepper`, `ui/button`, `ui/input`, `ui/textarea`, `ui/badge`, `ui/card`, `ui/alert`, `ui/empty-state`, `ui/modal`, `ui/toast`, `ui/pagination`, `admin/sidebar`.
-- `resources/views/client/` : `home`, `shop/index` (boutique + rayon), `products/show` (fiche produit), `cart/index` (panier), `checkout/info` + `checkout/payment` + `checkout/review` (tunnel de commande), `pages/show`, `soon`.
+- `resources/views/client/` : `home`, `shop/index` (boutique + rayon), `products/show` (fiche produit), `cart/index` (panier), `checkout/info` + `checkout/payment` + `checkout/confirmation` (tunnel de commande), `orders/track` (suivi), `pages/show`, `soon`.
+- `resources/views/mail/` : emails HTML de confirmation cliente et d'alerte nouvelle commande.
+- `app/Services/CreateOrder.php` : enregistrement transactionnel d'une commande (stock verrouillé, référence du jour, lignes à prix figés, mouvements de stock).
 - `resources/css/app.css` : design system Tailwind v4 (`@theme` : couleurs, polices, ombre, rayon).
 - `database/seeders/` : réglages, 6 rayons, 3 zones, pages légales, 2 admins, 14 produits de démonstration.
-- `tests/Feature/` : accueil, authentification admin, permissions, rayons, réglages, boutique/rayon (recherche, tri, filtres, pagination), fiche produit, panier (session, page, quantités, annulation), tunnel de commande (validation, zones, paiements actifs, aperçu WhatsApp).
+- `tests/Feature/` : accueil, authentification admin, permissions, rayons, réglages, boutique/rayon (recherche, tri, filtres, pagination), fiche produit, panier (session, page, quantités, annulation), tunnel de commande (validation, zones, paiements actifs), enregistrement des commandes (stock, prix figés, référence, emails), suivi de commande.
 
 ## Commandes courantes
 
@@ -98,7 +100,9 @@ npm run build
 ## Avancement
 
 Voir `../docs/JOURNAL_SESSION.md` et le plan `../maquettes/finales/PLAN_DEVELOPPEMENT_V1.txt`.
-J1–J5 sont réalisés (socle, design system, admin de base, catalogue boutique/rayon avec recherche/tri/filtres,
+J1–J6 sont réalisés (socle, design system, admin de base, catalogue boutique/rayon avec recherche/tri/filtres,
 fiche produit avec galerie, produits similaires, WhatsApp pré-rempli et ajout au panier en session,
-panier complet avec quantités/annulation/livraison estimée et tunnel de commande : infos, paiement, aperçu WhatsApp) ;
-la suite commence à J6 (enregistrement réel des commandes, confirmation et emails).
+panier complet avec quantités/annulation/livraison estimée, tunnel de commande infos/paiement,
+enregistrement transactionnel des commandes avec référence CMD-AAAAMMJJ-XXXX, page de confirmation,
+suivi par référence + téléphone et emails cliente/magasin) ;
+la suite commence à J7 (retouches du parcours, reçu PDF et démo cliente).

@@ -8,6 +8,7 @@ use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ComingSoonController;
 use App\Http\Controllers\Client\HomeController;
+use App\Http\Controllers\Client\OrderTrackingController;
 use App\Http\Controllers\Client\PageController;
 use App\Http\Controllers\Client\ProductController;
 use App\Http\Controllers\Client\ShopController;
@@ -34,16 +35,19 @@ Route::post('/panier/restaurer', [CartController::class, 'restore'])->name('cart
 Route::patch('/panier/{product}', [CartController::class, 'update'])->whereNumber('product')->name('cart.update');
 Route::delete('/panier/{product}', [CartController::class, 'destroy'])->whereNumber('product')->name('cart.remove');
 
-// Commande (J5 : interface + session ; enregistrement réel de la commande à J6).
+// Commande (J5-J6) : infos, paiement, enregistrement réel et confirmation.
 Route::get('/commander', [CheckoutController::class, 'index'])->name('checkout.index');
 Route::post('/commander/infos', [CheckoutController::class, 'storeInfo'])->name('checkout.info');
 Route::get('/commander/paiement', [CheckoutController::class, 'payment'])->name('checkout.payment');
 Route::post('/commander/paiement', [CheckoutController::class, 'confirm'])->name('checkout.confirm');
-Route::get('/commander/confirmation', [CheckoutController::class, 'review'])->name('checkout.review');
+Route::get('/commander/confirmation', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 
-// Pages du parcours client à venir (remplacées aux étapes J7 et J12 du plan).
+// Suivi de commande sans compte (J6) : référence + téléphone.
+Route::get('/suivre-ma-commande', [OrderTrackingController::class, 'index'])->name('orders.track');
+Route::post('/suivre-ma-commande', [OrderTrackingController::class, 'search'])->name('orders.track.search');
+
+// Page à venir : compte cliente (J12).
 Route::get('/compte', [ComingSoonController::class, 'account'])->name('account.index');
-Route::get('/suivre-ma-commande', [ComingSoonController::class, 'track'])->name('orders.track');
 
 /*
 |--------------------------------------------------------------------------

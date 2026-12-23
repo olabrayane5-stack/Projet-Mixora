@@ -92,7 +92,7 @@ class CheckoutTest extends TestCase
             ->assertSessionHas('warning', 'Votre panier est vide.');
 
         $this->get(route('checkout.payment'))->assertRedirect(route('cart.index'));
-        $this->get(route('checkout.review'))->assertRedirect(route('cart.index'));
+        $this->get(route('checkout.confirmation'))->assertRedirect(route('home'));
 
         $this->post(route('checkout.info'), $this->infoPayload())->assertRedirect(route('cart.index'));
         $this->post(route('checkout.confirm'), ['payment_method' => 'mtn_momo'])->assertRedirect(route('cart.index'));
@@ -106,7 +106,7 @@ class CheckoutTest extends TestCase
         $this->withSession([Cart::SESSION_KEY => [$creme->id => 1]])
             ->get(route('checkout.index'))
             ->assertRedirect(route('cart.index'))
-            ->assertSessionHas('warning', 'Votre panier est vide.');
+            ->assertSessionHas('warning', 'Aucun produit de votre panier n\'est disponible pour le moment. Retirez les articles indisponibles avant de commander.');
     }
 
     public function test_step_one_shows_the_form_stepper_and_summary(): void
@@ -361,57 +361,4 @@ class CheckoutTest extends TestCase
         $this->assertArrayNotHasKey('payment_method', session(CheckoutController::SESSION_KEY));
     }
 
-    public function test_confirming_the_payment_method_leads_to_the_whatsapp_review(): void
-    {
-        $session = $this->checkoutSession();
-
-        $this->withSession($session)
-            ->post(route('checkout.confirm'), ['payment_method' => 'mtn_momo'])
-            ->assertRedirect(route('checkout.review'))
-            ->assertSessionHasNoErrors();
-
-        $this->assertSame('mtn_momo', session(CheckoutController::SESSION_KEY)['payment_method']);
-
-        $review = $this->get(route('checkout.review'));
-
-        $review->assertOk();
-        $review->assertSee('Merci Adjoa !');
-        $review->assertSee('Votre commande n\'est pas encore enregistrée', false);
-        $review->assertSee('Confirmer ma commande sur WhatsApp');
-        $review->assertSee('wa.me/22990000000', false);
-        $review->assertSee('Bonjour%20MIXORA', false);
-        $review->assertSee('MTN MoMo');
-        $review->assertSee('Livraison — Porto-Novo');
-        $review->assertSee('16 500 FCFA');
-        $review->assertSee('Retour à la boutique');
-        $review->assertSee(route('checkout.payment'), false);
-        $review->assertSee(route('checkout.index'), false);
-        // Aucune commande n'est encore enregistrée en base (J6).
-        $this->assertDatabaseCount('orders', 0);
-    }
-
-    public function test_review_requires_a_payment_method_and_keeps_the_customer_name(): void
-    {
-        $session = $this->checkoutSession();
-
-        $this->withSession($session)
-            ->get(route('checkout.review'))
-            ->assertRedirect(route('checkout.payment'))
-            ->assertSessionHas('warning');
-
-        $pickup = $this->checkoutSession();
-        $pickup[CheckoutController::SESSION_KEY]['mode'] = 'pickup';
-        $pickup[CheckoutController::SESSION_KEY]['zone_id'] = null;
-
-        $this->withSession($pickup)
-            ->post(route('checkout.confirm'), ['payment_method' => 'in_store'])
-            ->assertRedirect(route('checkout.review'));
-
-        $this->get(route('checkout.review'))
-            ->assertOk()
-            ->assertSee('Retrait%20en%20magasin%20%28Porto-Novo%2C%20B%C3%A9nin%29', false)
-            ->assertSee('En magasin')
-            ->assertSee('Gratuit')
-            ->assertSee('15 500 FCFA');
-    }
 }

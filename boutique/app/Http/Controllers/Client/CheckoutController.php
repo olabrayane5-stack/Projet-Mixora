@@ -4,8 +4,13 @@ namespace App\Http\Controllers\Client;
 
 use App\Enums\OrderMode;
 use App\Enums\PaymentMethod;
+use App\Exceptions\OrderNotCreatedException;
 use App\Http\Controllers\Controller;
+use App\Mail\NewOrderMail;
+use App\Mail\OrderConfirmationMail;
+use App\Models\Order;
 use App\Models\Zone;
+use App\Services\CreateOrder;
 use App\Support\Cart;
 use App\Support\Format;
 use App\Support\Store;
@@ -13,18 +18,20 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 /**
- * Tunnel de commande — interface J5 : étape 1 (informations), étape 2 (paiement)
- * et aperçu de confirmation. Les informations sont conservées en session ;
- * l'enregistrement réel de la commande (base, stock, emails) arrive à J6.
+ * Tunnel de commande : étape 1 (informations), étape 2 (paiement),
+ * puis enregistrement réel de la commande et page de confirmation.
  */
 class CheckoutController extends Controller
 {
     public const SESSION_KEY = 'checkout';
+
+    public const LAST_ORDER_KEY = 'last_order_id';
 
     /**
      * Étape 1 — informations de la cliente, mode de réception, zone et adresse.
@@ -34,7 +41,7 @@ class CheckoutController extends Controller
         $lines = $this->payableLines();
 
         if ($lines === []) {
-            return redirect()->route('cart.index')->with('warning', 'Votre panier est vide.');
+            return $this->emptyCartRedirect();
         }
 
         $checkout = $this->checkoutData();
@@ -89,7 +96,7 @@ class CheckoutController extends Controller
     public function storeInfo(Request $request): RedirectResponse
     {
         if ($this->payableLines() === []) {
-            return redirect()->route('cart.index')->with('warning', 'Votre panier est vide.');
+            return $this->emptyCartRedirect();
         }
 
         $rawPhone = (string) $request->input('phone', '');
@@ -160,7 +167,7 @@ class CheckoutController extends Controller
         $lines = $this->payableLines();
 
         if ($lines === []) {
-            return redirect()->route('cart.index')->with('warning', 'Votre panier est vide.');
+            return $this->emptyCartRedirect();
         }
 
         $checkout = $this->storedCheckout();
@@ -204,14 +211,14 @@ class CheckoutController extends Controller
     }
 
     /**
-     * Étape 2 (POST) — valide le moyen de paiement puis affiche l'aperçu de confirmation.
+     * Étape 2 (POST) — valide le moyen de paiement puis enregistre réellement la commande.
      */
-    public function confirm(Request $request): RedirectResponse
+    public function confirm(Request $request, CreateOrder $createOrder): RedirectResponse
     {
         $lines = $this->payableLines();
 
         if ($lines === []) {
-            return redirect()->route('cart.index')->with('warning', 'Votre panier est vide.');
+            return $this->emptyCartRedirect();
         }
 
         $checkout = $this->storedCheckout();
@@ -246,57 +253,61 @@ class CheckoutController extends Controller
             'payment_method' => 'moyen de paiement',
         ]);
 
-        Session::put(self::SESSION_KEY, array_merge($checkout, [
-            'payment_method' => $validated['payment_method'],
-        ]));
+        $method = PaymentMethod::from($validated['payment_method']);
 
-        return redirect()->route('checkout.review');
+        try {
+            $result = $createOrder->handle($checkout, $method, $request->user()?->id);
+        } catch (OrderNotCreatedException $exception) {
+            return redirect()->route('cart.index')->with('error', $exception->getMessage());
+        }
+
+        $order = $result['order'];
+
+        // Panier et informations de commande consommés : la commande existe en base.
+        Cart::clear();
+        Session::forget(self::SESSION_KEY);
+        Session::put(self::LAST_ORDER_KEY, $order->id);
+
+        $store = Store::info();
+        Mail::to($store['email'])->send(new NewOrderMail($order));
+
+        if ($order->email) {
+            Mail::to($order->email)->send(new OrderConfirmationMail($order));
+        }
+
+        $redirect = redirect()->route('checkout.confirmation')
+            ->with('success', 'Votre commande '.$order->reference.' a été enregistrée.');
+
+        if ($result['adjustments'] !== []) {
+            $redirect->with('warning', implode(' ', $result['adjustments']));
+        }
+
+        return $redirect;
     }
 
     /**
-     * Étape 3 — aperçu de confirmation (enregistrement définitif à J6) + message WhatsApp pré-rempli.
+     * Étape 3 — confirmation (maquette 07) : référence, récapitulatif et bouton WhatsApp pré-rempli.
      */
-    public function review(): View|RedirectResponse
+    public function confirmation(): View|RedirectResponse
     {
-        $lines = $this->payableLines();
+        $orderId = (int) Session::get(self::LAST_ORDER_KEY);
+        $order = $orderId > 0 ? Order::query()->with(['items', 'zone'])->find($orderId) : null;
 
-        if ($lines === []) {
-            return redirect()->route('cart.index')->with('warning', 'Votre panier est vide.');
+        if ($order === null) {
+            return redirect()->route('home')->with('warning', 'Aucune commande récente à afficher.');
         }
 
-        $checkout = $this->storedCheckout();
-
-        if ($checkout === null) {
-            return redirect()->route('checkout.index')
-                ->with('warning', 'Merci de renseigner vos informations avant de confirmer votre commande.');
-        }
-
-        $method = PaymentMethod::tryFrom((string) ($checkout['payment_method'] ?? ''));
-
-        if ($method === null) {
-            return redirect()->route('checkout.payment')->with('warning', 'Choisissez votre moyen de paiement.');
-        }
-
-        $zone = $this->resolveZone($checkout);
-
-        if ($checkout['mode'] === OrderMode::Delivery->value && $zone === null) {
-            return redirect()->route('checkout.index')
-                ->with('warning', 'Votre zone de livraison n\'est plus disponible. Merci de la choisir à nouveau.');
-        }
-
-        $summary = $this->summary($lines, $checkout['mode'], $zone);
         $store = Store::info();
 
-        $whatsappMessage = $this->buildWhatsappMessage($lines, $checkout, $zone, $summary, $method);
+        $whatsappMessage = 'Bonjour '.$store['name'].', je viens de passer la commande '.$order->reference
+            .' d\'un montant de '.Format::fcfa($order->total)
+            .' ('.$order->payment_method->label().'). Je souhaite confirmer mon paiement. Merci !';
 
-        return view('client.checkout.review', [
-            'lines' => $lines,
-            'checkout' => $checkout,
-            'zone' => $zone,
-            'summary' => $summary,
-            'method' => $method,
-            'firstName' => Str::before(trim($checkout['name']), ' '),
+        return view('client.checkout.confirmation', [
+            'order' => $order,
+            'firstName' => Str::before(trim($order->customer_name), ' '),
             'whatsappConfirmUrl' => Format::whatsapp($store['whatsapp'], $whatsappMessage),
+            'trackingUrl' => route('orders.track', ['reference' => $order->reference]),
         ]);
     }
 
@@ -308,6 +319,19 @@ class CheckoutController extends Controller
     private function payableLines(): array
     {
         return array_values(array_filter(Cart::items(), fn (array $line) => $line['available']));
+    }
+
+    /**
+     * Retour au panier quand rien n'est commandable : message adapté si le panier
+     * contient seulement des articles indisponibles.
+     */
+    private function emptyCartRedirect(): RedirectResponse
+    {
+        $message = Cart::raw() === []
+            ? 'Votre panier est vide.'
+            : 'Aucun produit de votre panier n\'est disponible pour le moment. Retirez les articles indisponibles avant de commander.';
+
+        return redirect()->route('cart.index')->with('warning', $message);
     }
 
     /**
@@ -436,40 +460,4 @@ class CheckoutController extends Controller
         ];
     }
 
-    /**
-     * @param  list<array{product: \App\Models\Product, quantity: int, line_total: int}>  $lines
-     * @param  array{name: string, phone: string, mode: string, address?: ?string, landmark?: ?string, notes?: ?string}  $checkout
-     * @param  array{subtotal: int, delivery_fee: int, total: int}  $summary
-     */
-    private function buildWhatsappMessage(array $lines, array $checkout, ?Zone $zone, array $summary, PaymentMethod $method): string
-    {
-        $store = Store::info();
-
-        $text = 'Bonjour '.$store['name'].', je confirme ma commande :'."\n";
-
-        foreach ($lines as $line) {
-            $text .= '- '.$line['quantity'].' x '.$line['product']->name.' ('.Format::fcfa($line['line_total']).')'."\n";
-        }
-
-        $text .= 'Sous-total : '.Format::fcfa($summary['subtotal'])."\n";
-
-        if ($checkout['mode'] === OrderMode::Delivery->value && $zone !== null) {
-            $text .= 'Livraison ('.$zone->name.') : '.($summary['delivery_fee'] === 0 ? 'offerte' : Format::fcfa($summary['delivery_fee']))."\n";
-            $text .= 'Mode : Livraison — '.$zone->name."\n";
-            $text .= 'Adresse : '.trim((string) ($checkout['address'] ?? '')).' — repère : '.trim((string) ($checkout['landmark'] ?? ''))."\n";
-        } else {
-            $text .= 'Mode : Retrait en magasin ('.$store['address'].')'."\n";
-        }
-
-        $text .= 'Total : '.Format::fcfa($summary['total'])."\n";
-        $text .= 'Paiement : '.$method->label()."\n";
-        $text .= 'Nom : '.$checkout['name']."\n";
-        $text .= 'Téléphone : '.Format::phoneDisplay($checkout['phone']);
-
-        if (! empty($checkout['notes'])) {
-            $text .= "\nNotes : ".$checkout['notes'];
-        }
-
-        return $text;
-    }
 }

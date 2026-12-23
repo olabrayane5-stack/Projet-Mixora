@@ -37,7 +37,8 @@ Suivi d'avancement (regle 22) :
 [x] J3      Accueil et boutique (rayons, recherche, tri, filtres, pagination 20)
 [x] J4      Fiche produit (galerie, quantite, similaires, panier session, WhatsApp, SEO)
 [x] J5      Panier + tunnel de commande (interface : panier, infos, paiement, apercu)
-[ ] J6-J7   Enregistrement des commandes + confirmation + suivi
+[x] J6      Enregistrement des commandes + confirmation + suivi + emails
+[ ] J7      Retouches du parcours + recu PDF + demo cliente
 [ ] J8-J11  Administration complete
 [ ] J12     Comptes clientes
 [ ] J13     Pages de contenu + WhatsApp + SEO meta
