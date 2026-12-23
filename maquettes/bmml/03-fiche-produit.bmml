@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="40" h="16" measuredW="40" measuredH="16" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Retour</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="150" y="10" w="60" h="20" measuredW="60" measuredH="20" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Détail</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Label" x="292" y="12" w="60" h="16" measuredW="60" measuredH="16" zOrder="3" locked="false" isVisible="true"><controlProperties><text>Panier (2)</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="44" w="336" h="180" measuredW="336" measuredH="180" zOrder="4" locked="false" isVisible="true"/>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Label" x="110" y="124" w="140" h="16" measuredW="140" measuredH="16" zOrder="5" locked="false" isVisible="true"><controlProperties><text>GALERIE PHOTOS</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Label" x="12" y="232" w="120" h="14" measuredW="120" measuredH="14" zOrder="6" locked="false" isVisible="true"><controlProperties><text>MIXORA BEAUTÉ</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Label" x="12" y="248" w="200" h="20" measuredW="200" measuredH="20" zOrder="7" locked="false" isVisible="true"><controlProperties><text>Nom du produit</text></controlProperties></control>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Label" x="12" y="270" w="120" h="20" measuredW="120" measuredH="20" zOrder="8" locked="false" isVisible="true"><controlProperties><text>12 000 FCFA</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="296" w="162" h="26" measuredW="162" measuredH="26" zOrder="9" locked="false" isVisible="true"><controlProperties><text>Taille</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::TextInput" x="186" y="296" w="162" h="26" measuredW="162" measuredH="26" zOrder="10" locked="false" isVisible="true"><controlProperties><text>Couleur</text></controlProperties></control>
+    <control controlID="11" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="328" w="100" h="26" measuredW="100" measuredH="26" zOrder="11" locked="false" isVisible="true"><controlProperties><text>- 1 +</text></controlProperties></control>
+    <control controlID="12" controlTypeID="com.balsamiq.mockups::Label" x="120" y="332" w="140" h="16" measuredW="140" measuredH="16" zOrder="12" locked="false" isVisible="true"><controlProperties><text>Stock : 5 disponibles</text></controlProperties></control>
+    <control controlID="13" controlTypeID="com.balsamiq.mockups::Button" x="12" y="362" w="336" h="30" measuredW="336" measuredH="30" zOrder="13" locked="false" isVisible="true"><controlProperties><text>Ajouter au panier</text></controlProperties></control>
+    <control controlID="14" controlTypeID="com.balsamiq.mockups::Button" x="12" y="398" w="336" h="30" measuredW="336" measuredH="30" zOrder="14" locked="false" isVisible="true"><controlProperties><text>Commander sur WhatsApp</text></controlProperties></control>
+    <control controlID="15" controlTypeID="com.balsamiq.mockups::Label" x="12" y="436" w="100" h="16" measuredW="100" measuredH="16" zOrder="15" locked="false" isVisible="true"><controlProperties><text>Description</text></controlProperties></control>
+    <control controlID="16" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="456" w="336" h="80" measuredW="336" measuredH="80" zOrder="16" locked="false" isVisible="true"/>
+    <control controlID="17" controlTypeID="com.balsamiq.mockups::Label" x="20" y="464" w="320" h="64" measuredW="320" measuredH="64" zOrder="17" locked="false" isVisible="true"><controlProperties><text>Texte de description (ingrédients, contenance, conseils...)</text></controlProperties></control>
+    <control controlID="18" controlTypeID="com.balsamiq.mockups::Label" x="12" y="546" w="140" h="16" measuredW="140" measuredH="16" zOrder="18" locked="false" isVisible="true"><controlProperties><text>Vous aimerez aussi</text></controlProperties></control>
+    <control controlID="19" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="566" w="162" h="60" measuredW="162" measuredH="60" zOrder="19" locked="false" isVisible="true"/>
+    <control controlID="20" controlTypeID="com.balsamiq.mockups::Rectangle" x="186" y="566" w="162" h="60" measuredW="162" measuredH="60" zOrder="20" locked="false" isVisible="true"/>
+  </controls>
+</mockup>

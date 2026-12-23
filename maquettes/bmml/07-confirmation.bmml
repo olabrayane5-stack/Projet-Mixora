@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="140" y="10" w="80" h="20" measuredW="80" measuredH="20" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Confirmation</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="60" y="60" w="240" h="24" measuredW="240" measuredH="24" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Merci ! Commande enregistrée</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="100" w="336" h="60" measuredW="336" measuredH="60" zOrder="3" locked="false" isVisible="true"/>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Label" x="28" y="116" w="304" h="20" measuredW="304" measuredH="20" zOrder="4" locked="false" isVisible="true"><controlProperties><text>Référence : CMD-261218-0012</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Label" x="12" y="180" w="336" h="16" measuredW="336" measuredH="16" zOrder="5" locked="false" isVisible="true"><controlProperties><text>Mode : Livraison - Porto-Novo</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Label" x="12" y="202" w="336" h="16" measuredW="336" measuredH="16" zOrder="6" locked="false" isVisible="true"><controlProperties><text>Paiement : MTN MoMo</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Label" x="12" y="224" w="336" h="20" measuredW="336" measuredH="20" zOrder="7" locked="false" isVisible="true"><controlProperties><text>Total : 21 500 FCFA</text></controlProperties></control>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Button" x="12" y="260" w="336" h="30" measuredW="336" measuredH="30" zOrder="8" locked="false" isVisible="true"><controlProperties><text>Confirmer le paiement sur WhatsApp</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::Button" x="12" y="296" w="336" h="30" measuredW="336" measuredH="30" zOrder="9" locked="false" isVisible="true"><controlProperties><text>Suivre ma commande</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::Button" x="12" y="332" w="336" h="30" measuredW="336" measuredH="30" zOrder="10" locked="false" isVisible="true"><controlProperties><text>Retour à la boutique</text></controlProperties></control>
+  </controls>
+</mockup>

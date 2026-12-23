@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIXORA - Maquettes finales client</title>
+<style>
+  :root{
+    --em:#0f6b5c; --em2:#0a4f44; --gold:#c9a227; --gold-soft:#f3e8c6;
+    --ink:#1e2a26; --muted:#6b7b75; --cream:#f7f5ef; --white:#fff; --line:#e4e0d6;
+    --r:14px; --shadow:0 10px 30px rgba(15,60,50,.10);
+    --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box} body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+  h1.title{font-family:var(--serif);margin:28px 32px 4px;font-size:24px} p.sub{margin:0 32px 18px;color:var(--muted)}
+  .screens{display:flex;flex-wrap:wrap;gap:30px;padding:0 32px 60px;align-items:flex-start}
+  .screen{width:390px} .screen h3{font-family:var(--sans);font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:0 0 8px}
+  .phone{border-radius:28px;background:var(--white);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:760px;border:1px solid var(--line)}
+  .status{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);padding:8px 16px 0}
+  .top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--serif);letter-spacing:4px;font-weight:700;color:var(--em);font-size:16px;flex:1;text-align:center}
+  .ibtn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;color:var(--ink);background:#fff}
+  .cart-btn{position:relative} .cart-btn .n{position:absolute;top:-6px;right:-6px;background:var(--gold);color:#fff;font-size:9px;font-weight:700;border-radius:999px;padding:1px 5px}
+  .searchbar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;margin:10px 14px;padding:9px 12px;color:#9aa39f;font-size:13px;background:#fff}
+  .hero{margin:12px 14px;border-radius:var(--r);background:linear-gradient(135deg,var(--em),#14806d 70%);color:#fff;padding:22px 18px;position:relative;overflow:hidden}
+  .hero:before{content:"";position:absolute;right:-30px;top:-30px;width:120px;height:120px;border-radius:50%;background:rgba(201,162,39,.35)}
+  .hero:after{content:"";position:absolute;right:20px;bottom:-40px;width:90px;height:90px;border-radius:50%;background:rgba(255,255,255,.08)}
+  .hero .eyebrow{font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--gold-soft)}
+  .hero h2{font-family:var(--serif);font-size:22px;margin:6px 0 4px;line-height:1.25}
+  .hero p{margin:0 0 12px;font-size:12px;opacity:.85}
+  .hero .cta{display:inline-block;background:#fff;color:var(--em);font-weight:700;font-size:12px;border-radius:9px;padding:8px 14px;margin-right:6px}
+  .hero .cta2{display:inline-block;border:1px solid rgba(255,255,255,.5);color:#fff;font-size:12px;border-radius:9px;padding:8px 12px}
+  .sec{display:flex;justify-content:space-between;align-items:baseline;margin:16px 14px 8px}
+  .sec h4{font-family:var(--serif);font-size:16px;margin:0;color:var(--ink)} .sec a{font-size:11px;color:var(--em);text-decoration:none;font-weight:600}
+  .cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 14px}
+  .cat{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 6px;text-align:center;font-size:11px;color:var(--muted)}
+  .mono{width:38px;height:38px;border-radius:50%;background:var(--gold-soft);color:var(--em);display:flex;align-items:center;justify-content:center;font-weight:700;margin:0 auto 6px;font-family:var(--serif);font-size:15px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}
+  .prod{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  .prod .img{height:104px;background:linear-gradient(135deg,#efe9da,#f7f5ef);display:flex;align-items:center;justify-content:center;color:#b9b2a0;font-size:10px;letter-spacing:1px}
+  .prod .b{padding:9px 10px}
+  .prod .c{font-size:9px;text-transform:uppercase;letter-spacing:1.2px;color:var(--gold);font-weight:700}
+  .prod .name{font-size:13px;font-weight:600;margin:2px 0 4px}
+  .prod .price{font-weight:700;color:var(--em);font-size:13px}
+  .btn{display:block;border-radius:10px;padding:10px;text-align:center;font-weight:600;font-size:13px;border:1px solid transparent}
+  .btn.em{background:var(--em);color:#fff} .btn.gold{background:var(--gold);color:#fff} .btn.out{border-color:var(--em);color:var(--em);background:#fff}
+  .btn.ghost{border-color:var(--line);color:var(--ink);background:#fff}
+  .btn.sm{padding:6px 10px;font-size:11px;border-radius:8px;display:inline-block}
+  .wa{display:flex;align-items:center;justify-content:center;gap:8px;background:#e2f3ec;color:var(--em);border-radius:10px;padding:10px;font-weight:700;font-size:13px;margin:10px 14px}
+  .pad{margin:10px 14px}
+  .bnav{display:flex;border-top:1px solid var(--line);margin-top:auto;background:#fff}
+  .bnav .it{flex:1;text-align:center;padding:8px 0 10px;font-size:9px;color:var(--muted);letter-spacing:.5px}
+  .bnav .it b{display:block;font-size:14px;font-weight:400;margin-bottom:2px}
+  .bnav .it.on{color:var(--em);font-weight:700}
+  .footer{border-top:1px solid var(--line);padding:12px 14px;font-size:10px;color:var(--muted);text-align:center;line-height:1.7}
+  .lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin:14px 14px 4px}
+  .field{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 14px;color:#9aa39f;font-size:13px;background:#fff;display:flex;justify-content:space-between;align-items:center}
+  .field b{color:var(--ink);font-weight:600}
+  .opts{display:flex;gap:6px;margin:8px 14px}
+  .opt{flex:1;border:1px solid var(--line);border-radius:10px;padding:9px;text-align:center;font-size:12px;background:#fff}
+  .opt.on{border-color:var(--em);color:var(--em);font-weight:700;box-shadow:inset 0 0 0 1px var(--em)}
+  .radio-opt{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 14px;font-size:13px;background:#fff}
+  .radio-opt.sel{border-color:var(--em);box-shadow:inset 0 0 0 1px var(--em)}
+  .radio{width:16px;height:16px;border:2px solid var(--em);border-radius:50%;position:relative;flex:none}
+  .radio-opt.sel .radio:after{content:"";position:absolute;inset:3px;background:var(--em);border-radius:50%}
+  .line{display:flex;justify-content:space-between;padding:7px 14px;font-size:13px}
+  .line.total{font-weight:700;color:var(--em);font-size:15px;border-top:1px dashed var(--line);margin-top:4px;padding-top:10px}
+  .cart-item{display:flex;gap:10px;margin:10px 14px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#fff}
+  .thumb{width:58px;height:58px;border-radius:9px;background:linear-gradient(135deg,#efe9da,#f7f5ef);display:flex;align-items:center;justify-content:center;font-size:9px;color:#b9b2a0;flex:none;text-align:center}
+  .qty{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:12px;align-items:center}
+  .qty span{padding:2px 9px} .qty .n{border-left:1px solid var(--line);border-right:1px solid var(--line)}
+  .stepper{display:flex;margin:10px 14px 0;gap:6px}
+  .stepper span{flex:1;text-align:center;font-size:10px;padding:5px 2px;border-radius:8px;background:#efece3;color:var(--muted)}
+  .stepper span.on{background:var(--em);color:#fff;font-weight:700}
+  .tabs{display:flex;margin:10px 14px 0;border-bottom:1px solid var(--line)}
+  .tab{flex:1;text-align:center;padding:8px;font-size:12px;color:var(--muted)}
+  .tab.on{color:var(--em);border-bottom:2px solid var(--em);font-weight:700}
+  .timeline{margin:6px 14px}
+  .tl{display:flex;gap:10px;align-items:flex-start;font-size:13px;padding:7px 0}
+  .dot{width:12px;height:12px;border-radius:50%;background:var(--line);margin-top:4px;flex:none}
+  .tl.on .dot{background:var(--em)} .tl.on{color:var(--ink);font-weight:600} .tl small{display:block;color:var(--muted);font-weight:400;font-size:11px}
+  .badge{font-size:10px;padding:2px 8px;border-radius:999px;background:var(--gold-soft);color:#7a6114;font-weight:700}
+  .badge.ok{background:#e2f3ec;color:var(--em)} .badge.late{background:#f6e7e4;color:#a4462f}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 14px;padding:10px 12px}
+  .card .row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .row-link{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:11px 14px;font-size:13px;background:#fff}
+  .row-link:last-of-type{border-bottom:0}
+  .faq{border:1px solid var(--line);border-radius:10px;margin:8px 14px;padding:10px 12px;font-size:13px;background:#fff;display:flex;justify-content:space-between}
+  .legal-txt{margin:10px 14px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:12px;min-height:380px;background:#fff}
+  .cookie{position:relative;border:1px solid var(--line);background:#fff;border-radius:12px;margin:12px 14px;padding:10px 12px;font-size:11px;color:var(--muted)}
+  .cookie .row{display:flex;gap:6px;margin-top:8px}
+  .empty{margin:40px 14px;text-align:center;color:var(--muted)} .empty .big{font-family:var(--serif);font-size:42px;color:var(--gold)}
+  .drawer{min-height:760px;background:#fff;border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);overflow:hidden}
+  .drawer .head{background:var(--em);color:#fff;padding:26px 20px 20px}
+  .drawer .head .brand{color:#fff;text-align:left;font-size:18px}
+  .drawer .head small{font-size:11px;opacity:.8}
+  .drawer a{display:flex;justify-content:space-between;padding:13px 20px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:14px}
+  .drawer .wa2{margin:16px 20px;background:var(--em);color:#fff;border-radius:10px;padding:11px;text-align:center;font-weight:700;font-size:13px}
+  .desk-frame{width:1120px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+  .desk-top{display:flex;align-items:center;gap:18px;padding:14px 24px;border-bottom:1px solid var(--line)}
+  .desk-top .nav{display:flex;gap:16px;font-size:13px;color:var(--muted);flex:1;justify-content:center}
+  .desk-hero{display:grid;grid-template-columns:1.2fr .8fr;gap:20px;padding:24px}
+  .desk-hero .hero{margin:0;min-height:220px;display:flex;flex-direction:column;justify-content:center}
+  .desk-hero .side{background:var(--gold-soft);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:8px}
+  .desk-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:0 24px 24px}
+  .kicker{font-family:var(--serif);font-size:20px;margin:24px 32px 10px}
+</style>
+</head>
+<body>
+
+<h1 class="title">MIXORA - Maquettes finales - Espace cliente</h1>
+<p class="sub">Haute fidélité - mobile d'abord (390 px) puis aperçu bureau. Couleurs : vert émeraude, doré, blanc. Contenu réel de démonstration.</p>
+
+<div class="screens">
+
+<!-- DRAWER -->
+<section class="screen">
+  <h3>Menu (drawer)</h3>
+  <div class="drawer">
+    <div class="head">
+      <div class="brand">MIXORA</div>
+      <small>Mille envies, une seule adresse.</small>
+    </div>
+    <a href="#">Accueil <span>&rsaquo;</span></a>
+    <a href="#">Boutique <span>&rsaquo;</span></a>
+    <a href="#">Nos rayons <span>&rsaquo;</span></a>
+    <a href="#">Promotions <span>&rsaquo;</span></a>
+    <a href="#">Suivre ma commande <span>&rsaquo;</span></a>
+    <a href="#">Mon compte <span>&rsaquo;</span></a>
+    <a href="#">Contact <span>&rsaquo;</span></a>
+    <a href="#">À propos <span>&rsaquo;</span></a>
+    <a href="#">FAQ <span>&rsaquo;</span></a>
+    <div class="wa2">Commander sur WhatsApp</div>
+    <div class="footer" style="border-top:0;margin-top:40px">Porto-Novo, Bénin - 08h à 21h<br>Mentions légales - CGV - Confidentialité</div>
+  </div>
+</section>
+
+<!-- ACCUEIL -->
+<section class="screen">
+  <h3>01 - Accueil</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top">
+      <span class="ibtn">&#9776;</span>
+      <span class="brand">MIXORA</span>
+      <span class="ibtn cart-btn">Panier<span class="n">2</span></span>
+    </div>
+    <div class="searchbar">&#128269; Rechercher un produit, un rayon...</div>
+    <div class="hero">
+      <div class="eyebrow">Porto-Novo - Livraison Bénin</div>
+      <h2>Mille envies, une seule adresse.</h2>
+      <p>Beauté, maison, cuisine, électro, kids et mode.</p>
+      <span class="cta">Découvrir</span><span class="cta2">WhatsApp</span>
+    </div>
+    <div class="sec"><h4>Nos rayons</h4><a>Voir tout</a></div>
+    <div class="cats">
+      <div class="cat"><div class="mono">B</div>Beauté</div>
+      <div class="cat"><div class="mono">M</div>Maison</div>
+      <div class="cat"><div class="mono">C</div>Cuisine</div>
+      <div class="cat"><div class="mono">É</div>Électro</div>
+      <div class="cat"><div class="mono">K</div>Kids</div>
+      <div class="cat"><div class="mono">Mo</div>Mode</div>
+    </div>
+    <div class="sec"><h4>Nouveautés</h4><a>Tout voir</a></div>
+    <div class="grid2">
+      <div class="prod"><div class="img">PHOTO PRODUIT</div><div class="b"><div class="c">Beauté</div><div class="name">Crème éclat visage</div><div class="price">12 000 FCFA</div></div></div>
+      <div class="prod"><div class="img">PHOTO PRODUIT</div><div class="b"><div class="c">Maison</div><div class="name">Bougie vanille</div><div class="price">4 500 FCFA</div></div></div>
+    </div>
+    <div class="wa">&#128172; Commander sur WhatsApp</div>
+    <div class="bnav">
+      <div class="it on"><b>&#8962;</b>Accueil</div>
+      <div class="it"><b>&#9638;</b>Boutique</div>
+      <div class="it"><b>&#128722;</b>Panier</div>
+      <div class="it"><b>&#128100;</b>Compte</div>
+    </div>
+    <div class="footer">MIXORA - Porto-Novo, Bénin<br>Ouvert 08h - 21h</div>
+  </div>
+</section>
+
+<!-- BOUTIQUE -->
+<section class="screen">
+  <h3>02 - Boutique / rayon</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand">BEAUTÉ</span><span class="ibtn cart-btn">Panier<span class="n">2</span></span></div>
+    <div class="searchbar">&#128269; Rechercher dans ce rayon...</div>
+    <div style="display:flex;gap:6px;margin:0 14px">
+      <div class="field" style="flex:1;margin:6px 0">Trier : Nouveautés &#9662;</div>
+      <div class="field" style="flex:1;margin:6px 0">Prix &#9662;</div>
+    </div>
+    <div class="tabs"><span class="tab on">Tous</span><span class="tab">Beauté</span><span class="tab">Maison</span><span class="tab">Cuisine</span></div>
+    <div class="grid2" style="margin-top:12px">
+      <div class="prod"><div class="img">PHOTO</div><div class="b"><div class="c">Beauté</div><div class="name">Crème éclat</div><div class="price">12 000 FCFA</div><a class="btn em sm" style="margin-top:6px">Ajouter</a></div></div>
+      <div class="prod"><div class="img">PHOTO</div><div class="b"><div class="c">Beauté</div><div class="name">Savon karité</div><div class="price">3 500 FCFA</div><a class="btn em sm" style="margin-top:6px">Ajouter</a></div></div>
+      <div class="prod"><div class="img">PHOTO</div><div class="b"><div class="c">Beauté</div><div class="name">Huile coco</div><div class="price">6 000 FCFA</div><a class="btn em sm" style="margin-top:6px">Ajouter</a></div></div>
+      <div class="prod"><div class="img">PHOTO</div><div class="b"><div class="c">Beauté</div><div class="name">Baume lèvres</div><div class="price">2 500 FCFA</div><a class="btn ghost sm" style="margin-top:6px">Épuisé</a></div></div>
+    </div>
+    <div class="bnav">
+      <div class="it"><b>&#8962;</b>Accueil</div><div class="it on"><b>&#9638;</b>Boutique</div><div class="it"><b>&#128722;</b>Panier</div><div class="it"><b>&#128100;</b>Compte</div>
+    </div>
+  </div>
+</section>
+
+<!-- FICHE PRODUIT -->
+<section class="screen">
+  <h3>03 - Fiche produit</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:12px;letter-spacing:2px">DÉTAIL</span><span class="ibtn cart-btn">Panier<span class="n">2</span></span></div>
+    <div style="height:220px;background:linear-gradient(135deg,#efe9da,#f7f5ef);display:flex;align-items:center;justify-content:center;color:#b9b2a0;font-size:12px;letter-spacing:1px;margin:12px 14px;border-radius:var(--r)">GALERIE PHOTOS</div>
+    <div class="pad" style="padding-top:0">
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--gold);font-weight:700">MIXORA Beauté</div>
+      <div style="font-family:var(--serif);font-size:22px;margin:2px 0">Crème éclat visage</div>
+      <div style="font-size:18px;font-weight:700;color:var(--em)">12 000 FCFA <span style="font-size:12px;color:var(--muted);text-decoration:line-through;font-weight:400">15 000 FCFA</span></div>
+    </div>
+    <div class="opts">
+      <div class="opt on">50 ml</div><div class="opt">100 ml</div>
+    </div>
+    <div class="pad" style="display:flex;justify-content:space-between;align-items:center">
+      <div class="qty"><span>-</span><span class="n">1</span><span>+</span></div>
+      <span style="font-size:12px;color:var(--em);font-weight:600">En stock (5)</span>
+    </div>
+    <a class="btn em pad">Ajouter au panier</a>
+    <div class="wa">&#128172; Commander sur WhatsApp</div>
+    <div class="lbl">Description</div>
+    <div class="pad" style="font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff">Crème hydratante éclat, tous types de peau. Ingrédients naturels, contenance 50 ml. Conseils d'utilisation et date de péremption indiqués sur le produit.</div>
+    <div class="sec"><h4>Vous aimerez aussi</h4><a>Voir</a></div>
+    <div class="grid2">
+      <div class="prod"><div class="img" style="height:80px">PHOTO</div><div class="b"><div class="name">Savon karité</div><div class="price">3 500 FCFA</div></div></div>
+      <div class="prod"><div class="img" style="height:80px">PHOTO</div><div class="b"><div class="name">Huile coco</div><div class="price">6 000 FCFA</div></div></div>
+    </div>
+    <div class="footer">Livraison Porto-Novo - Cotonou - autres villes</div>
+  </div>
+</section>
+
+<!-- PANIER -->
+<section class="screen">
+  <h3>04 - Panier</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">MON PANIER (2)</span><span class="ibtn">&#128465;</span></div>
+    <div class="cart-item">
+      <div class="thumb">PHOTO</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Crème éclat visage</div>
+        <div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1px">Beauté</div>
+        <div style="font-weight:700;color:var(--em);font-size:13px;margin:4px 0">12 000 FCFA</div>
+        <div class="qty"><span>-</span><span class="n">1</span><span>+</span></div>
+      </div>
+    </div>
+    <div class="cart-item">
+      <div class="thumb">PHOTO</div>
+      <div style="flex:1">
+        <div style="font-weight:600;font-size:13px">Savon doux karité</div>
+        <div style="font-size:10px;color:var(--gold);text-transform:uppercase;letter-spacing:1px">Maison</div>
+        <div style="font-weight:700;color:var(--em);font-size:13px;margin:4px 0">3 500 FCFA</div>
+        <div class="qty"><span>-</span><span class="n">1</span><span>+</span></div>
+      </div>
+    </div>
+    <div class="field">Code promo <span style="color:var(--em);font-weight:600">Appliquer</span></div>
+    <div class="line"><span>Sous-total</span><span>15 500 FCFA</span></div>
+    <div class="line"><span>Livraison</span><span>1 000 FCFA (Porto-Novo)</span></div>
+    <div class="line total"><span>Total</span><span>16 500 FCFA</span></div>
+    <a class="btn em pad" style="margin-top:16px">Commander</a>
+    <a class="btn ghost pad">Continuer mes achats</a>
+    <div class="footer" style="margin-top:auto">Livraison offerte dès 25 000 FCFA</div>
+  </div>
+</section>
+
+<!-- CHECKOUT 1 -->
+<section class="screen">
+  <h3>05 - Commande - infos</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">COMMANDER</span><span style="width:32px"></span></div>
+    <div class="stepper"><span class="on">1. Infos</span><span>2. Paiement</span><span>3. Fin</span></div>
+    <div class="lbl">Vos informations</div>
+    <div class="field">Nom complet *</div>
+    <div class="field">Téléphone / WhatsApp * <span>+229</span></div>
+    <div class="field">Email</div>
+    <div class="lbl">Mode de réception</div>
+    <div class="opts"><div class="opt on">Livraison</div><div class="opt">Retrait magasin</div></div>
+    <div class="field">Ville / zone <b>Porto-Novo &#9662;</b></div>
+    <div class="field">Quartier, adresse, repère *</div>
+    <div class="field">Notes pour le livreur</div>
+    <div style="margin:12px 14px;font-size:11px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px">Retrait magasin : MIXORA, Porto-Novo - ouvert 08h à 21h.</div>
+    <a class="btn em pad" style="margin-top:auto">Continuer vers le paiement</a>
+  </div>
+</section>
+
+<!-- CHECKOUT 2 -->
+<section class="screen">
+  <h3>06 - Commande - paiement</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">PAIEMENT</span><span style="width:32px"></span></div>
+    <div class="stepper"><span>1. Infos</span><span class="on">2. Paiement</span><span>3. Fin</span></div>
+    <div class="lbl">Moyen de paiement</div>
+    <div class="radio-opt sel"><span>MTN MoMo</span><span class="radio"></span></div>
+    <div class="radio-opt"><span>Celtis Money</span><span class="radio"></span></div>
+    <div class="radio-opt"><span>PayPal</span><span class="radio"></span></div>
+    <div class="radio-opt"><span>À la livraison (espèces)</span><span class="radio"></span></div>
+    <div class="radio-opt"><span>Paiement en magasin</span><span class="radio"></span></div>
+    <div style="margin:10px 14px;font-size:11px;color:var(--muted);background:#fff;border:1px dashed var(--line);border-radius:10px;padding:10px">Après validation, un bouton WhatsApp permet de confirmer le paiement avec le magasin.</div>
+    <div class="lbl">Récapitulatif</div>
+    <div class="line"><span>2 articles</span><span>15 500 FCFA</span></div>
+    <div class="line"><span>Livraison - Porto-Novo</span><span>1 000 FCFA</span></div>
+    <div class="line total"><span>Total</span><span>16 500 FCFA</span></div>
+    <a class="btn em pad" style="margin-top:auto">Valider la commande</a>
+  </div>
+</section>
+
+<!-- CONFIRMATION -->
+<section class="screen">
+  <h3>07 - Confirmation</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span style="width:32px"></span><span class="brand" style="font-size:13px">CONFIRMATION</span><span style="width:32px"></span></div>
+    <div style="text-align:center;margin:36px 0 8px;font-size:44px;color:var(--em)">&#10003;</div>
+    <div style="text-align:center;font-family:var(--serif);font-size:20px">Merci ! Commande enregistrée</div>
+    <div class="card" style="text-align:center;margin-top:18px">
+      <div style="font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Référence</div>
+      <div style="font-family:var(--serif);font-size:18px;font-weight:700;color:var(--em)">CMD-261218-0012</div>
+      <div style="font-size:11px;color:var(--muted)">Gardez cette référence pour le suivi.</div>
+    </div>
+    <div class="line"><span>Mode</span><span>Livraison - Porto-Novo</span></div>
+    <div class="line"><span>Paiement</span><span>MTN MoMo</span></div>
+    <div class="line total"><span>Total</span><span>16 500 FCFA</span></div>
+    <div class="wa" style="margin-top:16px">&#128172; Confirmer le paiement sur WhatsApp</div>
+    <a class="btn out pad">Suivre ma commande</a>
+    <a class="btn ghost pad">Retour à la boutique</a>
+    <div class="footer" style="margin-top:auto">Un email de confirmation vous a été envoyé.</div>
+  </div>
+</section>
+
+<!-- SUIVI -->
+<section class="screen">
+  <h3>08 - Suivi de commande</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">SUIVRE MA COMMANDE</span><span style="width:32px"></span></div>
+    <div class="field">Référence de commande</div>
+    <div class="field">Téléphone utilisé</div>
+    <a class="btn em pad">Rechercher</a>
+    <div class="lbl">Commande CMD-261218-0012</div>
+    <div class="timeline">
+      <div class="tl on"><span class="dot"></span><div>Commande reçue<small>18/12 - 06:07</small></div></div>
+      <div class="tl on"><span class="dot"></span><div>Confirmée<small>18/12 - 08:10</small></div></div>
+      <div class="tl"><span class="dot"></span><div>En préparation<small>En attente</small></div></div>
+      <div class="tl"><span class="dot"></span><div>En livraison<small>En attente</small></div></div>
+      <div class="tl"><span class="dot"></span><div>Livrée<small>En attente</small></div></div>
+    </div>
+    <div class="wa" style="margin-top:auto">&#128172; Contacter le magasin</div>
+  </div>
+</section>
+
+<!-- COMPTE -->
+<section class="screen">
+  <h3>09 - Compte (connexion / inscription)</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand">MIXORA</span><span style="width:32px"></span></div>
+    <div class="tabs"><span class="tab on">Connexion</span><span class="tab">Créer un compte</span></div>
+    <div style="margin-top:10px">
+      <div class="field">Email ou téléphone</div>
+      <div class="field">Mot de passe</div>
+      <a class="btn em pad">Se connecter</a>
+      <div style="text-align:center;font-size:12px;color:var(--em);margin:6px 0 10px">Mot de passe oublié ?</div>
+      <div style="display:flex;align-items:center;gap:10px;margin:10px 14px;color:var(--muted);font-size:11px"><div style="flex:1;height:1px;background:var(--line)"></div>OU<div style="flex:1;height:1px;background:var(--line)"></div></div>
+      <a class="btn ghost pad">Continuer sans compte (invitée)</a>
+      <div style="margin:16px 14px;font-size:11px;color:var(--muted)">Créer un compte : nom, téléphone, email, mot de passe. Vos adresses et commandes sont conservées.</div>
+    </div>
+    <div class="bnav">
+      <div class="it"><b>&#8962;</b>Accueil</div><div class="it"><b>&#9638;</b>Boutique</div><div class="it"><b>&#128722;</b>Panier</div><div class="it on"><b>&#128100;</b>Compte</div>
+    </div>
+  </div>
+</section>
+
+<!-- MES COMMANDES -->
+<section class="screen">
+  <h3>10 - Mon compte / mes commandes</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#9776;</span><span class="brand" style="font-size:13px">BONJOUR, IRÈNE</span><span class="ibtn">&#128100;</span></div>
+    <div style="background:#fff;margin-top:10px">
+      <div class="row-link">Mes commandes <span>&rsaquo;</span></div>
+      <div class="row-link">Mes adresses <span>&rsaquo;</span></div>
+      <div class="row-link">Mes informations <span>&rsaquo;</span></div>
+      <div class="row-link">Se déconnecter <span>&rsaquo;</span></div>
+    </div>
+    <div class="lbl">Dernière commande</div>
+    <div class="card">
+      <div class="row"><b>CMD-261218-0012</b><span class="badge">En préparation</span></div>
+      <div style="font-size:11px;color:var(--muted);margin:4px 0 8px">18/12/2026 - 16 500 FCFA - 2 articles</div>
+      <a class="btn out sm">Voir le détail</a>
+    </div>
+    <div class="bnav">
+      <div class="it"><b>&#8962;</b>Accueil</div><div class="it"><b>&#9638;</b>Boutique</div><div class="it"><b>&#128722;</b>Panier</div><div class="it on"><b>&#128100;</b>Compte</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="screen">
+  <h3>11 - Contact / magasin</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">NOUS CONTACTER</span><span style="width:32px"></span></div>
+    <div style="height:150px;margin:12px 14px;border-radius:var(--r);background:linear-gradient(135deg,#e6efe9,#f7f5ef);display:flex;align-items:center;justify-content:center;color:#9aa89f;font-size:12px">CARTE GOOGLE MAPS</div>
+    <div class="row-link">Adresse <b>Porto-Novo, Bénin</b></div>
+    <div class="row-link">Horaires <b>08h - 21h</b></div>
+    <div class="row-link">Téléphone <b>+229 ...</b></div>
+    <div class="row-link">Email <b>sales@victoirecosmetics.com</b></div>
+    <div class="wa">&#128172; Écrire sur WhatsApp</div>
+    <div style="display:flex;gap:8px;margin:0 14px">
+      <a class="btn ghost" style="flex:1">Appeler</a>
+      <a class="btn ghost" style="flex:1">Email</a>
+    </div>
+    <div class="lbl">Réseaux sociaux</div>
+    <div style="display:flex;gap:8px;margin:0 14px">
+      <a class="btn ghost" style="flex:1">Instagram</a>
+      <a class="btn ghost" style="flex:1">Facebook</a>
+      <a class="btn ghost" style="flex:1">TikTok</a>
+    </div>
+    <div class="footer" style="margin-top:auto">MIXORA - Mille envies, une seule adresse.</div>
+  </div>
+</section>
+
+<!-- A PROPOS -->
+<section class="screen">
+  <h3>12 - À propos</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">À PROPOS</span><span style="width:32px"></span></div>
+    <div class="hero" style="margin-top:16px">
+      <div class="eyebrow">Notre histoire</div>
+      <h2>MIXORA, née à Porto-Novo.</h2>
+      <p>Mille envies, une seule adresse.</p>
+    </div>
+    <div class="pad" style="font-size:13px;color:var(--muted);line-height:1.7">
+      MIXORA réunit la beauté, la maison, la cuisine, l'électro, les kids et la mode dans un seul magasin, à Porto-Novo et en ligne partout au Bénin.
+      <br><br>
+      Notre promesse : des produits choisis avec soin, un accueil chaleureux et une livraison rapide à Porto-Novo, Cotonou et dans les autres villes.
+      <br><br>
+      Fondatrice : Irène Vignalé TOMEGAH - van Mierlo.
+    </div>
+    <div class="grid2" style="margin-top:6px">
+      <div class="card" style="margin:8px 0;text-align:center"><div class="mono" style="margin-bottom:4px">6</div><div style="font-size:11px;color:var(--muted)">rayons</div></div>
+      <div class="card" style="margin:8px 0;text-align:center"><div class="mono" style="margin-bottom:4px">PN</div><div style="font-size:11px;color:var(--muted)">Porto-Novo</div></div>
+    </div>
+    <div class="wa" style="margin-top:auto">&#128172; Discuter avec nous</div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="screen">
+  <h3>13 - FAQ</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">FAQ</span><span style="width:32px"></span></div>
+    <div class="searchbar">&#128269; Rechercher une question...</div>
+    <div class="faq">Comment passer commande ? <span>+</span></div>
+    <div class="faq">Quels sont les moyens de paiement ? <span>+</span></div>
+    <div class="faq">Quels sont les délais de livraison ? <span>+</span></div>
+    <div class="faq">Livrez-vous à Cotonou ? <span>+</span></div>
+    <div class="faq">Puis-je retirer ma commande en magasin ? <span>+</span></div>
+    <div class="faq">Comment retourner un produit ? <span>+</span></div>
+    <div class="faq">Comment suivre ma commande ? <span>+</span></div>
+    <div class="wa" style="margin-top:auto">&#128172; Une autre question ? WhatsApp</div>
+  </div>
+</section>
+
+<!-- LEGAL -->
+<section class="screen">
+  <h3>14 - Informations légales</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand" style="font-size:13px">INFORMATIONS LÉGALES</span><span style="width:32px"></span></div>
+    <div class="tabs"><span class="tab on">Mentions</span><span class="tab">CGV</span><span class="tab">Confidentialité</span></div>
+    <div class="legal-txt">
+      <b>Mentions légales</b><br><br>
+      MIXORA - Porto-Novo, Bénin.<br>
+      Contact : sales@victoirecosmetics.com<br>
+      RCCM / IFU : à compléter.<br><br>
+      <b>Conditions générales de vente</b><br>
+      Commandes, prix en FCFA, paiement, livraison, retours et remboursements...<br><br>
+      <b>Politique de confidentialité</b><br>
+      Données collectées, utilisation, conservation, droits...
+    </div>
+    <div class="cookie">
+      Nous utilisons des cookies pour améliorer votre expérience.
+      <div class="row"><a class="btn ghost sm" style="flex:1">Refuser</a><a class="btn em sm" style="flex:1">Accepter</a></div>
+    </div>
+    <div class="footer">MIXORA - Porto-Novo, Bénin</div>
+  </div>
+</section>
+
+<!-- 404 -->
+<section class="screen">
+  <h3>15 - 404 / page introuvable</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span>MIXORA</span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#9776;</span><span class="brand">MIXORA</span><span class="ibtn">Panier</span></div>
+    <div class="empty" style="margin-top:90px">
+      <div class="big">404</div>
+      <div style="font-family:var(--serif);font-size:18px;color:var(--ink);margin:8px 0">Cette envie est introuvable.</div>
+      <div style="font-size:12px">La page demandée n'existe pas ou a été déplacée.</div>
+      <a class="btn em" style="margin:18px 30px 0">Retour à l'accueil</a>
+      <a class="btn ghost" style="margin:8px 30px 0">Voir la boutique</a>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<h2 class="kicker">Aperçu bureau - Accueil</h2>
+<div style="padding:0 32px 80px">
+  <div class="desk-frame">
+    <div class="desk-top">
+      <span class="brand" style="flex:none">MIXORA</span>
+      <div class="nav"><span>Accueil</span><span>Boutique</span><span>Nos rayons</span><span>Suivre ma commande</span><span>Contact</span></div>
+      <span class="ibtn">&#128269;</span><span class="ibtn cart-btn">Panier<span class="n">2</span></span>
+    </div>
+    <div class="desk-hero">
+      <div class="hero">
+        <div class="eyebrow">Porto-Novo - Livraison Bénin</div>
+        <h2 style="font-size:30px">Mille envies, une seule adresse.</h2>
+        <p>Beauté, maison, cuisine, électro, kids et mode.</p>
+        <div><span class="cta">Découvrir la boutique</span><span class="cta2">Commander sur WhatsApp</span></div>
+      </div>
+      <div class="side">
+        <div style="font-family:var(--serif);font-size:16px;color:var(--em2)">Ouvert 08h - 21h</div>
+        <div style="font-size:12px;color:#6b5a1d">Porto-Novo, Bénin</div>
+        <div style="font-size:12px;color:#6b5a1d">Livraison Porto-Novo 1 000 FCFA - Cotonou 1 500 FCFA</div>
+        <div style="font-size:12px;color:#6b5a1d">Livraison offerte dès 25 000 FCFA</div>
+      </div>
+    </div>
+    <div class="sec" style="margin:0 24px 10px"><h4>Nos rayons</h4><a>Voir tout</a></div>
+    <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:12px;padding:0 24px 20px">
+      <div class="cat"><div class="mono">B</div>Beauté</div>
+      <div class="cat"><div class="mono">M</div>Maison</div>
+      <div class="cat"><div class="mono">C</div>Cuisine</div>
+      <div class="cat"><div class="mono">É</div>Électro</div>
+      <div class="cat"><div class="mono">K</div>Kids</div>
+      <div class="cat"><div class="mono">Mo</div>Mode</div>
+    </div>
+    <div class="sec" style="margin:0 24px 10px"><h4>Nouveautés</h4><a>Tout voir</a></div>
+    <div class="desk-grid">
+      <div class="prod"><div class="img">PHOTO PRODUIT</div><div class="b"><div class="c">Beauté</div><div class="name">Crème éclat visage</div><div class="price">12 000 FCFA</div></div></div>
+      <div class="prod"><div class="img">PHOTO PRODUIT</div><div class="b"><div class="c">Maison</div><div class="name">Bougie vanille</div><div class="price">4 500 FCFA</div></div></div>
+      <div class="prod"><div class="img">PHOTO PRODUIT</div><div class="b"><div class="c">Cuisine</div><div class="name">Théière verre</div><div class="price">7 500 FCFA</div></div></div>
+      <div class="prod"><div class="img">PHOTO PRODUIT</div><div class="b"><div class="c">Mode</div><div class="name">Sac panier tressé</div><div class="price">9 000 FCFA</div></div></div>
+    </div>
+    <div class="footer" style="margin-top:10px">MIXORA - Porto-Novo, Bénin - 08h à 21h - Mentions légales - CGV - Confidentialité</div>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="40" h="16" measuredW="40" measuredH="16" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Retour</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="130" y="10" w="100" h="20" measuredW="100" measuredH="20" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Mon panier (2)</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="48" w="336" h="80" measuredW="336" measuredH="80" zOrder="3" locked="false" isVisible="true"/>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Label" x="90" y="56" w="160" h="16" measuredW="160" measuredH="16" zOrder="4" locked="false" isVisible="true"><controlProperties><text>Nom produit</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Label" x="90" y="80" w="120" h="16" measuredW="120" measuredH="16" zOrder="5" locked="false" isVisible="true"><controlProperties><text>12 000 FCFA</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::TextInput" x="90" y="102" w="80" h="20" measuredW="80" measuredH="20" zOrder="6" locked="false" isVisible="true"><controlProperties><text>- 1 +</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="136" w="336" h="80" measuredW="336" measuredH="80" zOrder="7" locked="false" isVisible="true"/>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Label" x="90" y="144" w="160" h="16" measuredW="160" measuredH="16" zOrder="8" locked="false" isVisible="true"><controlProperties><text>Nom produit</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::Label" x="90" y="168" w="120" h="16" measuredW="120" measuredH="16" zOrder="9" locked="false" isVisible="true"><controlProperties><text>8 500 FCFA</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::TextInput" x="90" y="190" w="80" h="20" measuredW="80" measuredH="20" zOrder="10" locked="false" isVisible="true"><controlProperties><text>- 1 +</text></controlProperties></control>
+    <control controlID="11" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="228" w="336" h="26" measuredW="336" measuredH="26" zOrder="11" locked="false" isVisible="true"><controlProperties><text>Code promo</text></controlProperties></control>
+    <control controlID="12" controlTypeID="com.balsamiq.mockups::Label" x="12" y="264" w="336" h="16" measuredW="336" measuredH="16" zOrder="12" locked="false" isVisible="true"><controlProperties><text>Sous-total : 20 500 FCFA</text></controlProperties></control>
+    <control controlID="13" controlTypeID="com.balsamiq.mockups::Label" x="12" y="286" w="336" h="16" measuredW="336" measuredH="16" zOrder="13" locked="false" isVisible="true"><controlProperties><text>Livraison : calculée à l'étape suivante</text></controlProperties></control>
+    <control controlID="14" controlTypeID="com.balsamiq.mockups::Label" x="12" y="310" w="336" h="20" measuredW="336" measuredH="20" zOrder="14" locked="false" isVisible="true"><controlProperties><text>Total : 20 500 FCFA</text></controlProperties></control>
+    <control controlID="15" controlTypeID="com.balsamiq.mockups::Button" x="12" y="350" w="336" h="30" measuredW="336" measuredH="30" zOrder="15" locked="false" isVisible="true"><controlProperties><text>Commander</text></controlProperties></control>
+    <control controlID="16" controlTypeID="com.balsamiq.mockups::Button" x="12" y="386" w="336" h="30" measuredW="336" measuredH="30" zOrder="16" locked="false" isVisible="true"><controlProperties><text>Continuer mes achats</text></controlProperties></control>
+  </controls>
+</mockup>

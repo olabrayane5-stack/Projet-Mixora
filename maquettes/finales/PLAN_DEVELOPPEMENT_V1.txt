@@ -1,0 +1,317 @@
+MIXORA - PLAN DE DEVELOPPEMENT V1
+Objectif : version 1 complete en 20 jours ouvres
+Version 1.0 - document de pilotage
+
+================================================================
+0. REGLES DU JEU
+================================================================
+
+- Durée : 20 jours ouvres (4 semaines de travail).
+- Rythme : 1 lot par jour ou 2 petits lots, avec une démo en fin de lot.
+- Un lot n'est "fait" que si : fonctionne sur mobile ET bureau, validé
+  sur un cas nominal + un cas d'erreur, commit propre.
+- Chaque jour se termine par : build qui tourne, pas de fonction
+  cassée, note de ce qui reste.
+- Jalons de validation avec la cliente : J7, J14, J17, J20.
+- Tampon : les corrections de recette sont déjà intégrées (J17-J19).
+- Hypothèses : 1 développeur, contenus reçus avant J16, hébergement
+  prêt avant J15, cliente disponible à J17.
+
+Lots et objectifs :
+J1-J2   Socle technique + design system
+J3-J4   Catalogue boutique (accueil, rayons, recherche, produit)
+J5-J7   Panier + commande + suivi (parcours complet)
+J8-J11  Administration complete
+J12     Comptes clientes
+J13     Pages de contenu + WhatsApp + SEO meta
+J14     Paiements + emails + PDF recu
+J15     Qualite, securite, tests automatises
+J16     Contenus reels + recette interne
+J17     Recette cliente 1 + corrections
+J18     Corrections 2 + polissage UX
+J19     Performance + compatibilite + finalisation
+J20     Mise en ligne + formation + livraison
+
+================================================================
+1. J1 - SOCLE TECHNIQUE
+================================================================
+
+Objectif : projet Laravel qui tourne avec base de données et admin.
+
+Taches :
+- Creer le projet Laravel, config .env (MySQL, mail, app).
+- Mettre en place le depot Git et la convention de commits.
+- Installer Tailwind + polices + variables de la charte
+  (emeraude #0F6B5C, dore #C9A227, blanc, creme #F7F5EF).
+- Creer les migrations : users, addresses, categories, products,
+  product_images, zones, settings, orders, order_items, stock_moves,
+  pages.
+- Modeles Eloquent + relations.
+- Seeders : 6 rayons, 3 zones, produits de demonstration, 2 admins.
+- Auth admin (Filament ou maison) + roles proprietaire/gestionnaire/lecteur.
+- Layouts Blade : client (header, drawer, bottom nav, footer) et admin.
+
+Livrable : http://localhost/mixora-php version Laravel qui affiche une
+page d'accueil vide stylée + connexion admin fonctionnelle.
+
+================================================================
+2. J2 - DESIGN SYSTEM ET ADMIN DE BASE
+================================================================
+
+Taches :
+- Composants Blade reutilisables : bouton, champ, carte produit,
+  badge, toast, modal, etat vide, pagination.
+- Composants Tailwind : typographie, espacements, grille.
+- Admin : ressources Rayons et reglages "infos magasin" (WhatsApp,
+  adresse, horaires, email).
+- Page d'accueil admin : tableau de bord vide avec structure de KPI.
+- Installer le stockage public des images (lien storage).
+
+Livrable : composants utilises partout, admin rayons + infos magasin.
+
+================================================================
+3. J3 - ACCUEIL ET BOUTIQUE
+================================================================
+
+Taches :
+- Accueil : banniere, 6 rayons, nouveautes, WhatsApp, horaires.
+- Page rayon / boutique : grille produits, pagination 20.
+- Recherche par nom et description.
+- Tri : nouveautes, prix croissant / decroissant.
+- Filtres : rayon, stock disponible.
+- Etat vide recherche, produit epuise affiche.
+- Menu drawer, bottom navigation, footer.
+
+Livrable : on peut naviguer et chercher dans le catalogue.
+
+================================================================
+4. J4 - FICHE PRODUIT
+================================================================
+
+Taches :
+- Galerie photos (jusqu'a 5), nom, rayon, prix, ancien prix barre.
+- Stock, selecteur de quantite (max = stock).
+- Description, produits similaires.
+- Bouton "Ajouter au panier" (session) + bouton WhatsApp avec
+  message pre-rempli.
+- Meta title / description / Open Graph par page.
+
+Livrable : ajout au panier possible depuis chaque produit.
+
+================================================================
+5. J5 - PANIER ET COMMANDE (INTERFACE)
+================================================================
+
+Taches :
+- Page panier : lignes, quantites +/-, suppression avec annulation,
+  sous-total, frais estimes, total, barre "livraison offerte".
+- Panier persistant (session), compteur dans le header.
+- Checkout etape 1 : formulaire infos + mode livraison / retrait +
+  zone + adresse + notes. Validation en direct.
+- Checkout etape 2 : choix paiement, recapitulatif, bouton valider.
+
+Livrable : le tunnel complet est cliquable (sans enregistrement final).
+
+================================================================
+6. J6 - ENREGISTREMENT DES COMMANDES
+================================================================
+
+Taches :
+- Service CreateOrder : transaction, verification stock avec verrou,
+  creation commande + lignes (prix figes), reference CMD-AAAAMMJJ-XXXX,
+  decrement stock + stock_moves.
+- Gestion du stock insuffisant (message, quantite ajustee).
+- Page de confirmation (reference, WhatsApp pre-rempli, suivi).
+- Page de suivi (reference + telephone, frise des statuts).
+- Emails en file d'attente : cliente + magasin.
+
+Livrable : une commande reelle est enregistree en base et une
+confirmation s'affiche. JALON J7 en fin de J7 : parcours complet.
+
+================================================================
+7. J7 - RETOUCHES PARCOURS + DEMO
+================================================================
+
+Taches :
+- Corrections des bugs du tunnel.
+- Recu / facture PDF simple (dompdf).
+- Demo avec la cliente : parcours d'achat complet.
+
+================================================================
+8. J8 - ADMIN PRODUITS
+================================================================
+
+Taches :
+- Liste produits (recherche, filtre rayon, statut).
+- Creer / modifier un produit : photos multiples, prix, ancien prix,
+  stock, unite, description, visible, nouveaute, slug.
+- Masquer / supprimer / dupliquer.
+- Import CSV produits (modele fourni) + export CSV.
+
+Livrable : la cliente peut gerer tout le catalogue depuis l'admin.
+
+================================================================
+9. J9 - ADMIN COMMANDES
+================================================================
+
+Taches :
+- Liste commandes : filtres statut / periode, recherche, pagination,
+  export CSV.
+- Detail commande : articles, cliente, adresse, paiement, historique.
+- Changement de statut (avec email), note interne, WhatsApp cliente.
+- Annulation : stock remis + trace.
+- Impression du recu.
+
+================================================================
+10. J10 - ADMIN ZONES ET REGLAGES
+================================================================
+
+Taches :
+- Zones de livraison : ajouter / modifier / desactiver, frais, seuil
+  de livraison offerte.
+- Moyens de paiement actifs (MoMo, Celtis, PayPal, livraison, magasin).
+- Mode boutique ouverte / fermee.
+- Changement de mot de passe.
+
+================================================================
+11. J11 - ADMIN CLIENTES ET ADMINISTRATEURS
+================================================================
+
+Taches :
+- Clientes : liste, detail, historique, total depense.
+- Administrateurs : inviter, role, desactiver.
+- Tableau de bord : KPI reels (nouvelles commandes, ventes, panier
+  moyen, stock faible, top produits).
+
+Livrable : administration complete. JALON J11.
+
+================================================================
+12. J12 - COMPTES CLIENTES
+================================================================
+
+Taches :
+- Inscription, connexion, mot de passe oublie (email).
+- Mon compte : commandes (liste + detail), adresses (CRUD), infos.
+- Rattachement des commandes invitees par email si compte cree apres.
+- Option "continuer sans compte" toujours visible.
+
+================================================================
+13. J13 - CONTENU, WHATSAPP, LEGAL
+================================================================
+
+Taches :
+- Pages : A propos, FAQ, Contact (carte, horaires, reseaux).
+- Pages legales : mentions, CGV, confidentialite, retours + bandeau
+  cookies (accepter / refuser memorise).
+- Page 404.
+- Liens WhatsApp partout (header, produit, commande, contact).
+- Bouton WhatsApp flottant.
+
+================================================================
+14. J14 - PAIEMENTS, EMAILS, PDF
+================================================================
+
+Taches :
+- Affichage conditionnel des moyens de paiement actifs.
+- Statut de paiement par commande (en attente / recu / echoue),
+  marquage manuel par l'admin.
+- Messages WhatsApp automatiquement pre-remplis (produit, commande,
+  paiement).
+- Templates d'emails complets (confirmation, statuts, annulation,
+  bienvenue, mot de passe).
+- Test d'envoi SMTP reel.
+- Verification PayPal avec la cliente avant activation.
+
+JALON J14 : le site est fonctionnellement complet.
+
+================================================================
+15. J15 - QUALITE ET SECURITE
+================================================================
+
+Taches :
+- Form Requests sur tous les formulaires, policies sur les roles.
+- Rate limiting login, verification uploads (type / taille).
+- Journaux d'erreurs + activite admin.
+- Sauvegarde automatique (script + cron) base + uploads.
+- Tests automatises : creation commande, stock, annulation, frais
+  par zone, droits des roles.
+- Correction des tests rouges.
+
+================================================================
+16. J16 - CONTENUS REELS + RECETTE INTERNE
+================================================================
+
+Taches :
+- Saisie des produits reels (photos, prix, descriptions) avec la
+  cliente ou depuis son CSV.
+- Pages legales remplies (a relire par la cliente).
+- WhatsApp, adresse, horaires, zones et frais reels.
+- Recette interne complete : liste des criteres d'acceptation du
+  cahier des charges, teste mobile + bureau.
+
+================================================================
+17. J17 - RECETTE CLIENTE 1
+================================================================
+
+Taches :
+- Demo guidee avec la cliente.
+- Liste des remarques numerotee (serie de modifications n1).
+- Priorisation : bloquant / important / plus tard (V2).
+- Corrections des bloquants le jour meme.
+
+================================================================
+18. J18 - CORRECTIONS 2 + POLISSAGE UX
+================================================================
+
+Taches :
+- Corrections restantes de la serie n1 (et serie n2 si besoin).
+- Micro-animations : toast panier, coche de confirmation, transitions.
+- Etats vides et messages d'erreur soignes.
+- Verification des textes francais (orthographe, ton).
+
+================================================================
+19. J19 - PERFORMANCE ET FINALISATION
+================================================================
+
+Taches :
+- Compression des images (WebP), cache de vues, chargement differe.
+- Test en connexion lente (modele 3G) et sur petit ecran.
+- Verification multi-navigateurs (Chrome, Firefox, Safari mobile).
+- Serie de modifications n3 si necessaire.
+- Checklist securite et sauvegardes finale.
+
+================================================================
+20. J20 - MISE EN LIGNE ET LIVRAISON
+================================================================
+
+Taches :
+- Deploiement sur l'hebergement, HTTPS, document root /public.
+- Migration base, lien storage, permissions.
+- Tests post-deploiement : commande test reelle, email recu,
+  admin accessible, sauvegarde lancee.
+- Formation courte de la cliente (produits, commandes, reglages).
+- Remise : acces, documentation, exports CSV modeles.
+- PV de recette signe.
+
+================================================================
+21. DEFINITION OF DONE (V1)
+================================================================
+
+- Tous les criteres d'acceptation du cahier des charges passes.
+- Aucun bug bloquant ouvert.
+- Paiement mobile money / WhatsApp operationnel de bout en bout.
+- Admin utilisable par la cliente seule (produits, commandes, reglages).
+- Sauvegardes quotidiennes actives.
+- Formation faite et recue par ecrit.
+
+================================================================
+22. REGLES DE SUIVI
+================================================================
+
+Chaque jour de developpement, je mets a jour ce plan :
+- [x] lot termine
+- [!] lot partiel (avec ce qui reste)
+- [ ] lot non commence
+Et je garde la liste des points bloquants a regler avant le jalon.
+
+FIN DU PLAN

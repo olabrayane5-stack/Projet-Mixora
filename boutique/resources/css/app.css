@@ -1,0 +1,58 @@
+@import 'tailwindcss';
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+@source '../../app/**/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+@theme {
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --font-serif: Georgia, 'Times New Roman', serif;
+
+    /* Charte graphique MIXORA */
+    --color-emerald-brand: #0f6b5c;
+    --color-emerald-deep: #0a4f44;
+    --color-gold: #c9a227;
+    --color-gold-soft: #f3e8c6;
+    --color-ink: #1e2a26;
+    --color-muted: #6b7b75;
+    --color-cream: #f7f5ef;
+    --color-line: #e4e0d6;
+
+    --shadow-soft: 0 10px 30px rgba(15, 60, 50, 0.1);
+    --radius-card: 14px;
+}
+
+@layer base {
+    body {
+        background-color: var(--color-cream);
+        color: var(--color-ink);
+        font-family: var(--font-sans);
+        font-size: 15px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    .form-label {
+        @apply mb-1.5 block text-xs font-bold tracking-[1.2px] text-muted uppercase;
+    }
+
+    .form-input {
+        @apply w-full rounded-[10px] border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-[#9aa39f] focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/20 focus:outline-none;
+    }
+
+    .form-error {
+        @apply mt-1 text-xs text-[#a4462f];
+    }
+
+    .link-emerald {
+        @apply font-semibold text-emerald-brand hover:text-emerald-deep hover:underline;
+    }
+}

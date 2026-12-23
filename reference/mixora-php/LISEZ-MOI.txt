@@ -1,0 +1,36 @@
+MIXORA - site en PHP + MySQL avec administration des commandes (WAMP)
+====================================================================
+
+INSTALLATION
+1. Dézippez dans C:\wamp64\www  ->  vous obtenez C:\wamp64\www\mixora-php\
+2. Lancez WAMP (icône verte).
+3. Ouvrez http://localhost/mixora-php/ : vous êtes redirigé vers l'installation.
+4. Choisissez l'identifiant et le mot de passe administrateur, cliquez sur « Installer ».
+   La base « mixora_php », les tables, les 6 rayons, 3 zones de livraison et 12 produits d'exemple sont créés.
+   (Si votre MySQL a un mot de passe root, modifiez config.php avant.)
+5. Site client : http://localhost/mixora-php/
+   Administration : http://localhost/mixora-php/admin/
+
+CE QUE FAIT LE SITE
+- Client : accueil, boutique par rayon + recherche, fiche produit, panier, commande
+  (livraison par zone ou retrait en magasin, paiement MTN MoMo / Celtis Money / PayPal),
+  confirmation avec référence, bouton WhatsApp, suivi de commande (référence + téléphone).
+- Administration : tableau de bord (nouvelles commandes, ventes du jour, stock faible),
+  liste des commandes avec filtre par statut et recherche, détail d'une commande
+  (changer le statut, note interne, WhatsApp au client, impression),
+  produits (ajouter, modifier, photo, stock, masquer, supprimer),
+  réglages (WhatsApp, adresse, horaires, livraison offerte dès X FCFA, zones et frais, mot de passe).
+- Statuts : Nouvelle, Confirmée, En préparation, Prête / en livraison, Livrée / retirée, Annulée
+  (annuler remet les produits en stock).
+
+IMPORTANT
+- Le paiement n'est pas automatique : la cliente confirme le paiement MoMo/Celtis/PayPal avec le client
+  (par WhatsApp), puis passe la commande en « Confirmée » dans l'administration.
+- Les frais de livraison d'exemple (1000 / 1500 / 3000 FCFA) sont à modifier dans Réglages.
+- Mettez le vrai numéro WhatsApp dans Réglages (ex : 22901000000).
+- Les pages légales (mentions, conditions, confidentialité, retours) sont à rédiger : les liens du pied de page sont vides.
+- Pas encore inclus : comptes clients, variantes (taille, couleur), plusieurs administrateurs.
+
+MISE EN LIGNE
+Sur l'hébergement : envoyer les fichiers, créer une base MySQL, mettre ses identifiants dans config.php,
+puis ouvrir le site (l'installation se lance). Supprimer ensuite install.php. Utiliser HTTPS.

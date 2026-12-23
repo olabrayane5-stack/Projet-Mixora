@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="1024" measuredH="700" mockupW="1024" mockupH="700">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Rectangle" x="0" y="0" w="180" h="700" measuredW="180" measuredH="700" zOrder="1" locked="false" isVisible="true"/>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="12" y="12" w="120" h="18" measuredW="120" measuredH="18" zOrder="2" locked="false" isVisible="true"><controlProperties><text>MIXORA Admin</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Label" x="12" y="50" w="140" h="16" measuredW="140" measuredH="16" zOrder="3" locked="false" isVisible="true"><controlProperties><text>Tableau de bord</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Label" x="12" y="74" w="140" h="16" measuredW="140" measuredH="16" zOrder="4" locked="false" isVisible="true"><controlProperties><text>Commandes</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Label" x="12" y="98" w="140" h="16" measuredW="140" measuredH="16" zOrder="5" locked="false" isVisible="true"><controlProperties><text>Produits</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Label" x="12" y="122" w="140" h="16" measuredW="140" measuredH="16" zOrder="6" locked="false" isVisible="true"><controlProperties><text>Rayons</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Label" x="12" y="146" w="140" h="16" measuredW="140" measuredH="16" zOrder="7" locked="false" isVisible="true"><controlProperties><text>Clientes</text></controlProperties></control>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Label" x="12" y="170" w="140" h="16" measuredW="140" measuredH="16" zOrder="8" locked="false" isVisible="true"><controlProperties><text>Réglages</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::TextInput" x="196" y="12" w="300" h="26" measuredW="300" measuredH="26" zOrder="9" locked="false" isVisible="true"><controlProperties><text>Rechercher...</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::TextInput" x="504" y="12" w="160" h="26" measuredW="160" measuredH="26" zOrder="10" locked="false" isVisible="true"><controlProperties><text>Statut : Tous</text></controlProperties></control>
+    <control controlID="11" controlTypeID="com.balsamiq.mockups::Button" x="672" y="12" w="120" h="26" measuredW="120" measuredH="26" zOrder="11" locked="false" isVisible="true"><controlProperties><text>Exporter CSV</text></controlProperties></control>
+    <control controlID="12" controlTypeID="com.balsamiq.mockups::Rectangle" x="196" y="52" w="808" h="30" measuredW="808" measuredH="30" zOrder="12" locked="false" isVisible="true"/>
+    <control controlID="13" controlTypeID="com.balsamiq.mockups::Label" x="204" y="58" w="700" h="16" measuredW="700" measuredH="16" zOrder="13" locked="false" isVisible="true"><controlProperties><text>Réf. | Date | Cliente | Total | Mode | Statut</text></controlProperties></control>
+    <control controlID="14" controlTypeID="com.balsamiq.mockups::Label" x="204" y="92" w="700" h="16" measuredW="700" measuredH="16" zOrder="14" locked="false" isVisible="true"><controlProperties><text>CMD-0012 | 18/12 | Irène | 21 500 | Livraison | Nouvelle</text></controlProperties></control>
+    <control controlID="15" controlTypeID="com.balsamiq.mockups::Label" x="204" y="122" w="700" h="16" measuredW="700" measuredH="16" zOrder="15" locked="false" isVisible="true"><controlProperties><text>CMD-0011 | 17/12 | Client X | 12 000 | Retrait | Confirmée</text></controlProperties></control>
+    <control controlID="16" controlTypeID="com.balsamiq.mockups::Label" x="204" y="152" w="700" h="16" measuredW="700" measuredH="16" zOrder="16" locked="false" isVisible="true"><controlProperties><text>CMD-0010 | 16/12 | Client Y | 8 500 | Livraison | Livrée</text></controlProperties></control>
+  </controls>
+</mockup>

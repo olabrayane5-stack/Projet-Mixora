@@ -1,0 +1,238 @@
+MIXORA - PARCOURS DE COMMANDE
+Mecanismes, boutons, declencheurs et experience utilisateur
+Version 1.0 - document de reference
+
+================================================================
+1. VUE D'ENSEMBLE
+================================================================
+
+Produit -> Panier -> Infos -> Paiement -> Validation -> Confirmation -> Suivi
+
+Chaque etape doit donner un retour immediat, ne jamais demander deux
+fois la meme information, et toujours laisser la porte ouverte :
+la personne peut revenir en arriere sans rien perdre.
+
+Principes :
+- Mobile d'abord, boutons larges (44 px minimum), lisibles au soleil.
+- Une action = une reponse visible en moins de 100 ms (toast, compteur).
+- Jamais de formulaire interminable : on demande le minimum.
+- Pas de compte obligatoire : la commande invitee est le chemin par defaut.
+- Le telephone WhatsApp est le coeur du contact.
+
+================================================================
+2. COTE CLIENTE - ETAPE PAR ETAPE
+================================================================
+
+2.1 Decouverte et fiche produit
+- La personne arrive par l'accueil, un rayon ou WhatsApp.
+- Fiche produit : photos, prix (ancien prix barre si promotion),
+  stock, description, produits similaires.
+- Bouton "Ajouter au panier" :
+  * ajoute au panier sans quitter la page,
+  * toast "Ajoute au panier" + compteur panier anime,
+  * un mini-panier glisse depuis le bas : "Voir le panier" / "Commander".
+- Produit epuise : bouton grise "Epuise" + "Commander sur WhatsApp"
+  pour garder la vente possible autrement.
+- Bouton "Commander sur WhatsApp" avec message pre-rempli :
+  "Bonjour MIXORA, je suis interesse(e) par : [nom du produit]."
+
+2.2 Panier
+- Ligne produit : photo, nom, rayon, variante, prix unitaire,
+  boutons - / + (limite = stock), supprimer.
+- Suppression : petit message "Retirer ce produit ?" avec "Annuler"
+  pendant 5 secondes (rien n'est perdu par erreur).
+- Totaux recalculés a chaque changement : sous-total, livraison
+  estimee selon la zone, total.
+- Barre de progression : "Plus que 9 500 FCFA pour la livraison
+  offerte" - motive sans forcer.
+- Bouton "Commander" fixe en bas de l'ecran.
+- Panier vide : illustration + "Votre panier est vide" + "Decouvrir
+  la boutique".
+
+2.3 Commande - etape 1 : informations
+- Champs : nom complet (obligatoire), telephone / WhatsApp
+  (obligatoire, prefixe +229), email (facultatif mais recommande).
+- Mode de reception : Livraison OU Retrait magasin (bascule).
+- Livraison : zone (Porto-Novo, Cotonou, autres villes) avec les
+  frais affiches en direct, quartier, adresse, repere (obligatoire),
+  notes pour le livreur (facultatif).
+- Retrait : adresse du magasin et horaires 08h-21h rappeles.
+- Validation en direct sous chaque champ (jamais une alerte qui
+  bloque tout).
+- Le panier est conserve : si la personne ferme l'application, elle
+  retrouve tout au retour.
+- Bouton "Continuer vers le paiement" (toujours actif, il valide).
+
+2.4 Commande - etape 2 : paiement
+- Choix : MTN MoMo, Celtis Money, PayPal (si actif), a la livraison,
+  en magasin (si retrait).
+- Message rassurant : "Le paiement se confirme avec le magasin sur
+  WhatsApp apres la commande."
+- Recapitulatif replie/deplie : articles, livraison, total.
+- Bouton "Valider la commande" : se desactive + spinner pendant
+  l'envoi, impossible de valider deux fois (doublons bloques).
+
+2.5 Declencheur serveur : la validation
+Quand "Valider la commande" est envoye :
+1. Validation de toutes les donnees (serveur, pas seulement client).
+2. Verification du stock de chaque produit (verrou pour eviter les
+   ventes simultanees de la derniere piece).
+3. Creation de la commande : reference unique CMD-AAAAMMJJ-XXXX,
+   prix figes (le panier peut changer apres, pas la commande),
+   lignes de commande, frais, total.
+4. Decrementation du stock + trace du mouvement de stock.
+5. Envoi des emails dans une file d'attente :
+   - cliente : confirmation + recapitulatif + reference,
+   - magasin : "Nouvelle commande".
+6. Le tableau de bord affiche "Nouvelle commande" avec un badge.
+7. Redirection vers la confirmation.
+Si un produit vient d'etre epuise : message clair "Le produit X n'est
+plus disponible" + quantite ajustee, jamais de commande fantome.
+
+2.6 Confirmation
+- Coche verte animee + "Merci ! Commande enregistree".
+- Reference en tres grand : CMD-261218-0012, "Gardez cette
+  reference".
+- Recapitulatif court : mode, paiement, total.
+- Bouton principal : "Confirmer le paiement sur WhatsApp" (message
+  pre-rempli avec la reference et le montant).
+- Boutons secondaires : "Suivre ma commande", "Retour a la boutique".
+- Proposition douce : "Creez un compte pour retrouver vos commandes"
+  (email deja rempli).
+
+2.7 Suivi
+- Recherche par reference + telephone (sans compte).
+- Frise vivante : Reçue -> Confirmee -> En preparation ->
+  En livraison -> Livree (dates a chaque etape).
+- Bouton "Contacter le magasin".
+- Avec un compte : l'historique est dans "Mon compte".
+
+================================================================
+3. COTE ADMINISTRATION
+================================================================
+
+La commande arrive avec le statut "Nouvelle" (badge + compteur).
+1. L'admin verifie le paiement recu (message MoMo / Celtis).
+2. Passage a "Confirmee" : la cliente recoit un email.
+3. Preparation des colis -> "En preparation".
+4. Remise au livreur / retrait -> "Prete / en livraison".
+5. Remise effective -> "Livree / retiree".
+6. Possibilite d'annuler : le stock est automatiquement remis.
+
+Regles :
+- Chaque changement de statut est journalise (qui, quand).
+- Note interne possible, invisible pour la cliente.
+- WhatsApp a la cliente en un clic depuis la commande.
+- Reçu / facture PDF imprimable.
+
+================================================================
+4. BOUTONS ET DECLENCHEURS
+================================================================
+
+Bouton                          | Declencheur            | Effet
+--------------------------------|------------------------|----------------------------
+Ajouter au panier               | clic                   | panier + toast + mini-panier
+- / + quantite                  | clic                   | mise a jour panier, max stock
+Supprimer (panier)              | clic                   | retrait + annulation 5 s
+Commander                       | clic                   | ouvre la commande
+Continuer vers le paiement      | clic                   | validation infos + etape 2
+Valider la commande             | clic                   | transaction + email + confirmation
+Confirmer le paiement WhatsApp  | clic                   | ouvre WhatsApp pre-rempli
+Suivre ma commande              | clic                   | suivi (ref + tel)
+Se connecter / Creer un compte  | clic                   | compte optionnel
+Changer le statut (admin)       | clic                   | email + mise a jour
+Annuler la commande (admin)     | clic                   | statut Annulee + stock remis
+
+Evenements automatiques (sans clic) :
+- Abandon de panier : email de rappel si email fourni (V2).
+- Badge "Stock faible" quand stock <= seuil.
+- Mode boutique fermee hors des horaires 08h-21h (message).
+
+================================================================
+5. NOTIFICATIONS ET EMAILS
+================================================================
+
+- Cliente : confirmation de commande (recap + reference), changement
+  de statut important (confirmee, livree), annulation.
+- Magasin : nouvelle commande (email + badge admin).
+- Suivi de commande sans compte : reference + telephone.
+- WhatsApp : contact direct en V1 (boutons), notifications
+  automatiques en V2 si un fournisseur le permet.
+
+================================================================
+6. CAS D'ERREUR
+================================================================
+
+- Stock epuise entre temps        -> message, quantite ajustee.
+- Double clic sur "Valider"       -> un seul envoi (bouton desactive).
+- Formulaire incomplet           -> messages sous les champs.
+- Adresse de livraison manquante  -> impossible de continuer en livraison.
+- Commande introuvable au suivi  -> message + lien WhatsApp.
+- Erreur serveur                 -> page propre "Reessayer", panier conserve.
+- Paiement non recu             -> admin laisse "Nouvelle", relance WhatsApp.
+
+================================================================
+7. EXPERIENCE UTILISATEUR "PARFAITE"
+================================================================
+
+A. Vitesse
+- Pages legere, images compressees (WebP), chargement differe.
+- Affichage optimiste : le panier reagit avant la fin du serveur.
+
+B. Retour visuel constant
+- Toasts, spinners, coches, compteur panier anime.
+- Etats vides soignes (panier, recherche, 404).
+- Jamais un ecran fige sans explication.
+
+C. Confiance (facteur n1 en Afrique de l'Ouest)
+- HTTPS, mentions legales visibles, adresse et horaires reels.
+- Frais de livraison transparents des le panier.
+- Photos produits reelles, WhatsApp humain qui repond.
+- Conservation de la reference de commande.
+
+D. Friction minimale
+- Pas de compte, formulaire court, champs autofill, clavier adapte.
+- Panier sauvegarde, retour arriere sans perte.
+- Un seul chemin clair vers l'achat.
+
+E. Motivation / envie de revenir ("accro")
+- Livraison offerte progressive : recompense l'augmentation du panier.
+- Badges "Nouveaute", "Stock faible", "Populaire" : envie douce.
+- Prix barre = perception de bonne affaire.
+- Post-achat : email recap chaleureux, suivi de sa commande,
+  petit mot de remerciement.
+- V2 : code promo de bienvenue apres le premier achat, avis clients,
+  favoris, programme de fidelite a points, relance panier abandonne.
+- Personnalisation legere : "Nouveautes de votre rayon prefere".
+
+F. Accessibilite
+- Contrastes suffisants, textes lisibles, boutons larges, labels.
+- Utilisable d'une main sur un telephone.
+
+G. Emotion de marque
+- Ton chaleureux, phrases courtes, francaise simple.
+- Vert emeraude / dore / blanc partout, illustrations douces.
+- La confirmation ressemble a un cadeau (animation courte).
+
+================================================================
+8. MESURE ET AMELIORATION
+================================================================
+
+Evenements a suivre (analytics) :
+- vue produit, ajout panier, debut commande, commande validee.
+- taux d'abandon entre etapes, panier moyen, zones de livraison.
+Objectif : reduire les abandons a chaque etape, en commencant par
+"panier -> infos" puis "infos -> paiement".
+
+================================================================
+9. V1 ET V2
+================================================================
+
+V1 : tout le parcours ci-dessus avec paiement mobile money confirme
+par WhatsApp, retrait magasin, suivi, comptes optionnels, emails.
+V2 : paiement automatique (agregateur), relance panier abandonne,
+codes promo de bienvenue, avis, favoris, fidelite, variantes.
+
+================================================================
+FIN DU DOCUMENT
+================================================================

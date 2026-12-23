@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="80" h="18" measuredW="80" measuredH="18" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Rayons</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="320" y="12" w="20" h="16" measuredW="20" measuredH="16" zOrder="2" locked="false" isVisible="true"><controlProperties><text>+</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Label" x="12" y="48" w="336" h="20" measuredW="336" measuredH="20" zOrder="3" locked="false" isVisible="true"><controlProperties><text>MIXORA BEAUTÉ - 12 produits</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Label" x="12" y="76" w="336" h="20" measuredW="336" measuredH="20" zOrder="4" locked="false" isVisible="true"><controlProperties><text>MIXORA MAISON - 8 produits</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Label" x="12" y="104" w="336" h="20" measuredW="336" measuredH="20" zOrder="5" locked="false" isVisible="true"><controlProperties><text>MIXORA CUISINE - 5 produits</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Label" x="12" y="132" w="336" h="20" measuredW="336" measuredH="20" zOrder="6" locked="false" isVisible="true"><controlProperties><text>MIXORA ÉLECTRO - 4 produits</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Label" x="12" y="160" w="336" h="20" measuredW="336" measuredH="20" zOrder="7" locked="false" isVisible="true"><controlProperties><text>MIXORA KIDS - 6 produits</text></controlProperties></control>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Label" x="12" y="188" w="336" h="20" measuredW="336" measuredH="20" zOrder="8" locked="false" isVisible="true"><controlProperties><text>MIXORA MODE - 3 produits</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::Button" x="12" y="224" w="336" h="30" measuredW="336" measuredH="30" zOrder="9" locked="false" isVisible="true"><controlProperties><text>Ajouter un rayon</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::Label" x="12" y="264" w="336" h="28" measuredW="336" measuredH="28" zOrder="10" locked="false" isVisible="true"><controlProperties><text>Chaque rayon : nom, image, ordre d'affichage, visible oui/non</text></controlProperties></control>
+  </controls>
+</mockup>

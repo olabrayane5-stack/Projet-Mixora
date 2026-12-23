@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="100" h="18" measuredW="100" measuredH="18" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Commandes</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="44" w="336" h="26" measuredW="336" measuredH="26" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Rechercher (référence, nom, téléphone)</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Button" x="12" y="80" w="78" h="24" measuredW="78" measuredH="24" zOrder="3" locked="false" isVisible="true"><controlProperties><text>Toutes</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Button" x="96" y="80" w="78" h="24" measuredW="78" measuredH="24" zOrder="4" locked="false" isVisible="true"><controlProperties><text>Nouvelles</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Button" x="180" y="80" w="78" h="24" measuredW="78" measuredH="24" zOrder="5" locked="false" isVisible="true"><controlProperties><text>En cours</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Button" x="264" y="80" w="78" h="24" measuredW="78" measuredH="24" zOrder="6" locked="false" isVisible="true"><controlProperties><text>Livrées</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="116" w="336" h="80" measuredW="336" measuredH="80" zOrder="7" locked="false" isVisible="true"/>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Label" x="20" y="124" w="280" h="16" measuredW="280" measuredH="16" zOrder="8" locked="false" isVisible="true"><controlProperties><text>CMD-0012 - Nouvelle</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::Label" x="20" y="142" w="300" h="14" measuredW="300" measuredH="14" zOrder="9" locked="false" isVisible="true"><controlProperties><text>18/12 06:07 - Irène - 21 500 FCFA</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::Label" x="20" y="160" w="300" h="14" measuredW="300" measuredH="14" zOrder="10" locked="false" isVisible="true"><controlProperties><text>Livraison - Porto-Novo - MTN MoMo</text></controlProperties></control>
+    <control controlID="11" controlTypeID="com.balsamiq.mockups::Button" x="20" y="176" w="100" h="16" measuredW="100" measuredH="16" zOrder="11" locked="false" isVisible="true"><controlProperties><text>Ouvrir</text></controlProperties></control>
+    <control controlID="12" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="206" w="336" h="80" measuredW="336" measuredH="80" zOrder="12" locked="false" isVisible="true"/>
+    <control controlID="13" controlTypeID="com.balsamiq.mockups::Label" x="20" y="214" w="280" h="16" measuredW="280" measuredH="16" zOrder="13" locked="false" isVisible="true"><controlProperties><text>CMD-0011 - Confirmée</text></controlProperties></control>
+    <control controlID="14" controlTypeID="com.balsamiq.mockups::Label" x="20" y="232" w="300" h="14" measuredW="300" measuredH="14" zOrder="14" locked="false" isVisible="true"><controlProperties><text>17/12 14:20 - Client X - 12 000 FCFA</text></controlProperties></control>
+    <control controlID="15" controlTypeID="com.balsamiq.mockups::Label" x="20" y="250" w="300" h="14" measuredW="300" measuredH="14" zOrder="15" locked="false" isVisible="true"><controlProperties><text>Retrait magasin - Celtis Money</text></controlProperties></control>
+    <control controlID="16" controlTypeID="com.balsamiq.mockups::Button" x="20" y="266" w="100" h="16" measuredW="100" measuredH="16" zOrder="16" locked="false" isVisible="true"><controlProperties><text>Ouvrir</text></controlProperties></control>
+    <control controlID="17" controlTypeID="com.balsamiq.mockups::Label" x="40" y="620" w="280" h="16" measuredW="280" measuredH="16" zOrder="17" locked="false" isVisible="true"><controlProperties><text>Bord | Commandes | Produits | Réglages</text></controlProperties></control>
+  </controls>
+</mockup>

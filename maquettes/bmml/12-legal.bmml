@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="40" h="16" measuredW="40" measuredH="16" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Retour</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="120" y="10" w="120" h="20" measuredW="120" measuredH="20" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Informations légales</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Button" x="12" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="3" locked="false" isVisible="true"><controlProperties><text>Mentions</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Button" x="124" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="4" locked="false" isVisible="true"><controlProperties><text>CGV</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Button" x="236" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="5" locked="false" isVisible="true"><controlProperties><text>Confidentialité</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="80" w="336" h="420" measuredW="336" measuredH="420" zOrder="6" locked="false" isVisible="true"/>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Label" x="20" y="88" w="320" h="400" measuredW="320" measuredH="400" zOrder="7" locked="false" isVisible="true"><controlProperties><text>Texte : mentions légales / CGV / confidentialité / retours - à rédiger</text></controlProperties></control>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Rectangle" x="12" y="520" w="336" h="60" measuredW="336" measuredH="60" zOrder="8" locked="false" isVisible="true"/>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::Label" x="20" y="528" w="320" h="44" measuredW="320" measuredH="44" zOrder="9" locked="false" isVisible="true"><controlProperties><text>Bannière cookies : Accepter / Refuser</text></controlProperties></control>
+  </controls>
+</mockup>

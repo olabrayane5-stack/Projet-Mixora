@@ -1,0 +1,101 @@
+# MIXORA — Boutique en ligne (Laravel 12)
+
+Application Laravel de la boutique **MIXORA** (Porto-Novo, Bénin) : site cliente mobile-first + administration maison.
+Pile technique : PHP 8.2+, Laravel 12, MySQL/MariaDB, Blade, Tailwind CSS v4, Alpine.js, Vite.
+
+## Prérequis
+
+- PHP 8.2+ avec les extensions `pdo_mysql`, `mbstring`, `openssl`, `gd`, `intl`, `zip` (PHP de XAMPP : `C:\xampp\php\php.exe`)
+- MySQL / MariaDB (XAMPP)
+- Node.js 20+ et npm
+- Composer (`C:\xampp\php\composer.phar` en local)
+
+## Installation
+
+```bat
+cd C:\xampp\htdocs\Projet_Mixora\boutique
+
+:: 1. Dépendances PHP
+C:\xampp\php\php.exe C:\xampp\php\composer.phar install
+
+:: 2. Fichier d'environnement (renseigner DB_*, MAIL_*, APP_URL)
+copy .env.example .env
+C:\xampp\php\php.exe artisan key:generate
+
+:: 3. Base de données (créer la base `mixora` dans MySQL)
+C:\xampp\php\php.exe artisan migrate:fresh --seed
+
+:: 4. Lien public pour les images (storage/app/public → public/storage)
+C:\xampp\php\php.exe artisan storage:link
+
+:: 5. Assets front (Tailwind + Alpine)
+npm install
+npm run build        :: ou `npm run dev` en développement
+```
+
+## Accès
+
+| Espace | URL |
+| --- | --- |
+| Site cliente | `http://localhost/Projet_Mixora/boutique/public` |
+| Administration | `http://localhost/Projet_Mixora/boutique/public/admin` |
+
+Comptes créés par le seeder (à changer avant toute mise en ligne) :
+
+| Rôle | Email | Mot de passe |
+| --- | --- | --- |
+| Propriétaire | `irene@mixora.bj` | `Mixora2026!` |
+| Gestionnaire boutique | `gestion@mixora.bj` | `Mixora2026!` |
+
+> Le mot de passe oublié n'est pas encore automatisé : contacter le prestataire ou un compte propriétaire.
+
+## Rôles et permissions
+
+| Action | Propriétaire | Gestionnaire | Lecteur |
+| --- | :-: | :-: | :-: |
+| Voir le tableau de bord | oui | oui | oui |
+| Gérer les rayons | oui | oui | non |
+| Gérer les produits, commandes, zones, clientes (à venir) | oui | oui | non |
+| Réglages du magasin, comptes admin | oui | non | non |
+
+Implémentation : colonne `users.role` (enum `App\Enums\UserRole`), middleware `admin` et `permission:xxx`
+(`bootstrap/app.php`), méthode `User::hasPermission()`.
+
+## Structure utile
+
+- `app/Enums/` : rôles, statuts de commande, paiements, modes de livraison, mouvements de stock.
+- `app/Models/` : `User`, `Address`, `Category`, `Product`, `ProductImage`, `Zone`, `Setting` (cache), `Order`, `OrderItem`, `OrderStatusHistory`, `StockMove`, `Page`.
+- `app/Support/` : `Format` (FCFA, WhatsApp), `Store` (infos magasin depuis les réglages).
+- `app/Http/Middleware/` : `EnsureUserIsAdmin`, `EnsureUserHasPermission`.
+- `resources/views/layouts/` : `client.blade.php` (header, drawer, bottom nav, footer, WhatsApp, cookies) et `admin.blade.php` (sidebar, topbar, toasts).
+- `resources/views/components/` : `product-card`, `icon`, `ui/button`, `ui/input`, `ui/textarea`, `ui/badge`, `ui/card`, `ui/alert`, `ui/empty-state`, `ui/modal`, `ui/toast`, `ui/pagination`, `admin/sidebar`.
+- `resources/css/app.css` : design system Tailwind v4 (`@theme` : couleurs, polices, ombre, rayon).
+- `database/seeders/` : réglages, 6 rayons, 3 zones, pages légales, 2 admins, 14 produits de démonstration.
+- `tests/Feature/` : accueil, authentification admin, permissions, rayons, réglages.
+
+## Commandes courantes
+
+```bat
+C:\xampp\php\php.exe artisan migrate:fresh --seed --force   :: réinitialiser la base de démo
+C:\xampp\php\php.exe artisan test                           :: tests PHPUnit (SQLite en mémoire)
+C:\xampp\php\php.exe artisan route:list                     :: liste des routes
+C:\xampp\php\php.exe artisan config:clear
+npm run build
+```
+
+## Configuration locale (`.env`)
+
+- `APP_URL=http://localhost/Projet_Mixora/boutique/public`
+- `APP_TIMEZONE=Africa/Porto-Novo`, `APP_LOCALE=fr`, `APP_FAKER_LOCALE=fr_FR`
+- `DB_CONNECTION=mysql`, `DB_DATABASE=mixora`, `DB_USERNAME=root`, `DB_PASSWORD=`
+- `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`
+- `MAIL_MAILER=log` en local (les emails sont écrits dans `storage/logs/laravel.log`)
+
+> En V1, les paiements (MTN MoMo, Celtis Money, à la livraison, en magasin — PayPal seulement après
+> confirmation de la cliente) sont confirmés hors ligne via WhatsApp.
+
+## Avancement
+
+Voir `../docs/JOURNAL_SESSION.md` et le plan `../maquettes/finales/PLAN_DEVELOPPEMENT_V1.txt`.
+J1–J2 (socle + design system + admin de base) sont réalisés ; la suite commence à J3 (catalogue : accueil dynamique,
+rayons, recherche, fiche produit).

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="100" h="18" measuredW="100" measuredH="18" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Clientes</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="44" w="336" h="26" measuredW="336" measuredH="26" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Rechercher une cliente</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Label" x="12" y="82" w="336" h="20" measuredW="336" measuredH="20" zOrder="3" locked="false" isVisible="true"><controlProperties><text>Irène TOMEGAH - 3 commandes - 85 000 FCFA</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Label" x="12" y="110" w="336" h="20" measuredW="336" measuredH="20" zOrder="4" locked="false" isVisible="true"><controlProperties><text>Cliente X - 1 commande - 12 000 FCFA</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Label" x="12" y="138" w="336" h="20" measuredW="336" measuredH="20" zOrder="5" locked="false" isVisible="true"><controlProperties><text>Cliente Y - 2 commandes - 9 000 FCFA</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Label" x="12" y="170" w="336" h="28" measuredW="336" measuredH="28" zOrder="6" locked="false" isVisible="true"><controlProperties><text>Détail : coordonnées, adresses, historique des commandes</text></controlProperties></control>
+  </controls>
+</mockup>

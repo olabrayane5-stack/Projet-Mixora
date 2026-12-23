@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="40" h="16" measuredW="40" measuredH="16" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Retour</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="140" y="10" w="80" h="20" measuredW="80" measuredH="20" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Commander</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Button" x="12" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="3" locked="false" isVisible="true"><controlProperties><text>1. Infos</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Button" x="124" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="4" locked="false" isVisible="true"><controlProperties><text>2. Paiement</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Button" x="236" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="5" locked="false" isVisible="true"><controlProperties><text>3. Confirmation</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Label" x="12" y="84" w="160" h="16" measuredW="160" measuredH="16" zOrder="6" locked="false" isVisible="true"><controlProperties><text>Vos informations</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="104" w="336" h="26" measuredW="336" measuredH="26" zOrder="7" locked="false" isVisible="true"><controlProperties><text>Nom complet *</text></controlProperties></control>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="136" w="336" h="26" measuredW="336" measuredH="26" zOrder="8" locked="false" isVisible="true"><controlProperties><text>Téléphone / WhatsApp * (+229)</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="168" w="336" h="26" measuredW="336" measuredH="26" zOrder="9" locked="false" isVisible="true"><controlProperties><text>Email</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::Label" x="12" y="204" w="160" h="16" measuredW="160" measuredH="16" zOrder="10" locked="false" isVisible="true"><controlProperties><text>Mode de réception</text></controlProperties></control>
+    <control controlID="11" controlTypeID="com.balsamiq.mockups::Button" x="12" y="224" w="162" h="26" measuredW="162" measuredH="26" zOrder="11" locked="false" isVisible="true"><controlProperties><text>Livraison</text></controlProperties></control>
+    <control controlID="12" controlTypeID="com.balsamiq.mockups::Button" x="186" y="224" w="162" h="26" measuredW="162" measuredH="26" zOrder="12" locked="false" isVisible="true"><controlProperties><text>Retrait magasin</text></controlProperties></control>
+    <control controlID="13" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="258" w="336" h="26" measuredW="336" measuredH="26" zOrder="13" locked="false" isVisible="true"><controlProperties><text>Ville / zone : Porto-Novo</text></controlProperties></control>
+    <control controlID="14" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="290" w="336" h="26" measuredW="336" measuredH="26" zOrder="14" locked="false" isVisible="true"><controlProperties><text>Quartier, adresse, repère *</text></controlProperties></control>
+    <control controlID="15" controlTypeID="com.balsamiq.mockups::TextInput" x="12" y="322" w="336" h="26" measuredW="336" measuredH="26" zOrder="15" locked="false" isVisible="true"><controlProperties><text>Notes pour le livreur</text></controlProperties></control>
+    <control controlID="16" controlTypeID="com.balsamiq.mockups::Button" x="12" y="362" w="336" h="30" measuredW="336" measuredH="30" zOrder="16" locked="false" isVisible="true"><controlProperties><text>Continuer vers le paiement</text></controlProperties></control>
+  </controls>
+</mockup>

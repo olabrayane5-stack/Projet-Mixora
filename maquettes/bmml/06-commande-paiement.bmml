@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mockup version="1.0" skin="sketch" fontFace="Balsamiq Sans" measuredW="360" measuredH="640" mockupW="360" mockupH="640">
+  <controls>
+    <control controlID="1" controlTypeID="com.balsamiq.mockups::Label" x="8" y="12" w="40" h="16" measuredW="40" measuredH="16" zOrder="1" locked="false" isVisible="true"><controlProperties><text>Retour</text></controlProperties></control>
+    <control controlID="2" controlTypeID="com.balsamiq.mockups::Label" x="140" y="10" w="80" h="20" measuredW="80" measuredH="20" zOrder="2" locked="false" isVisible="true"><controlProperties><text>Paiement</text></controlProperties></control>
+    <control controlID="3" controlTypeID="com.balsamiq.mockups::Button" x="12" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="3" locked="false" isVisible="true"><controlProperties><text>1. Infos</text></controlProperties></control>
+    <control controlID="4" controlTypeID="com.balsamiq.mockups::Button" x="124" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="4" locked="false" isVisible="true"><controlProperties><text>2. Paiement</text></controlProperties></control>
+    <control controlID="5" controlTypeID="com.balsamiq.mockups::Button" x="236" y="44" w="105" h="26" measuredW="105" measuredH="26" zOrder="5" locked="false" isVisible="true"><controlProperties><text>3. Confirmation</text></controlProperties></control>
+    <control controlID="6" controlTypeID="com.balsamiq.mockups::Label" x="12" y="84" w="160" h="16" measuredW="160" measuredH="16" zOrder="6" locked="false" isVisible="true"><controlProperties><text>Comment payer ?</text></controlProperties></control>
+    <control controlID="7" controlTypeID="com.balsamiq.mockups::Button" x="12" y="104" w="336" h="26" measuredW="336" measuredH="26" zOrder="7" locked="false" isVisible="true"><controlProperties><text>MTN MoMo</text></controlProperties></control>
+    <control controlID="8" controlTypeID="com.balsamiq.mockups::Button" x="12" y="134" w="336" h="26" measuredW="336" measuredH="26" zOrder="8" locked="false" isVisible="true"><controlProperties><text>Celtis Money</text></controlProperties></control>
+    <control controlID="9" controlTypeID="com.balsamiq.mockups::Button" x="12" y="164" w="336" h="26" measuredW="336" measuredH="26" zOrder="9" locked="false" isVisible="true"><controlProperties><text>PayPal</text></controlProperties></control>
+    <control controlID="10" controlTypeID="com.balsamiq.mockups::Button" x="12" y="194" w="336" h="26" measuredW="336" measuredH="26" zOrder="10" locked="false" isVisible="true"><controlProperties><text>À la livraison (espèces)</text></controlProperties></control>
+    <control controlID="11" controlTypeID="com.balsamiq.mockups::Button" x="12" y="224" w="336" h="26" measuredW="336" measuredH="26" zOrder="11" locked="false" isVisible="true"><controlProperties><text>Paiement en magasin</text></controlProperties></control>
+    <control controlID="12" controlTypeID="com.balsamiq.mockups::Label" x="12" y="260" w="140" h="16" measuredW="140" measuredH="16" zOrder="12" locked="false" isVisible="true"><controlProperties><text>Récapitulatif</text></controlProperties></control>
+    <control controlID="13" controlTypeID="com.balsamiq.mockups::Label" x="12" y="282" w="336" h="16" measuredW="336" measuredH="16" zOrder="13" locked="false" isVisible="true"><controlProperties><text>2 articles : 20 500 FCFA</text></controlProperties></control>
+    <control controlID="14" controlTypeID="com.balsamiq.mockups::Label" x="12" y="304" w="336" h="16" measuredW="336" measuredH="16" zOrder="14" locked="false" isVisible="true"><controlProperties><text>Livraison Porto-Novo : 1 000 FCFA</text></controlProperties></control>
+    <control controlID="15" controlTypeID="com.balsamiq.mockups::Label" x="12" y="326" w="336" h="20" measuredW="336" measuredH="20" zOrder="15" locked="false" isVisible="true"><controlProperties><text>Total : 21 500 FCFA</text></controlProperties></control>
+    <control controlID="16" controlTypeID="com.balsamiq.mockups::Button" x="12" y="360" w="336" h="30" measuredW="336" measuredH="30" zOrder="16" locked="false" isVisible="true"><controlProperties><text>Valider la commande</text></controlProperties></control>
+  </controls>
+</mockup>

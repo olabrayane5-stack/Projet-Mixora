@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MIXORA - Maquettes finales admin</title>
+<style>
+  :root{
+    --em:#0f6b5c; --em2:#0a4f44; --gold:#c9a227; --gold-soft:#f3e8c6;
+    --ink:#1e2a26; --muted:#6b7b75; --cream:#f7f5ef; --white:#fff; --line:#e4e0d6;
+    --r:14px; --shadow:0 10px 30px rgba(15,60,50,.10);
+    --serif:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box} body{margin:0;background:var(--cream);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.5}
+  h1.title{font-family:var(--serif);margin:28px 32px 4px;font-size:24px} p.sub{margin:0 32px 18px;color:var(--muted)}
+  .screens{display:flex;flex-wrap:wrap;gap:30px;padding:0 32px 60px;align-items:flex-start}
+  .screen{width:390px} .screen h3{font-size:13px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin:0 0 8px}
+  .phone{border-radius:28px;background:var(--white);box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-height:760px;border:1px solid var(--line)}
+  .status{display:flex;justify-content:space-between;font-size:10px;color:var(--muted);padding:8px 16px 0}
+  .top{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--serif);letter-spacing:3px;font-weight:700;color:var(--em);font-size:15px;flex:1}
+  .ibtn{width:32px;height:32px;border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;background:#fff}
+  .lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-weight:700;margin:14px 14px 4px}
+  .kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 14px}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .kpi b{display:block;font-size:20px;color:var(--em);font-family:var(--serif)} .kpi small{color:var(--muted);font-size:11px}
+  .kpi.gold b{color:var(--gold)}
+  .card{background:#fff;border:1px solid var(--line);border-radius:12px;margin:8px 14px;padding:10px 12px}
+  .card .row{display:flex;justify-content:space-between;align-items:center;font-size:13px}
+  .badge{font-size:10px;padding:2px 8px;border-radius:999px;background:var(--gold-soft);color:#7a6114;font-weight:700}
+  .badge.ok{background:#e2f3ec;color:var(--em)} .badge.late{background:#f6e7e4;color:#a4462f} .badge.blue{background:#e3ecf6;color:#2f5d8a}
+  .btn{display:block;border-radius:10px;padding:10px;text-align:center;font-weight:600;font-size:13px;border:1px solid transparent}
+  .btn.em{background:var(--em);color:#fff} .btn.out{border-color:var(--em);color:var(--em);background:#fff}
+  .btn.ghost{border-color:var(--line);color:var(--ink);background:#fff} .btn.danger{border-color:#c65b45;color:#c65b45;background:#fff}
+  .btn.sm{padding:5px 10px;font-size:11px;border-radius:8px;display:inline-block}
+  .field{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 14px;color:#9aa39f;font-size:13px;background:#fff;display:flex;justify-content:space-between;align-items:center}
+  .field b{color:var(--ink);font-weight:600}
+  .opts{display:flex;gap:6px;margin:8px 14px}
+  .opt{flex:1;border:1px solid var(--line);border-radius:9px;padding:7px;text-align:center;font-size:11px;background:#fff}
+  .opt.on{border-color:var(--em);color:var(--em);font-weight:700;box-shadow:inset 0 0 0 1px var(--em)}
+  .line{display:flex;justify-content:space-between;padding:7px 14px;font-size:13px}
+  .line.total{font-weight:700;color:var(--em);font-size:15px;border-top:1px dashed var(--line);margin-top:4px;padding-top:10px}
+  .thumb{width:52px;height:52px;border-radius:9px;background:linear-gradient(135deg,#efe9da,#f7f5ef);display:flex;align-items:center;justify-content:center;font-size:9px;color:#b9b2a0;flex:none}
+  .bnav{display:flex;border-top:1px solid var(--line);margin-top:auto;background:#fff}
+  .bnav .it{flex:1;text-align:center;padding:8px 0 10px;font-size:9px;color:var(--muted);letter-spacing:.5px;position:relative}
+  .bnav .it b{display:block;font-size:14px;font-weight:400;margin-bottom:2px}
+  .bnav .it.on{color:var(--em);font-weight:700}
+  .bnav .it .dotn{position:absolute;top:6px;right:26px;background:#c65b45;color:#fff;font-size:8px;font-weight:700;border-radius:999px;padding:1px 5px}
+  .toggle{width:40px;height:22px;border-radius:999px;background:var(--em);position:relative;flex:none}
+  .toggle:after{content:"";position:absolute;width:16px;height:16px;background:#fff;border-radius:50%;top:3px;right:3px}
+  .toggle.off{background:#cfd6d3}.toggle.off:after{left:3px;right:auto}
+  .row-link{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:12px 14px;font-size:13px;background:#fff;align-items:center}
+  .row-link:last-of-type{border-bottom:0}
+  .searchbar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:11px;margin:10px 14px;padding:9px 12px;color:#9aa39f;font-size:13px;background:#fff}
+  .footer{border-top:1px solid var(--line);padding:12px 14px;font-size:10px;color:var(--muted);text-align:center}
+  .empty{margin:40px 14px;text-align:center;color:var(--muted)}
+  /* desktop */
+  .desk{width:1120px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;box-shadow:var(--shadow);display:flex;min-height:640px}
+  .side{width:210px;background:var(--em);color:#fff;padding:18px 14px;display:flex;flex-direction:column;gap:4px}
+  .side .brand{color:#fff;font-size:16px;margin-bottom:16px}
+  .side a{color:#dcebe6;text-decoration:none;font-size:13px;padding:9px 10px;border-radius:9px}
+  .side a.on{background:rgba(255,255,255,.14);color:#fff;font-weight:700}
+  .side .foot{margin-top:auto;font-size:10px;color:#a9c8bf}
+  .main{flex:1;padding:18px 22px;background:var(--cream)}
+  .main .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+  .main .head h2{font-family:var(--serif);margin:0;color:var(--ink);font-size:20px}
+  .krow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+  .table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;font-size:12px}
+  .table th{text-align:left;background:#efece3;color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:10px}
+  .table td{padding:10px;border-top:1px solid var(--line)}
+  .table tr:hover td{background:#fbfaf6}
+  .main .filters{display:flex;gap:8px;margin-bottom:12px}
+  .main .filters .field{margin:0;flex:1}
+  .pager{font-size:11px;color:var(--muted);margin-top:10px}
+</style>
+</head>
+<body>
+
+<h1 class="title">MIXORA - Maquettes finales - Administration</h1>
+<p class="sub">Haute fidélité - mobile d'abord, puis bureau. Mêmes couleurs que la boutique (émeraude, doré, blanc).</p>
+
+<div class="screens">
+
+<!-- A1 LOGIN -->
+<section class="screen">
+  <h3>A1 - Connexion admin</h3>
+  <div class="phone" style="min-height:640px">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;padding:0 10px">
+      <div style="text-align:center;font-family:var(--serif);font-size:26px;letter-spacing:5px;color:var(--em);font-weight:700">MIXORA</div>
+      <div style="text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:26px">Administration</div>
+      <div class="field">Identifiant / email</div>
+      <div class="field">Mot de passe</div>
+      <a class="btn em" style="margin:8px 14px">Se connecter</a>
+      <div style="text-align:center;font-size:11px;color:var(--muted);margin-top:6px">Mot de passe oublié : contacter le prestataire</div>
+    </div>
+    <div class="footer">MIXORA Admin - v1.0</div>
+  </div>
+</section>
+
+<!-- A2 DASHBOARD -->
+<section class="screen">
+  <h3>A2 - Tableau de bord</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#9776;</span><span class="brand">MIXORA ADMIN</span><span class="ibtn">&#128100;</span></div>
+    <div class="lbl">Aujourd'hui</div>
+    <div class="kpis">
+      <div class="kpi"><b>3</b><small>Nouvelles commandes</small></div>
+      <div class="kpi"><b>45 000</b><small>FCFA de ventes</small></div>
+      <div class="kpi gold"><b>7</b><small>À traiter</small></div>
+      <div class="kpi gold"><b>2</b><small>Stock faible</small></div>
+    </div>
+    <div class="lbl">Dernières commandes</div>
+    <div class="card">
+      <div class="row"><b>CMD-0012</b><span class="badge">Nouvelle</span></div>
+      <div style="font-size:11px;color:var(--muted)">Irène - 21 500 FCFA - Porto-Novo</div>
+    </div>
+    <div class="card">
+      <div class="row"><b>CMD-0011</b><span class="badge ok">Confirmée</span></div>
+      <div style="font-size:11px;color:var(--muted)">Client X - 12 000 FCFA - Cotonou</div>
+    </div>
+    <a class="btn out" style="margin:4px 14px">Voir toutes les commandes</a>
+    <div class="lbl">Alertes stock</div>
+    <div class="card"><div class="row"><span>Crème éclat - 1 restant</span><span class="badge late">Réapprovisionner</span></div></div>
+    <div class="bnav">
+      <div class="it on"><b>&#8962;</b>Bord</div>
+      <div class="it"><b>&#9638;</b><span class="dotn">3</span>Commandes</div>
+      <div class="it"><b>&#128717;</b>Produits</div>
+      <div class="it"><b>&#8943;</b>Plus</div>
+    </div>
+  </div>
+</section>
+
+<!-- A3 COMMANDES -->
+<section class="screen">
+  <h3>A3 - Commandes</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#9776;</span><span class="brand">COMMANDES</span><span class="ibtn">&#128269;</span></div>
+    <div class="searchbar">&#128269; Référence, nom, téléphone...</div>
+    <div class="opts"><div class="opt on">Toutes</div><div class="opt">Nouvelles</div><div class="opt">En cours</div><div class="opt">Livrées</div></div>
+    <div class="card">
+      <div class="row"><b>CMD-0012</b><span class="badge">Nouvelle</span></div>
+      <div style="font-size:11px;color:var(--muted)">18/12 06:07 - Irène - 21 500 FCFA</div>
+      <div style="font-size:11px;color:var(--muted)">Livraison - Porto-Novo - MTN MoMo</div>
+      <a class="btn out sm" style="margin-top:6px">Ouvrir</a>
+    </div>
+    <div class="card">
+      <div class="row"><b>CMD-0011</b><span class="badge ok">Confirmée</span></div>
+      <div style="font-size:11px;color:var(--muted)">17/12 14:20 - Client X - 12 000 FCFA</div>
+      <div style="font-size:11px;color:var(--muted)">Retrait magasin - Celtis Money</div>
+      <a class="btn out sm" style="margin-top:6px">Ouvrir</a>
+    </div>
+    <div class="card">
+      <div class="row"><b>CMD-0010</b><span class="badge blue">Livrée</span></div>
+      <div style="font-size:11px;color:var(--muted)">16/12 09:02 - Client Y - 8 500 FCFA</div>
+      <a class="btn out sm" style="margin-top:6px">Ouvrir</a>
+    </div>
+    <div class="bnav">
+      <div class="it"><b>&#8962;</b>Bord</div><div class="it on"><b>&#9638;</b>Commandes</div><div class="it"><b>&#128717;</b>Produits</div><div class="it"><b>&#8943;</b>Plus</div>
+    </div>
+  </div>
+</section>
+
+<!-- A4 DETAIL -->
+<section class="screen">
+  <h3>A4 - Détail commande</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand">CMD-0012</span><span class="ibtn">&#128424;</span></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin:10px 14px">
+      <span class="badge">Nouvelle</span><span style="font-size:11px;color:var(--muted)">18/12/2026 06:07</span>
+    </div>
+    <div class="lbl">Cliente</div>
+    <div class="card">
+      <div style="font-weight:600;font-size:13px">Irène TOMEGAH</div>
+      <div style="font-size:11px;color:var(--muted)">+229 ... - sales@victoirecosmetics.com</div>
+      <div style="font-size:11px;color:var(--muted)">Porto-Novo, quartier ..., repère ...</div>
+    </div>
+    <div class="lbl">Articles</div>
+    <div class="line"><span>2x Crème éclat</span><span>24 000 FCFA</span></div>
+    <div class="line"><span>1x Savon doux</span><span>3 500 FCFA</span></div>
+    <div class="line"><span>Livraison</span><span>1 000 FCFA</span></div>
+    <div class="line total"><span>Total</span><span>28 500 FCFA</span></div>
+    <div class="lbl">Paiement</div>
+    <div class="line"><span>MTN MoMo</span><span class="badge">à confirmer</span></div>
+    <div class="lbl">Changer le statut</div>
+    <div class="field">Statut <b>Confirmée &#9662;</b></div>
+    <a class="btn em pad">Enregistrer le statut</a>
+    <div class="field">Note interne (invisible cliente)</div>
+    <a class="btn out pad">&#128172; WhatsApp à la cliente</a>
+    <a class="btn ghost pad">&#128424; Imprimer le reçu</a>
+    <a class="btn danger pad">Annuler la commande (remet en stock)</a>
+  </div>
+</section>
+
+<!-- A5 PRODUITS -->
+<section class="screen">
+  <h3>A5 - Produits</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#9776;</span><span class="brand">PRODUITS</span><span class="ibtn">&#128269;</span></div>
+    <div class="searchbar">&#128269; Rechercher un produit</div>
+    <div style="display:flex;gap:6px;margin:0 14px">
+      <div class="field" style="flex:1;margin:6px 0">Rayon &#9662;</div>
+      <div class="field" style="flex:1;margin:6px 0">Statut &#9662;</div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="thumb">PHOTO</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px">Crème éclat <span class="badge late">Stock 1</span></div>
+          <div style="font-size:11px;color:var(--muted)">MIXORA BEAUTÉ - 12 000 FCFA</div>
+          <div style="font-size:10px;color:var(--em)">Visible</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px"><span class="btn out sm" style="flex:1">Modifier</span><span class="btn ghost sm" style="flex:1">Masquer</span></div>
+    </div>
+    <div class="card">
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="thumb">PHOTO</div>
+        <div style="flex:1">
+          <div style="font-weight:600;font-size:13px">Savon doux <span class="badge ok">Stock 25</span></div>
+          <div style="font-size:11px;color:var(--muted)">MIXORA MAISON - 3 500 FCFA</div>
+          <div style="font-size:10px;color:var(--em)">Visible</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:6px;margin-top:8px"><span class="btn out sm" style="flex:1">Modifier</span><span class="btn ghost sm" style="flex:1">Masquer</span></div>
+    </div>
+    <a class="btn em" style="margin:8px 14px">+ Ajouter un produit</a>
+    <div class="bnav">
+      <div class="it"><b>&#8962;</b>Bord</div><div class="it"><b>&#9638;</b>Commandes</div><div class="it on"><b>&#128717;</b>Produits</div><div class="it"><b>&#8943;</b>Plus</div>
+    </div>
+  </div>
+</section>
+
+<!-- A6 EDIT -->
+<section class="screen">
+  <h3>A6 - Ajouter / modifier un produit</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#215;</span><span class="brand" style="font-size:13px">MODIFIER PRODUIT</span><span style="width:32px"></span></div>
+    <div style="height:100px;margin:12px 14px;border:1px dashed var(--line);border-radius:var(--r);background:#fff;display:flex;align-items:center;justify-content:center;color:#9aa39f;font-size:12px">Ajouter une photo (ou glisser-déposer)</div>
+    <div class="field">Nom du produit *</div>
+    <div class="field">Rayon <b>MIXORA BEAUTÉ &#9662;</b></div>
+    <div style="display:flex;gap:6px;margin:0 14px">
+      <div class="field" style="flex:1;margin:8px 0">Prix FCFA *</div>
+      <div class="field" style="flex:1;margin:8px 0">Ancien prix</div>
+    </div>
+    <div style="display:flex;gap:6px;margin:0 14px">
+      <div class="field" style="flex:1;margin:8px 0">Stock *</div>
+      <div class="field" style="flex:1;margin:8px 0">Unité</div>
+    </div>
+    <div class="field" style="padding:14px 12px">Description</div>
+    <div class="lbl">Options</div>
+    <div class="row-link">Visible en boutique <span class="toggle"></span></div>
+    <div class="row-link">Nouveauté <span class="toggle off"></span></div>
+    <div class="row-link">Variantes (taille, couleur, parfum) <span class="badge">Plus tard</span></div>
+    <a class="btn em pad">Enregistrer</a>
+    <a class="btn danger pad">Supprimer ce produit</a>
+  </div>
+</section>
+
+<!-- A7 RAYONS -->
+<section class="screen">
+  <h3>A7 - Rayons</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand">RAYONS</span><span class="ibtn">+</span></div>
+    <div class="row-link">MIXORA BEAUTÉ <span style="color:var(--muted);font-size:12px">12 produits &rsaquo;</span></div>
+    <div class="row-link">MIXORA MAISON <span style="color:var(--muted);font-size:12px">8 produits &rsaquo;</span></div>
+    <div class="row-link">MIXORA CUISINE <span style="color:var(--muted);font-size:12px">5 produits &rsaquo;</span></div>
+    <div class="row-link">MIXORA ÉLECTRO <span style="color:var(--muted);font-size:12px">4 produits &rsaquo;</span></div>
+    <div class="row-link">MIXORA KIDS <span style="color:var(--muted);font-size:12px">6 produits &rsaquo;</span></div>
+    <div class="row-link">MIXORA MODE <span style="color:var(--muted);font-size:12px">3 produits &rsaquo;</span></div>
+    <a class="btn out" style="margin:12px 14px">+ Ajouter un rayon</a>
+    <div style="margin:4px 14px;font-size:11px;color:var(--muted)">Chaque rayon : nom, image de couverture, ordre d'affichage, visible oui/non.</div>
+  </div>
+</section>
+
+<!-- A8 CLIENTES -->
+<section class="screen">
+  <h3>A8 - Clientes</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#9776;</span><span class="brand">CLIENTES</span><span class="ibtn">&#128269;</span></div>
+    <div class="searchbar">&#128269; Rechercher une cliente</div>
+    <div class="row-link"><div>Irène TOMEGAH<br><span style="font-size:11px;color:var(--muted)">3 commandes - 85 000 FCFA</span></div><span>&rsaquo;</span></div>
+    <div class="row-link"><div>Cliente X<br><span style="font-size:11px;color:var(--muted)">1 commande - 12 000 FCFA</span></div><span>&rsaquo;</span></div>
+    <div class="row-link"><div>Cliente Y<br><span style="font-size:11px;color:var(--muted)">2 commandes - 9 000 FCFA</span></div><span>&rsaquo;</span></div>
+    <div style="margin:16px 14px;font-size:11px;color:var(--muted)">Détail cliente : coordonnées, adresses, historique des commandes, total dépensé.</div>
+  </div>
+</section>
+
+<!-- A9 REGLAGES -->
+<section class="screen">
+  <h3>A9 - Réglages</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&#9776;</span><span class="brand">RÉGLAGES</span><span style="width:32px"></span></div>
+    <div class="lbl">Magasin</div>
+    <div class="field">Nom <b>MIXORA</b></div>
+    <div class="field">Adresse <b>Porto-Novo, Bénin</b></div>
+    <div class="field">Horaires <b>08h - 21h</b></div>
+    <div class="field">WhatsApp <b>+229 ...</b></div>
+    <div class="field">Email <b>sales@victoirecosmetics.com</b></div>
+    <div class="lbl">Livraison</div>
+    <div class="field">Porto-Novo <b>1 000 FCFA</b></div>
+    <div class="field">Cotonou <b>1 500 FCFA</b></div>
+    <div class="field">Autres villes <b>3 000 FCFA</b></div>
+    <div class="field">Livraison offerte dès <b>25 000 FCFA</b></div>
+    <a class="btn out" style="margin:6px 14px">+ Ajouter une zone</a>
+    <div class="lbl">Paiements</div>
+    <div class="row-link">MTN MoMo <span class="toggle"></span></div>
+    <div class="row-link">Celtis Money <span class="toggle"></span></div>
+    <div class="row-link">PayPal <span class="toggle"></span></div>
+    <div class="row-link">À la livraison <span class="toggle"></span></div>
+    <div class="lbl">Sécurité</div>
+    <div class="field">Changer le mot de passe</div>
+    <a class="btn em pad" style="margin-top:12px">Enregistrer les réglages</a>
+  </div>
+</section>
+
+<!-- A10 ADMINS -->
+<section class="screen">
+  <h3>A10 - Administrateurs</h3>
+  <div class="phone">
+    <div class="status"><span>9:41</span><span></span><span>100%</span></div>
+    <div class="top"><span class="ibtn">&larr;</span><span class="brand">ADMINISTRATEURS</span><span class="ibtn">+</span></div>
+    <div class="card">
+      <div class="row"><b>Irène TOMEGAH</b><span class="badge ok">Propriétaire</span></div>
+      <div style="font-size:11px;color:var(--muted)">sales@victoirecosmetics.com</div>
+    </div>
+    <div class="card">
+      <div class="row"><b>Gestionnaire boutique</b><span class="badge">Gestionnaire</span></div>
+      <div style="font-size:11px;color:var(--muted)">email@exemple.com - commandes + produits</div>
+    </div>
+    <a class="btn out" style="margin:10px 14px">+ Inviter un administrateur</a>
+    <div style="margin:6px 14px;font-size:11px;color:var(--muted)">Rôles : propriétaire (tout), gestionnaire (commandes, produits, rayons), lecteur (consultation).</div>
+  </div>
+</section>
+
+</div>
+
+<h2 style="font-family:var(--serif);margin:24px 32px 10px;font-size:20px">Aperçu bureau - Commandes</h2>
+<div style="padding:0 32px 80px">
+  <div class="desk">
+    <div class="side">
+      <div class="brand">MIXORA Admin</div>
+      <a>Tableau de bord</a>
+      <a class="on">Commandes</a>
+      <a>Produits</a>
+      <a>Rayons</a>
+      <a>Clientes</a>
+      <a>Administrateurs</a>
+      <a>Réglages</a>
+      <div class="foot">v1.0 - Porto-Novo</div>
+    </div>
+    <div class="main">
+      <div class="head">
+        <h2>Commandes</h2>
+        <a class="btn em sm">Exporter CSV</a>
+      </div>
+      <div class="filters">
+        <div class="field">&#128269; Rechercher...</div>
+        <div class="field">Statut <b>Tous &#9662;</b></div>
+        <div class="field">Période <b>Ce mois &#9662;</b></div>
+      </div>
+      <table class="table">
+        <tr><th>Réf.</th><th>Date</th><th>Cliente</th><th>Total</th><th>Mode</th><th>Paiement</th><th>Statut</th><th></th></tr>
+        <tr><td>CMD-0012</td><td>18/12 06:07</td><td>Irène</td><td>21 500</td><td>Livraison</td><td>MTN MoMo</td><td><span class="badge">Nouvelle</span></td><td><u>Voir</u></td></tr>
+        <tr><td>CMD-0011</td><td>17/12 14:20</td><td>Client X</td><td>12 000</td><td>Retrait</td><td>Celtis</td><td><span class="badge ok">Confirmée</span></td><td><u>Voir</u></td></tr>
+        <tr><td>CMD-0010</td><td>16/12 09:02</td><td>Client Y</td><td>8 500</td><td>Livraison</td><td>PayPal</td><td><span class="badge blue">Livrée</span></td><td><u>Voir</u></td></tr>
+        <tr><td>CMD-0009</td><td>15/12 18:44</td><td>Client Z</td><td>4 500</td><td>Livraison</td><td>Espèces</td><td><span class="badge late">Annulée</span></td><td><u>Voir</u></td></tr>
+      </table>
+      <div class="pager">Pagination : 1 2 3 ... - 20 commandes par page</div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>

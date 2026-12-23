@@ -1,0 +1,20 @@
+# Système / éditeurs
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+
+# Journaux
+*.log
+
+# Laravel (complété par boutique/.gitignore)
+boutique/.env
+boutique/vendor/
+boutique/node_modules/
+boutique/public/build/
+boutique/public/hot
+boutique/public/storage/
+boutique/storage/*.key
+boutique/.phpunit.result.cache
+boutique/.phpunit.cache/
