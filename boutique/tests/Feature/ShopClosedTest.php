@@ -32,7 +32,7 @@ class ShopClosedTest extends TestCase
         $this->get(route('home'))
             ->assertOk()
             ->assertSee('Boutique fermée pour le moment')
-            ->assertSee('Fermé 08h - 21h');
+            ->assertSee('les commandes reprennent à l\'ouverture (08h - 21h)', false);
 
         $this->withSession($this->cartSession())
             ->get(route('cart.index'))

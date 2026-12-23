@@ -32,21 +32,6 @@
         Aller au contenu
     </a>
 
-    {{-- Barre d'information --}}
-    <div class="bg-emerald-deep text-white">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-4 gap-y-1 px-4 py-1.5 text-center text-[11px] sm:text-xs">
-            <span class="inline-flex items-center gap-1.5">
-                <x-icon name="truck" class="h-3.5 w-3.5 text-gold-soft" />
-                Livraison offerte dès {{ \App\Support\Format::fcfa($store['free_shipping_threshold']) }}
-            </span>
-            <span class="hidden text-white/30 sm:inline" aria-hidden="true">•</span>
-            <span class="inline-flex items-center gap-1.5">
-                <x-icon name="clock" class="h-3.5 w-3.5 text-gold-soft" />
-                {{ $store['is_open'] ? 'Ouvert' : 'Fermé' }} {{ $store['hours'] }}
-            </span>
-        </div>
-    </div>
-
     {{-- Boutique fermée : on peut naviguer, pas commander --}}
     @if (! $store['is_open'])
         <div class="border-b border-gold-soft bg-gold-soft/70 text-[#7a6114]">
