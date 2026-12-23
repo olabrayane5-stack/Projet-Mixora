@@ -28,7 +28,7 @@
     <x-ui.alert type="info">
         <strong>Rôles :</strong>
         propriétaire = tout ; gestionnaire = commandes, produits, rayons, zones (sans réglages ni comptes) ;
-        lecteur = consultation du tableau de bord, des commandes et des clientes.
+        lecteur = consultation du tableau de bord et des commandes.
     </x-ui.alert>
 
     <div class="mt-4 rounded-card border border-line bg-white">
