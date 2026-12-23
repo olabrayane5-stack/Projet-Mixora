@@ -118,13 +118,26 @@
                 </div>
 
                 @unless ($cancelled)
-                    <form method="POST" action="{{ route('admin.orders.payment', $order) }}" class="mt-3">
+                    <form method="POST" action="{{ route('admin.orders.payment', $order) }}" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-end">
                         @csrf
-                        <x-ui.button type="submit" :variant="$order->payment_status === \App\Enums\PaymentStatus::Recu ? 'ghost' : 'outline'" size="sm">
+                        <div class="flex-1">
+                            <label for="order-payment-status" class="form-label">Statut du paiement</label>
+                            <select id="order-payment-status" name="payment_status" class="form-input h-11 py-0 text-sm">
+                                @foreach ([\App\Enums\PaymentStatus::EnAttente, \App\Enums\PaymentStatus::Recu, \App\Enums\PaymentStatus::Echoue] as $paymentStatus)
+                                    <option value="{{ $paymentStatus->value }}" @selected($order->payment_status === $paymentStatus)>
+                                        {{ $paymentStatus->label() }}
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <x-ui.button type="submit" variant="outline" size="sm">
                             <x-icon name="check" class="h-4 w-4" />
-                            {{ $order->payment_status === \App\Enums\PaymentStatus::Recu ? 'Remettre le paiement en attente' : 'Marquer le paiement reçu' }}
+                            Enregistrer
                         </x-ui.button>
                     </form>
+                    @error('payment_status')
+                        <p class="form-error">{{ $message }}</p>
+                    @enderror
                 @else
                     <p class="mt-3 text-xs text-muted">
                         Commande annulée{{ $order->payment_status === \App\Enums\PaymentStatus::Recu ? ' : le paiement reçu doit être remboursé à la cliente.' : '.' }}

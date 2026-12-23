@@ -80,4 +80,12 @@ class User extends Authenticatable
     {
         return $this->is_active && $this->role instanceof UserRole && $this->role->can($ability);
     }
+
+    /**
+     * Email de réinitialisation du mot de passe en français.
+     */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notify(new \App\Notifications\ResetPasswordNotification($token));
+    }
 }

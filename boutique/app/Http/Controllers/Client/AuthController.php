@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Client;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Mail\WelcomeMail;
 use App\Models\Order;
 use App\Models\User;
 use App\Support\Format;
@@ -11,6 +12,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
@@ -108,6 +110,7 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
         $this->attachGuestOrders($user);
+        Mail::to($user->email)->send(new WelcomeMail($user));
 
         return redirect()
             ->route('account.index')

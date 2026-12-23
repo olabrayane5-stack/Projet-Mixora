@@ -3,12 +3,14 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Mail\WelcomeMail;
 use App\Models\Order;
 use App\Models\User;
 use App\Models\Zone;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\ResetPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Tests\TestCase;
@@ -67,6 +69,8 @@ class AccountAuthTest extends TestCase
 
     public function test_client_can_register_and_is_logged_in(): void
     {
+        Mail::fake();
+
         $this->post(route('account.register.submit'), [
             'name' => 'Adjoa Sossou',
             'email' => 'Adjoa@Example.bj',
@@ -84,6 +88,8 @@ class AccountAuthTest extends TestCase
         $this->assertTrue($user->is_active);
         $this->assertTrue(Hash::check('Mixora2026!', $user->password));
         $this->assertAuthenticatedAs($user);
+
+        Mail::assertSent(WelcomeMail::class, fn (WelcomeMail $mail) => $mail->hasTo('adjoa@example.bj'));
     }
 
     public function test_registration_is_validated(): void
@@ -209,7 +215,7 @@ class AccountAuthTest extends TestCase
         $this->post(route('password.email'), ['email' => 'adjoa@example.bj'])
             ->assertSessionHas('success');
 
-        Notification::assertSentTo($customer, ResetPassword::class);
+        Notification::assertSentTo($customer, ResetPasswordNotification::class);
 
         // Lien de réinitialisation.
         $token = Password::createToken($customer);

@@ -165,18 +165,34 @@ class OrderController extends Controller
     }
 
     /**
-     * Marque le paiement reçu (ou le remet en attente).
+     * Statut de paiement d'une commande, marqué manuellement par l'admin.
      */
-    public function updatePayment(Order $order): RedirectResponse
+    public function updatePayment(Request $request, Order $order): RedirectResponse
     {
         if ($order->status === OrderStatus::Annulee) {
             return back()->with('error', 'Commande annulée : gérez le remboursement manuellement.');
         }
 
-        $received = $order->payment_status !== PaymentStatus::Recu;
-        $order->update(['payment_status' => $received ? PaymentStatus::Recu->value : PaymentStatus::EnAttente->value]);
+        $validated = $request->validate([
+            'payment_status' => ['required', Rule::in([
+                PaymentStatus::EnAttente->value,
+                PaymentStatus::Recu->value,
+                PaymentStatus::Echoue->value,
+            ])],
+        ], [
+            'payment_status.required' => 'Choisissez le statut du paiement.',
+            'payment_status.in' => 'Ce statut de paiement n\'est pas valide.',
+        ], [
+            'payment_status' => 'statut de paiement',
+        ]);
 
-        return back()->with('success', $received ? 'Paiement marqué reçu.' : 'Paiement remis en attente.');
+        if ($order->payment_status->value === $validated['payment_status']) {
+            return back()->with('info', 'Le paiement est déjà à ce statut.');
+        }
+
+        $order->update(['payment_status' => $validated['payment_status']]);
+
+        return back()->with('success', 'Paiement mis à jour : '.$order->payment_status->label().'.');
     }
 
     public function saveNote(Request $request, Order $order): RedirectResponse

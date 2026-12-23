@@ -243,27 +243,50 @@ class AdminOrderTest extends TestCase
         $this->assertSame(OrderStatus::Livree, $order->refresh()->status);
     }
 
-    public function test_payment_can_be_marked_received_and_back(): void
+    public function test_payment_status_can_be_updated_manually(): void
     {
         $order = $this->makeOrder();
 
+        // Statut obligatoire.
         $this->actingAs($this->owner())
             ->post(route('admin.orders.payment', $order))
+            ->assertSessionHasErrors('payment_status');
+
+        // Reçu.
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.payment', $order), ['payment_status' => 'recu'])
             ->assertSessionHas('success');
 
         $this->assertSame(PaymentStatus::Recu, $order->refresh()->payment_status);
 
+        // Même statut : simple information.
         $this->actingAs($this->owner())
-            ->post(route('admin.orders.payment', $order))
+            ->post(route('admin.orders.payment', $order), ['payment_status' => 'recu'])
+            ->assertSessionHas('info');
+
+        // Échoué puis retour en attente.
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.payment', $order), ['payment_status' => 'echoue'])
+            ->assertSessionHas('success');
+
+        $this->assertSame(PaymentStatus::Echoue, $order->refresh()->payment_status);
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.payment', $order), ['payment_status' => 'en_attente'])
             ->assertSessionHas('success');
 
         $this->assertSame(PaymentStatus::EnAttente, $order->refresh()->payment_status);
+
+        // Statut hors liste (remboursé géré autrement).
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.payment', $order), ['payment_status' => 'rembourse'])
+            ->assertSessionHasErrors('payment_status');
 
         // Commande annulée : le paiement n'est plus modifiable.
         $order->update(['status' => OrderStatus::Annulee->value]);
 
         $this->actingAs($this->owner())
-            ->post(route('admin.orders.payment', $order))
+            ->post(route('admin.orders.payment', $order), ['payment_status' => 'recu'])
             ->assertSessionHas('error');
     }
 
