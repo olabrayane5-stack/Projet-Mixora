@@ -152,6 +152,19 @@
                         </p>
                     @endif
                 </div>
+
+                <div>
+                    <label for="sale-handover" class="form-label">Remise de la marchandise <span class="text-[#a4462f]" aria-hidden="true">*</span></label>
+                    <select id="sale-handover" name="handover" required class="form-input h-11 py-0 text-sm">
+                        <option value="now" @selected(old('handover', 'now') === 'now')>Remis au client maintenant</option>
+                        <option value="deferred_paid" @selected(old('handover') === 'deferred_paid')>Retrait plus tard - déjà payé</option>
+                        <option value="deferred_unpaid" @selected(old('handover') === 'deferred_unpaid')>Retrait plus tard - à payer au retrait</option>
+                    </select>
+                    <p class="mt-1 text-xs text-muted">
+                        Pour un retrait différé, notez le nom et le téléphone du client : c'est avec eux que vous vérifiez le reçu
+                        avant de remettre la marchandise (puis passez la commande à « Livrée / retirée »).
+                    </p>
+                </div>
             </div>
 
             <div class="flex flex-wrap items-center gap-2">

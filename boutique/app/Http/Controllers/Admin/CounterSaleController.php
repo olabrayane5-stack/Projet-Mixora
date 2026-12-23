@@ -59,6 +59,8 @@ class CounterSaleController extends Controller
             'customer_name' => ['nullable', 'string', 'max:120'],
             'phone' => ['nullable', 'string', 'max:24'],
             'payment_method' => ['required', Rule::in($allowedMethods)],
+            // Remise immédiate ou retrait différé (le client revient avec son reçu).
+            'handover' => ['required', Rule::in(['now', 'deferred_paid', 'deferred_unpaid'])],
         ], [
             'items.required' => 'Ajoutez au moins un article à la vente.',
             'items.min' => 'Ajoutez au moins un article à la vente.',
@@ -71,6 +73,8 @@ class CounterSaleController extends Controller
             'customer_name.max' => 'Le nom ne doit pas dépasser 120 caractères.',
             'payment_method.required' => 'Choisissez le moyen de paiement.',
             'payment_method.in' => 'Ce moyen de paiement n\'est pas disponible au comptoir.',
+            'handover.required' => 'Indiquez si la marchandise est remise tout de suite.',
+            'handover.in' => 'Mode de remise invalide.',
         ], [
             'items' => 'articles',
             'customer_name' => 'nom',
@@ -128,6 +132,14 @@ class CounterSaleController extends Controller
 
             $subtotal = array_sum(array_column($lines, 'line_total'));
 
+            // Remise immédiate : la vente est terminée. Retrait différé : la commande
+            // reste « Prête » jusqu'à la remise du colis contre le reçu.
+            [$status, $paymentStatus] = match ($validated['handover']) {
+                'deferred_paid' => [OrderStatus::Pret, PaymentStatus::Recu],
+                'deferred_unpaid' => [OrderStatus::Pret, PaymentStatus::EnAttente],
+                default => [OrderStatus::Livree, PaymentStatus::Recu],
+            };
+
             $order = Order::query()->create([
                 'reference' => OrderReference::next(),
                 'channel' => 'counter',
@@ -144,8 +156,8 @@ class CounterSaleController extends Controller
                 'delivery_fee' => 0,
                 'total' => $subtotal,
                 'payment_method' => $validated['payment_method'],
-                'payment_status' => PaymentStatus::Recu->value,
-                'status' => OrderStatus::Livree->value,
+                'payment_status' => $paymentStatus->value,
+                'status' => $status->value,
             ]);
 
             foreach ($lines as $line) {
@@ -174,16 +186,21 @@ class CounterSaleController extends Controller
             $order->statusHistories()->create([
                 'user_id' => auth()->id(),
                 'from_status' => null,
-                'to_status' => OrderStatus::Livree->value,
-                'note' => 'Vente au comptoir enregistrée par '.(auth()->user()?->name ?? 'un administrateur'),
+                'to_status' => $status->value,
+                'note' => ($status === OrderStatus::Pret
+                        ? 'Vente au comptoir - retrait différé (reçu à présenter)'
+                        : 'Vente au comptoir remise immédiate')
+                    .' par '.(auth()->user()?->name ?? 'un administrateur'),
             ]);
 
             return $order;
         });
 
-        return redirect()
-            ->route('admin.orders.show', $order)
-            ->with('success', 'Vente '.$order->reference.' enregistrée ('.Format::fcfa($order->total).'). Vous pouvez imprimer le reçu.');
+        $message = $order->status === OrderStatus::Pret
+            ? 'Vente '.$order->reference.' enregistrée ('.Format::fcfa($order->total).'). Marchandise à retirer : remettez-la contre le reçu, puis marquez la commande retirée.'
+            : 'Vente '.$order->reference.' enregistrée ('.Format::fcfa($order->total).'). Vous pouvez imprimer le reçu.';
+
+        return redirect()->route('admin.orders.show', $order)->with('success', $message);
     }
 
     /**

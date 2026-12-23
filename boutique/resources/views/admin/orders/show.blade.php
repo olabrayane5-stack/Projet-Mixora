@@ -35,6 +35,13 @@
         <span class="text-[11px] text-muted">{{ $order->created_at->format('d/m/Y H:i') }}</span>
     </div>
 
+    @if ($isPickup && $order->status === \App\Enums\OrderStatus::Pret)
+        <x-ui.alert type="info" class="mt-3">
+            <strong>Retrait en cours :</strong> vérifiez le nom et le téléphone de la cliente (ou du client) avant de remettre
+            le colis, puis passez le statut à « Livrée / retirée ». Une fois livrée, le reçu ne peut plus resservir.
+        </x-ui.alert>
+    @endif
+
     <div class="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1fr)_370px] lg:items-start">
         <div class="space-y-4">
             {{-- Cliente --}}

@@ -147,6 +147,16 @@
         En V1, le paiement est confirmé avec le magasin sur WhatsApp après la commande.
     </div>
 
+    @if ($order->status === \App\Enums\OrderStatus::Pret)
+        <div class="payment" style="border-color:#0f6b5c; background:#e2f3ec; color:#0a4f44;">
+            <strong>À retirer en magasin</strong> : présentez ce reçu.
+            @if ($order->payment_status === \App\Enums\PaymentStatus::EnAttente)
+                Le paiement est à effectuer au retrait.
+            @endif
+            La remise sera enregistrée dans notre système.
+        </div>
+    @endif
+
     <div class="footer">
         Merci pour votre commande ! Conservez ce reçu avec votre référence {{ $order->reference }}.<br>
         Vérifier ce reçu en ligne : {{ route('orders.track') }} (référence + téléphone).<br>

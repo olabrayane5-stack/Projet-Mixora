@@ -66,6 +66,7 @@ class AdminCounterSaleTest extends TestCase
             'customer_name' => 'Awa Bio',
             'phone' => '01 97 00 00 00',
             'payment_method' => 'in_store',
+            'handover' => 'now',
         ]);
 
         $order = Order::query()->sole();
@@ -106,6 +107,7 @@ class AdminCounterSaleTest extends TestCase
         $this->actingAs($this->owner())->post(route('admin.sales.store'), [
             'items' => [['product_id' => $savon->id, 'qty' => 1]],
             'payment_method' => 'mtn_momo',
+            'handover' => 'now',
         ])->assertRedirect();
 
         $order = Order::query()->sole();
@@ -123,6 +125,7 @@ class AdminCounterSaleTest extends TestCase
             ->post(route('admin.sales.store'), [
                 'items' => [['product_id' => $savon->id, 'qty' => $stock + 1]],
                 'payment_method' => 'in_store',
+                'handover' => 'now',
             ])
             ->assertRedirect(route('admin.sales.create'))
             ->assertSessionHasErrors('items');
@@ -137,13 +140,14 @@ class AdminCounterSaleTest extends TestCase
 
         $this->actingAs($this->owner())
             ->post(route('admin.sales.store'), [])
-            ->assertSessionHasErrors(['items', 'payment_method']);
+            ->assertSessionHasErrors(['items', 'payment_method', 'handover']);
 
         // Le paiement à la livraison n'a pas de sens au comptoir.
         $this->actingAs($this->owner())
             ->post(route('admin.sales.store'), [
                 'items' => [['product_id' => $savon->id, 'qty' => 1]],
                 'payment_method' => 'cash_on_delivery',
+                'handover' => 'now',
             ])
             ->assertSessionHasErrors('payment_method');
 
@@ -151,10 +155,53 @@ class AdminCounterSaleTest extends TestCase
             ->post(route('admin.sales.store'), [
                 'items' => [['product_id' => $savon->id, 'qty' => 0]],
                 'payment_method' => 'in_store',
+                'handover' => 'now',
             ])
             ->assertSessionHasErrors('items.0.qty');
 
         $this->assertDatabaseCount('orders', 0);
+    }
+
+    public function test_deferred_pickup_stays_ready_until_the_customer_comes_back(): void
+    {
+        $savon = $this->product('savon-karite');
+
+        $this->actingAs($this->owner())->post(route('admin.sales.store'), [
+            'items' => [['product_id' => $savon->id, 'qty' => 1]],
+            'customer_name' => 'Awa Bio',
+            'phone' => '0197000000',
+            'payment_method' => 'in_store',
+            'handover' => 'deferred_unpaid',
+        ])->assertSessionHas('success');
+
+        $order = Order::query()->sole();
+
+        // Marchandise non remise : la commande reste « Prête », paiement en attente.
+        $this->assertSame(OrderStatus::Pret, $order->status);
+        $this->assertSame(PaymentStatus::EnAttente, $order->payment_status);
+        $this->assertDatabaseHas('order_status_histories', [
+            'order_id' => $order->id,
+            'to_status' => OrderStatus::Pret->value,
+        ]);
+
+        // Au retour du client avec le reçu : vérification (nom, téléphone) puis remise.
+        $this->actingAs($this->owner())
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Retrait en cours')
+            ->assertSee('Awa Bio');
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.status', $order), ['status' => 'livree', 'note' => 'Remis contre le reçu'])
+            ->assertSessionHas('success');
+
+        $this->assertSame(OrderStatus::Livree, $order->refresh()->status);
+        // Le reçu resservirait : la commande est désormais livrée, le magasin le voit.
+        $this->actingAs($this->owner())
+            ->get(route('admin.orders.show', $order))
+            ->assertOk()
+            ->assertSee('Livrée / retirée')
+            ->assertDontSee('Retrait en cours');
     }
 
     public function test_reader_cannot_make_a_counter_sale(): void
