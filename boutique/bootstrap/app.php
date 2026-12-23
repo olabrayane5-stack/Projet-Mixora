@@ -19,14 +19,19 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => EnsureUserHasPermission::class,
         ]);
 
-        // Les invités qui tentent d'ouvrir l'administration sont envoyés vers la connexion admin.
-        $middleware->redirectGuestsTo(fn (Request $request) => $request->is('admin', 'admin/*')
-            ? route('admin.login')
-            : route('home'));
+        // Invités : connexion admin pour l'administration, connexion cliente pour « Mon compte ».
+        $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
+            $request->is('admin', 'admin/*') => route('admin.login'),
+            $request->is('compte', 'compte/*') => route('account.login'),
+            default => route('home'),
+        });
 
-        $middleware->redirectUsersTo(fn (Request $request) => $request->user()?->isAdmin()
-            ? route('admin.dashboard')
-            : route('home'));
+        // Utilisateurs déjà connectés renvoyés depuis les pages de connexion.
+        $middleware->redirectUsersTo(fn (Request $request) => match (true) {
+            $request->user()?->isAdmin() => route('admin.dashboard'),
+            $request->is('compte/*') => route('account.index'),
+            default => route('home'),
+        });
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         //

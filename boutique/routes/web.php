@@ -10,10 +10,13 @@ use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\ZoneController;
+use App\Http\Controllers\Client\AccountController;
+use App\Http\Controllers\Client\AddressController;
+use App\Http\Controllers\Client\AuthController as ClientAuthController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
-use App\Http\Controllers\Client\ComingSoonController;
 use App\Http\Controllers\Client\HomeController;
+use App\Http\Controllers\Client\PasswordResetController;
 use App\Http\Controllers\Client\OrderReceiptController;
 use App\Http\Controllers\Client\OrderTrackingController;
 use App\Http\Controllers\Client\PageController;
@@ -58,8 +61,38 @@ Route::get('/commande/{order:reference}/recu', [OrderReceiptController::class, '
     ->middleware('signed')
     ->name('orders.receipt');
 
-// Page à venir : compte cliente (J12).
-Route::get('/compte', [ComingSoonController::class, 'account'])->name('account.index');
+// Comptes clientes (J12) : le compte reste facultatif pour commander.
+Route::middleware('guest')->group(function () {
+    Route::get('/compte/connexion', [ClientAuthController::class, 'showLogin'])->name('account.login');
+    Route::post('/compte/connexion', [ClientAuthController::class, 'login'])
+        ->middleware('throttle:10,1')
+        ->name('account.login.submit');
+    Route::get('/compte/inscription', [ClientAuthController::class, 'showRegister'])->name('account.register');
+    Route::post('/compte/inscription', [ClientAuthController::class, 'register'])->name('account.register.submit');
+
+    // Mot de passe oublié (noms de routes standard utilisés par la notification Laravel).
+    Route::get('/compte/mot-de-passe-oublie', [PasswordResetController::class, 'showForgot'])->name('password.request');
+    Route::post('/compte/mot-de-passe-oublie', [PasswordResetController::class, 'sendLink'])->name('password.email');
+    Route::get('/compte/reinitialiser/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
+    Route::post('/compte/reinitialiser', [PasswordResetController::class, 'reset'])->name('password.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/compte/deconnexion', [ClientAuthController::class, 'logout'])->name('account.logout');
+
+    Route::get('/compte', [AccountController::class, 'index'])->name('account.index');
+    Route::get('/compte/commandes', [AccountController::class, 'orders'])->name('account.orders');
+    Route::get('/compte/commandes/{order:reference}', [AccountController::class, 'order'])->name('account.orders.show');
+    Route::get('/compte/informations', [AccountController::class, 'editInfo'])->name('account.info.edit');
+    Route::put('/compte/informations', [AccountController::class, 'updateInfo'])->name('account.info.update');
+    Route::put('/compte/mot-de-passe', [AccountController::class, 'updatePassword'])->name('account.password.update');
+
+    Route::get('/compte/adresses', [AddressController::class, 'index'])->name('account.addresses.index');
+    Route::post('/compte/adresses', [AddressController::class, 'store'])->name('account.addresses.store');
+    Route::get('/compte/adresses/{address}/modifier', [AddressController::class, 'edit'])->name('account.addresses.edit');
+    Route::put('/compte/adresses/{address}', [AddressController::class, 'update'])->name('account.addresses.update');
+    Route::delete('/compte/adresses/{address}', [AddressController::class, 'destroy'])->name('account.addresses.destroy');
+});
 
 /*
 |--------------------------------------------------------------------------
