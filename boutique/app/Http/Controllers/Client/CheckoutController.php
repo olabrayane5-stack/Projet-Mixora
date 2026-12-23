@@ -39,6 +39,10 @@ class CheckoutController extends Controller
      */
     public function index(): View|RedirectResponse
     {
+        if ($closed = $this->closedRedirect()) {
+            return $closed;
+        }
+
         $lines = $this->payableLines();
 
         if ($lines === []) {
@@ -96,6 +100,10 @@ class CheckoutController extends Controller
      */
     public function storeInfo(Request $request): RedirectResponse
     {
+        if ($closed = $this->closedRedirect()) {
+            return $closed;
+        }
+
         if ($this->payableLines() === []) {
             return $this->emptyCartRedirect();
         }
@@ -165,6 +173,10 @@ class CheckoutController extends Controller
      */
     public function payment(): View|RedirectResponse
     {
+        if ($closed = $this->closedRedirect()) {
+            return $closed;
+        }
+
         $lines = $this->payableLines();
 
         if ($lines === []) {
@@ -216,6 +228,10 @@ class CheckoutController extends Controller
      */
     public function confirm(Request $request, CreateOrder $createOrder): RedirectResponse
     {
+        if ($closed = $this->closedRedirect()) {
+            return $closed;
+        }
+
         $lines = $this->payableLines();
 
         if ($lines === []) {
@@ -321,6 +337,21 @@ class CheckoutController extends Controller
     private function payableLines(): array
     {
         return array_values(array_filter(Cart::items(), fn (array $line) => $line['available']));
+    }
+
+    /**
+     * Boutique fermée (réglage du magasin) : les commandes sont refusées, le panier est conservé.
+     */
+    private function closedRedirect(): ?RedirectResponse
+    {
+        $store = Store::info();
+
+        if ($store['is_open']) {
+            return null;
+        }
+
+        return redirect()->route('cart.index')
+            ->with('warning', 'La boutique est fermée pour le moment : les commandes reprennent à l\'ouverture ('.$store['hours'].').');
     }
 
     /**

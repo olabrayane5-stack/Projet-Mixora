@@ -42,10 +42,20 @@
             <span class="hidden text-white/30 sm:inline" aria-hidden="true">•</span>
             <span class="inline-flex items-center gap-1.5">
                 <x-icon name="clock" class="h-3.5 w-3.5 text-gold-soft" />
-                Ouvert {{ $store['hours'] }}
+                {{ $store['is_open'] ? 'Ouvert' : 'Fermé' }} {{ $store['hours'] }}
             </span>
         </div>
     </div>
+
+    {{-- Boutique fermée : on peut naviguer, pas commander --}}
+    @if (! $store['is_open'])
+        <div class="border-b border-gold-soft bg-gold-soft/70 text-[#7a6114]">
+            <div class="mx-auto max-w-6xl px-4 py-1.5 text-center text-[11px] sm:text-xs">
+                Boutique fermée pour le moment : les commandes reprennent à l'ouverture ({{ $store['hours'] }}).
+                Vous pouvez continuer à parcourir le catalogue ou nous écrire sur WhatsApp.
+            </div>
+        </div>
+    @endif
 
     {{-- En-tête --}}
     <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">

@@ -324,10 +324,20 @@
                         </div>
 
                         <div class="mt-4 space-y-2">
-                            <x-ui.button href="{{ route('checkout.index') }}" size="lg" class="w-full">
-                                <x-icon name="lock" class="h-4 w-4" />
-                                Commander
-                            </x-ui.button>
+                            @if ($store['is_open'])
+                                <x-ui.button href="{{ route('checkout.index') }}" size="lg" class="w-full">
+                                    <x-icon name="lock" class="h-4 w-4" />
+                                    Commander
+                                </x-ui.button>
+                            @else
+                                <x-ui.button variant="ghost" size="lg" class="w-full" disabled>
+                                    <x-icon name="clock" class="h-4 w-4" />
+                                    Commander (boutique fermée)
+                                </x-ui.button>
+                                <p class="text-center text-[11px] text-muted">
+                                    Réouverture à {{ $store['hours'] }} — écrivez-nous sur WhatsApp en attendant.
+                                </p>
+                            @endif
                             <x-ui.button href="{{ route('shop.index') }}" variant="ghost" class="w-full">
                                 Continuer mes achats
                             </x-ui.button>

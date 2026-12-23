@@ -4,8 +4,10 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\Admin\PasswordController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\ZoneController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ComingSoonController;
@@ -105,9 +107,18 @@ Route::prefix('admin')->name('admin.')->group(function () {
             Route::resource('products', AdminProductController::class)->except('show');
         });
 
+        Route::middleware('permission:manage-zones')->group(function () {
+            Route::post('zones/{zone}/toggle', [ZoneController::class, 'toggle'])->name('zones.toggle');
+            Route::resource('zones', ZoneController::class)->except('show');
+        });
+
         Route::middleware('permission:manage-settings')->group(function () {
             Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');
         });
+
+        // Changement de mot de passe de son propre compte (tous les admins).
+        Route::get('mot-de-passe', [PasswordController::class, 'edit'])->name('password.edit');
+        Route::put('mot-de-passe', [PasswordController::class, 'update'])->name('password.update');
     });
 });

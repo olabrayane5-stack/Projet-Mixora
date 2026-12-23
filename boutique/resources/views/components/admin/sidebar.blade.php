@@ -7,6 +7,7 @@
         ['label' => 'Commandes', 'icon' => 'orders', 'route' => 'admin.orders.index', 'active' => request()->routeIs('admin.orders.*'), 'ability' => 'view-orders'],
         ['label' => 'Produits', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => request()->routeIs('admin.products.*'), 'ability' => 'manage-products'],
         ['label' => 'Rayons', 'icon' => 'grid', 'route' => 'admin.categories.index', 'active' => request()->routeIs('admin.categories.*'), 'ability' => 'manage-categories'],
+        ['label' => 'Zones de livraison', 'icon' => 'truck', 'route' => 'admin.zones.index', 'active' => request()->routeIs('admin.zones.*'), 'ability' => 'manage-zones'],
         ['label' => 'Réglages du magasin', 'icon' => 'settings', 'route' => 'admin.settings.edit', 'active' => request()->routeIs('admin.settings.*'), 'ability' => 'manage-settings'],
     ];
 @endphp
@@ -50,6 +51,10 @@
             <div class="min-w-0">
                 <p class="truncate text-sm font-semibold">{{ $user?->name }}</p>
                 <p class="truncate text-[11px] text-white/70">{{ $user?->role?->label() }}</p>
+                <a href="{{ route('admin.password.edit') }}" class="mt-0.5 inline-flex items-center gap-1 text-[11px] text-white/80 hover:text-white">
+                    <x-icon name="lock" class="h-3 w-3" />
+                    Changer mon mot de passe
+                </a>
             </div>
         </div>
 
