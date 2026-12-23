@@ -29,6 +29,7 @@ class Order extends Model
         'address',
         'landmark',
         'notes',
+        'internal_note',
         'subtotal',
         'delivery_fee',
         'total',

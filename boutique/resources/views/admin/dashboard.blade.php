@@ -69,7 +69,7 @@
         <section class="rounded-card border border-line bg-white p-4 sm:p-5">
             <div class="flex items-baseline justify-between gap-3">
                 <h2 class="font-serif text-lg text-ink">Dernières commandes</h2>
-                <span class="rounded-full bg-cream px-2.5 py-0.5 text-[10px] font-semibold tracking-wide text-muted uppercase">J9-J10</span>
+                <a href="{{ route('admin.orders.index') }}" class="link-emerald text-xs">Toutes les commandes</a>
             </div>
 
             @if ($recentOrders->isEmpty())
@@ -93,7 +93,9 @@
                         <tbody>
                             @foreach ($recentOrders as $order)
                                 <tr class="border-b border-line/70 last:border-0">
-                                    <td class="py-2.5 pr-3 font-semibold whitespace-nowrap">{{ $order->reference }}</td>
+                                    <td class="py-2.5 pr-3 font-semibold whitespace-nowrap">
+                                        <a href="{{ route('admin.orders.show', $order) }}" class="text-emerald-brand hover:underline">{{ $order->reference }}</a>
+                                    </td>
                                     <td class="py-2.5 pr-3">{{ $order->customer_name }}</td>
                                     <td class="py-2.5 pr-3 whitespace-nowrap">{{ $fcfa($order->total) }}</td>
                                     <td class="py-2.5">

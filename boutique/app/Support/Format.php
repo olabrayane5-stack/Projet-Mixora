@@ -20,6 +20,12 @@ final class Format
     public static function whatsapp(?string $number, string $message = ''): string
     {
         $digits = preg_replace('/\D+/', '', (string) $number);
+
+        // Numéro local béninois (8 à 10 chiffres) : wa.me exige l'indicatif pays.
+        if (strlen($digits) >= 8 && strlen($digits) <= 10) {
+            $digits = '229'.$digits;
+        }
+
         $url = 'https://wa.me/'.$digits;
 
         if ($message !== '') {

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Client\CartController;
@@ -74,6 +75,24 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('permission:manage-categories')->group(function () {
             Route::resource('categories', CategoryController::class)->except('show');
+        });
+
+        Route::middleware('permission:export')->group(function () {
+            // Déclarée avant {order} pour ne pas être prise pour une référence.
+            Route::get('orders/export', [OrderController::class, 'export'])->name('orders.export');
+        });
+
+        Route::middleware('permission:view-orders')->group(function () {
+            Route::get('orders', [OrderController::class, 'index'])->name('orders.index');
+            Route::get('orders/{order:reference}', [OrderController::class, 'show'])->name('orders.show');
+            Route::get('orders/{order:reference}/recu', [OrderController::class, 'receipt'])->name('orders.receipt');
+        });
+
+        Route::middleware('permission:manage-orders')->group(function () {
+            Route::post('orders/{order:reference}/statut', [OrderController::class, 'updateStatus'])->name('orders.status');
+            Route::post('orders/{order:reference}/paiement', [OrderController::class, 'updatePayment'])->name('orders.payment');
+            Route::post('orders/{order:reference}/note', [OrderController::class, 'saveNote'])->name('orders.note');
+            Route::post('orders/{order:reference}/annuler', [OrderController::class, 'cancel'])->name('orders.cancel');
         });
 
         Route::middleware('permission:manage-products')->group(function () {
