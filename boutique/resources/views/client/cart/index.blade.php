@@ -46,6 +46,17 @@
             </x-ui.alert>
         @endif
 
+        {{-- Erreurs de formulaire (quantité invalide…) --}}
+        @if ($errors->any())
+            <x-ui.alert type="error" class="mt-4">
+                <ul class="list-inside list-disc space-y-0.5">
+                    @foreach ($errors->all() as $message)
+                        <li>{{ $message }}</li>
+                    @endforeach
+                </ul>
+            </x-ui.alert>
+        @endif
+
         @if ($lines === [])
             {{-- Panier vide --}}
             <div class="mt-6">
@@ -105,28 +116,45 @@
                             $image = $product->images->first();
                             $quantity = (int) $line['quantity'];
                             $stock = max(0, (int) $product->stock);
+                            // Un produit masqué (ou d'un rayon masqué) n'a pas de fiche publique : pas de lien.
+                            $viewable = $product->is_visible && $product->category !== null && $product->category->is_visible;
+                            $thumbClass = 'flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-[#efe9da] to-cream sm:h-20 sm:w-20';
                         @endphp
 
                         <article class="flex gap-3 rounded-[12px] border border-line bg-white p-3" aria-label="{{ $product->name }}">
-                            <a
-                                href="{{ route('product.show', $product) }}"
-                                class="flex h-16 w-16 flex-none items-center justify-center overflow-hidden rounded-[9px] bg-gradient-to-br from-[#efe9da] to-cream sm:h-20 sm:w-20"
-                                tabindex="-1"
-                                aria-hidden="true"
-                            >
-                                @if ($image)
-                                    <img src="{{ $image->url() }}" alt="" loading="lazy" class="h-full w-full object-cover {{ $available ? '' : 'opacity-60 grayscale-[35%]' }}">
-                                @else
-                                    <x-icon name="box" class="h-6 w-6 text-[#b9b2a0]" />
-                                @endif
-                            </a>
+                            @if ($viewable)
+                                <a
+                                    href="{{ route('product.show', $product) }}"
+                                    class="{{ $thumbClass }}"
+                                    tabindex="-1"
+                                    aria-hidden="true"
+                                >
+                                    @if ($image)
+                                        <img src="{{ $image->url() }}" alt="" loading="lazy" class="h-full w-full object-cover {{ $available ? '' : 'opacity-60 grayscale-[35%]' }}">
+                                    @else
+                                        <x-icon name="box" class="h-6 w-6 text-[#b9b2a0]" />
+                                    @endif
+                                </a>
+                            @else
+                                <span class="{{ $thumbClass }}" aria-hidden="true">
+                                    @if ($image)
+                                        <img src="{{ $image->url() }}" alt="" loading="lazy" class="h-full w-full object-cover opacity-60 grayscale-[35%]">
+                                    @else
+                                        <x-icon name="box" class="h-6 w-6 text-[#b9b2a0]" />
+                                    @endif
+                                </span>
+                            @endif
 
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
                                         <p class="text-[10px] font-bold tracking-[1.2px] text-gold uppercase">{{ $product->category?->name }}</p>
                                         <h2 class="text-sm leading-snug font-semibold text-ink">
-                                            <a href="{{ route('product.show', $product) }}" class="hover:text-emerald-brand">{{ $product->name }}</a>
+                                            @if ($viewable)
+                                                <a href="{{ route('product.show', $product) }}" class="hover:text-emerald-brand">{{ $product->name }}</a>
+                                            @else
+                                                {{ $product->name }}
+                                            @endif
                                         </h2>
                                         <p class="mt-0.5 text-[11px] text-muted">Unité : {{ $product->unit }}</p>
                                     </div>

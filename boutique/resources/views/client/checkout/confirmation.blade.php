@@ -69,6 +69,13 @@
             </x-ui.button>
         </div>
 
+        <p class="mt-3 text-center text-xs">
+            <a href="{{ $receiptUrl }}" class="link-emerald inline-flex items-center gap-1.5">
+                <x-icon name="box" class="h-3.5 w-3.5" />
+                Télécharger le reçu (PDF)
+            </a>
+        </p>
+
         <p class="mt-4 mb-6 text-center text-xs text-muted">
             @if ($order->email)
                 Un email de confirmation vous a été envoyé à {{ $order->email }}.

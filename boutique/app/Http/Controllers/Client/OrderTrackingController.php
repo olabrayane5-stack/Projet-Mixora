@@ -7,6 +7,7 @@ use App\Models\Order;
 use App\Support\Format;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 
 /**
  * Suivi de commande sans compte (maquette 08) : référence + téléphone utilisé.
@@ -63,6 +64,7 @@ class OrderTrackingController extends Controller
             'notFound' => null,
             'reference' => $reference,
             'phone' => $validated['phone'],
+            'receiptUrl' => URL::temporarySignedRoute('orders.receipt', now()->addDays(30), ['order' => $order->reference]),
         ]);
     }
 }

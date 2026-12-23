@@ -8,6 +8,7 @@ use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ComingSoonController;
 use App\Http\Controllers\Client\HomeController;
+use App\Http\Controllers\Client\OrderReceiptController;
 use App\Http\Controllers\Client\OrderTrackingController;
 use App\Http\Controllers\Client\PageController;
 use App\Http\Controllers\Client\ProductController;
@@ -45,6 +46,11 @@ Route::get('/commander/confirmation', [CheckoutController::class, 'confirmation'
 // Suivi de commande sans compte (J6) : référence + téléphone.
 Route::get('/suivre-ma-commande', [OrderTrackingController::class, 'index'])->name('orders.track');
 Route::post('/suivre-ma-commande', [OrderTrackingController::class, 'search'])->name('orders.track.search');
+
+// Reçu PDF (J7) : uniquement via une URL signée générée après vérification.
+Route::get('/commande/{order:reference}/recu', [OrderReceiptController::class, 'show'])
+    ->middleware('signed')
+    ->name('orders.receipt');
 
 // Page à venir : compte cliente (J12).
 Route::get('/compte', [ComingSoonController::class, 'account'])->name('account.index');

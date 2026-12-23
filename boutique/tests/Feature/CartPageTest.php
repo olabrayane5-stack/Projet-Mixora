@@ -245,6 +245,33 @@ class CartPageTest extends TestCase
         $this->assertSame([], Cart::raw());
     }
 
+    public function test_quantity_validation_errors_are_displayed_on_the_cart_page(): void
+    {
+        $product = $this->product('savon-karite');
+
+        $this->withSession([Cart::SESSION_KEY => [$product->id => 1]])
+            ->from(route('cart.index'))
+            ->patch(route('cart.update', $product->id), ['quantity' => 'deux'])
+            ->assertSessionHasErrors('quantity');
+
+        // Les erreurs flash sont affichées au retour sur la page panier.
+        $this->get(route('cart.index'))
+            ->assertOk()
+            ->assertSee('La quantité doit être un nombre entier.');
+    }
+
+    public function test_hidden_products_are_listed_without_a_link_to_their_page(): void
+    {
+        $creme = $this->product('creme-eclat-visage');
+        $creme->update(['is_visible' => false]);
+
+        $response = $this->withSession([Cart::SESSION_KEY => [$creme->id => 1]])->get(route('cart.index'));
+
+        $response->assertOk();
+        $response->assertSee('Crème éclat visage');
+        $response->assertDontSee(route('product.show', $creme), false);
+    }
+
     public function test_unavailable_products_stay_listed_but_are_excluded_from_the_total(): void
     {
         $creme = $this->product('creme-eclat-visage');

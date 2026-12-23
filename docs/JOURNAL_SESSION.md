@@ -1,6 +1,6 @@
 # MIXORA - Journal de session (à relire pour reprendre le contexte)
 
-Dernière mise à jour : 23/12/2026 (soir) — J1 à J6 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi et emails).
+Dernière mise à jour : 23/12/2026 (soir) — J1 à J7 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails et reçu PDF).
 
 ## Projet
 - Boutique e-commerce MIXORA (Porto-Novo, Bénin) - site cliente mobile-first + administration.
@@ -31,7 +31,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J6 réalisés (socle, admin
 - PHP : toujours `C:\xampp\php\php.exe` (8.2.12). Artisan : `cd boutique & C:\xampp\php\php.exe artisan ...`.
 
 ## État actuel (23/12/2026)
-**J1 à J6 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails). 96 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. La commande de test a ensuite été supprimée et le stock restauré.
+**J1 à J7 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF). 103 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. La commande de test a ensuite été supprimée et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
 
 ### Application (`boutique/`)
 - Laravel 12.12.2 (framework 12.78.0), `.env` configuré (MySQL `mixora`, `APP_NAME=MIXORA`, `APP_URL=http://localhost/Projet_Mixora/boutique/public`, timezone `Africa/Porto-Novo`, locale `fr`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `MAIL_MAILER=log`). `config/app.php` lit `APP_TIMEZONE`.
@@ -55,6 +55,8 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J6 réalisés (socle, admin
   - `/commander/confirmation` (`checkout.confirmation`, maquette 07 définitive) : « Merci {prénom} ! Commande enregistrée », carte référence `CMD-AAAAMMJJ-XXXX`, mode/adresse, paiement, total, bande WhatsApp « Confirmer le paiement sur WhatsApp » (message pré-rempli avec la référence et le total), « Suivre ma commande » (référence pré-remplie), retour boutique, note email si l'adresse a été laissée. Accès direct sans commande récente : retour à l'accueil avec message.
 - **Enregistrement des commandes J6** (`App\Services\CreateOrder`) : dans une transaction, verrou `lockForUpdate` sur les produits relus depuis le panier, plafonnement des quantités au stock réel (message d'ajustement à la cliente), retrait des lignes devenues indisponibles (produit/rayon masqué ou épuisé), zone active obligatoire en livraison, frais selon zone ou retrait gratuit, livraison offerte au seuil. Création `orders` (référence quotidienne `CMD-AAAAMMJJ-XXXX`, `user_id` si connectée, prix figés) + `order_items` (`product_name`, `unit_price`, `qty`, `line_total`), décrément du stock + `stock_moves` (`sortie_commande`, quantité négative), historique initial `order_status_histories` (`nouvelle`), `payment_status` = en attente. Le panier et la session `checkout` sont vidés après succès, `last_order_id` conservé pour la confirmation ; erreur si plus rien n'est commandable (le panier n'est pas vidé). Emails envoyés immédiatement (pas de file d'attente : aucun worker sur hébergement mutualisé) : `NewOrderMail` au magasin et `OrderConfirmationMail` à la cliente si email, vues HTML `mail.new-order` / `mail.order-confirmation`.
 - **Suivi de commande J6** (`OrderTrackingController`, vue `client/orders/track.blade.php`, maquettes 08) : `GET /suivre-ma-commande` (formulaire référence + téléphone) et `POST /suivre-ma-commande` (`orders.track.search`) ; recherche par référence exacte + téléphone normalisé (même message si l'un est faux : aucune fuite d'information), frise des statuts (Commande reçue, Confirmée, En préparation, En livraison / Prête au retrait, Livrée / Retirée) avec dates ou « En attente », badge de statut, bandeau annulation, paiement/total, bande WhatsApp « Contacter le magasin ».
+- **Reçu PDF J7** (`OrderReceiptController`, vue `pdf/receipt.blade.php`, dompdf via `barryvdh/laravel-dompdf` 3.1) : `GET /commande/{reference}/recu` protégé par le middleware `signed` (URL signée temporaire de 30 jours, jamais de référence seule en clair). Le reçu A4 reprend l'en-tête MIXORA (coordonnées, horaires), référence + date, cliente, livraison ou retrait, articles (prix unitaires figés), sous-total / livraison / total, moyen et statut de paiement. Lien « Télécharger le reçu (PDF) » sur la confirmation et dans le résultat du suivi.
+- **Retouches du parcours J7** : la page panier affiche les erreurs de validation des quantités ; une ligne dont le produit ou le rayon a été masqué n'est plus liée à une fiche 404 (vignette et nom sans lien) ; numéros `00229…` normalisés en plus de `+229` / `229` (serveur + validation en direct).
 - **SEO / Open Graph** : layout client complété (canonical, `og:site_name`, `og:locale`, `og:type`, `og:title`, `og:description`, `og:url`, `og:image` conditionnelle, `twitter:card`). Fiche produit : title « Nom — Rayon | MIXORA », meta description issue de la description, `og:image` = 1re photo.
 - **Admin** (`/admin`) : layout avec sidebar vert émeraude (éléments à venir grisés : Produits J8, Commandes J9), topbar mobile, toasts, footer.
   - Connexion (`admin/login`) : verrouillage 60 s après 5 échecs (RateLimiter), refus des comptes client/inactifs, « se souvenir de moi », déconnexion.
@@ -63,7 +65,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J6 réalisés (socle, admin
   - Réglages du magasin : identité, contact/WhatsApp, adresse/horaires/boutique ouverte, seuils livraison offerte & stock faible, moyens de paiement, réseaux sociaux. Validation FR, cache invalidé à l'enregistrement.
   - Permissions : propriétaire = tout ; gestionnaire = dashboard + rayons (403 sur réglages) ; lecteur = dashboard seulement (403 ailleurs) ; cliente = renvoyée au login admin.
 - `public/storage` lié à `storage/app/public` (`php artisan storage:link`).
-- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminSettingsTest`, `ShopTest`, `ProductPageTest`, `CartTest`, `CartPageTest`, `CheckoutTest`, `CheckoutOrderTest`, `OrderTrackingTest` — **96 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
+- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminSettingsTest`, `ShopTest`, `ProductPageTest`, `CartTest`, `CartPageTest`, `CheckoutTest`, `CheckoutOrderTest`, `OrderTrackingTest`, `OrderReceiptTest` — **103 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
 - `boutique/README.md` réécrit (installation, comptes, rôles, structure, commandes).
 
 ### Comptes et URL
@@ -94,7 +96,7 @@ npm run build
 - J4 fiche produit (galerie, quantité, similaires, ajout panier session, WhatsApp, SEO/OG) — **FAIT**
 - J5 panier + tunnel de commande (interface : panier, infos, paiement, aperçu) — **FAIT**
 - J6 enregistrement des commandes + confirmation + suivi + emails (jalon J7 en fin de J7) — **FAIT**
-- J7 retouches du parcours, reçu PDF, démo cliente
+- J7 retouches du parcours + reçu PDF — **FAIT** (démo cliente à planifier)
 - J8-J11 administration complète (produits, commandes, stock, clientes, exports) — jalon J11
 - J12 comptes clientes
 - J13 contenu, WhatsApp, légal, SEO
@@ -106,15 +108,23 @@ npm run build
 - J19 performance + compatibilité
 - J20 mise en ligne + formation + livraison
 
-## Prochaines étapes (J7)
-1. Retouches du parcours après test manuel complet (panier → commande → confirmation → suivi) sur mobile et bureau.
-2. Reçu / facture PDF simple (dompdf) téléchargeable depuis la confirmation et le suivi.
-3. Démo avec la cliente : parcours d'achat complet, y compris le suivi et les emails (log en local, SMTP réel à la mise en ligne).
-4. Vérifier la file d'attente des emails : choix assumé d'envoi immédiat pour l'instant (pas de worker sur mutualisé) ; réévaluer à J14.
-5. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
+## Démo cliente (J7, à planifier)
+Parcours à montrer sur `http://localhost/Projet_Mixora/boutique/public` :
+1. Accueil → rayon Beauté → fiche produit → quantité → « Ajouter au panier ».
+2. Panier : modifier la quantité, retirer puis « Annuler la suppression », changer la zone pour voir les frais estimés, la barre « livraison offerte ».
+3. « Commander » : infos (essayer le retrait magasin), paiement (montrer que seuls les moyens actifs apparaissent), validation.
+4. Confirmation : référence, bouton WhatsApp pré-rempli, reçu PDF.
+5. « Suivre ma commande » avec la référence et le téléphone : frise des statuts, reçu PDF, contact WhatsApp.
+6. Admin : connexion propriétaire, tableau de bord, rayons, réglages (montrer qu'un changement de seuil ou de moyen de paiement se répercute sur le site).
+
+## Prochaines étapes (J8)
+1. Admin produits : liste (recherche, filtre rayon, statut), création/modification (photos multiples, prix, ancien prix, stock, unité, description, visible, nouveauté, slug), masquer/supprimer/dupliquer, import/export CSV.
+2. Vérifier au passage les migrations `products` / `product_images` (champs nécessaires) et le stockage des images dans `storage/app/public/products`.
+3. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
+4. Réévaluer l'envoi des emails (immédiat aujourd'hui) à J14 lors du passage au SMTP réel.
 
 ## Points en attente avec la cliente
 - PayPal faisable ? ; qui gère produits/prix (Q17 vs Q46) ; nombre d'admins ; logo/photos/textes ; numéro WhatsApp réel et adresse exacte du magasin ; budget ; date cible ; RCCM/IFU/TVA ; nom de domaine (.bj ou .com) ; textes légaux à valider.
 
 ## Pour reprendre
-Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J7 — retouches du parcours, reçu PDF et démo cliente**.
+Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J8 — administration des produits**.

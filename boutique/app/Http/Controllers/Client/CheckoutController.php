@@ -20,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
@@ -308,6 +309,7 @@ class CheckoutController extends Controller
             'firstName' => Str::before(trim($order->customer_name), ' '),
             'whatsappConfirmUrl' => Format::whatsapp($store['whatsapp'], $whatsappMessage),
             'trackingUrl' => route('orders.track', ['reference' => $order->reference]),
+            'receiptUrl' => URL::temporarySignedRoute('orders.receipt', now()->addDays(30), ['order' => $order->reference]),
         ]);
     }
 
