@@ -192,6 +192,26 @@ class AdminOrderTest extends TestCase
         $this->assertSame(OrderStatus::Confirmee, $order->refresh()->status);
     }
 
+    public function test_delivering_an_unpaid_order_adds_a_warning(): void
+    {
+        $order = $this->makeOrder(['status' => OrderStatus::Pret->value]);
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.status', $order), ['status' => 'livree'])
+            ->assertSessionHas('success')
+            ->assertSessionHas('warning');
+
+        $this->assertSame(OrderStatus::Livree, $order->refresh()->status);
+
+        // Paiement reçu : plus d'avertissement.
+        $paid = $this->makeOrder(['reference' => 'CMD-20261223-0002', 'status' => OrderStatus::Pret->value, 'payment_status' => PaymentStatus::Recu->value]);
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.status', $paid), ['status' => 'livree'])
+            ->assertSessionHas('success')
+            ->assertSessionMissing('warning');
+    }
+
     public function test_cancelling_restores_stock_and_traces_it(): void
     {
         $product = $this->product('savon-karite');

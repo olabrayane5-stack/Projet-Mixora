@@ -93,7 +93,14 @@ class OrderController extends Controller
 
         $this->sendStatusMail($order, $from, $to, $note);
 
-        return back()->with('success', 'Statut mis à jour : '.$to->label().'.');
+        $redirect = back()->with('success', 'Statut mis à jour : '.$to->label().'.');
+
+        // Garde-fou : on ne devrait pas remettre une commande sans avoir encaissé.
+        if ($to === OrderStatus::Livree && $order->payment_status === PaymentStatus::EnAttente) {
+            $redirect->with('warning', 'Attention : le paiement de cette commande est encore en attente. Encaissez-le puis marquez-le « Reçu ».');
+        }
+
+        return $redirect;
     }
 
     /**
