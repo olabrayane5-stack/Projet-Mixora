@@ -12,6 +12,17 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>@yield('title', $store['name'].' — '.$store['tagline'])</title>
     <meta name="description" content="@yield('meta_description', $store['name'].' à Porto-Novo : beauté, maison, cuisine, électro, kids et mode. Livraison au Bénin ou retrait en magasin.')">
+    <link rel="canonical" href="{{ url()->current() }}">
+    <meta property="og:site_name" content="{{ $store['name'] }}">
+    <meta property="og:locale" content="fr_FR">
+    <meta property="og:type" content="@yield('og_type', 'website')">
+    <meta property="og:title" content="@yield('og_title', $store['name'].' — '.$store['tagline'])">
+    <meta property="og:description" content="@yield('meta_description', $store['name'].' à Porto-Novo : beauté, maison, cuisine, électro, kids et mode. Livraison au Bénin ou retrait en magasin.')">
+    <meta property="og:url" content="{{ url()->current() }}">
+    @hasSection('og_image')
+        <meta property="og:image" content="@yield('og_image')">
+    @endif
+    <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0f6b5c">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b5c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23f3e8c6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
@@ -185,6 +196,35 @@
 
     {{-- Contenu --}}
     <main id="contenu" class="flex-1 pb-20 md:pb-0">
+        {{-- Messages flash (panier, formulaires…) --}}
+        @if (session('success') || session('error') || session('warning') || session('info'))
+            <div class="mx-auto max-w-6xl space-y-2 px-4 pt-4">
+                @foreach (['success', 'error', 'warning', 'info'] as $flashType)
+                    @if (session($flashType))
+                        <x-ui.alert
+                            :type="$flashType"
+                            x-data="{ show: true }"
+                            x-show="show"
+                            x-init="setTimeout(() => show = false, 8000)"
+                            x-transition.opacity.duration.300ms
+                        >
+                            <div class="flex items-start justify-between gap-3">
+                                <p>{{ session($flashType) }}</p>
+                                <button
+                                    type="button"
+                                    class="flex-none opacity-70 transition-opacity hover:opacity-100"
+                                    x-on:click="show = false"
+                                    aria-label="Fermer le message"
+                                >
+                                    <x-icon name="close" class="h-4 w-4" />
+                                </button>
+                            </div>
+                        </x-ui.alert>
+                    @endif
+                @endforeach
+            </div>
+        @endif
+
         @yield('content')
     </main>
 

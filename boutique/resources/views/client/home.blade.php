@@ -126,7 +126,7 @@
             @else
                 <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     @foreach ($newProducts as $product)
-                        <x-product-card :product="$product" />
+                        <x-product-card :product="$product" :href="route('product.show', $product)" />
                     @endforeach
                 </div>
             @endif

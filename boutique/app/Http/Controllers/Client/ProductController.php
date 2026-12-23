@@ -1,0 +1,50 @@
+<?php
+
+namespace App\Http\Controllers\Client;
+
+use App\Http\Controllers\Controller;
+use App\Models\Product;
+use App\Models\Setting;
+use App\Support\Format;
+use App\Support\Store;
+use Illuminate\Contracts\View\View;
+
+class ProductController extends Controller
+{
+    /**
+     * Fiche produit (/produit/{slug}) : galerie, prix, stock, description, similaires.
+     */
+    public function show(Product $product): View
+    {
+        $product->load(['category', 'images']);
+
+        // Un produit masqué, ou dont le rayon est masqué, est introuvable côté cliente.
+        abort_unless($product->is_visible && $product->category !== null && $product->category->is_visible, 404);
+
+        $similarProducts = Product::query()
+            ->visible()
+            ->where('category_id', $product->category_id)
+            ->where('id', '!=', $product->id)
+            ->whereHas('category', fn ($query) => $query->visible())
+            ->where('stock', '>', 0)
+            ->with(['category', 'images'])
+            ->orderByDesc('is_new')
+            ->orderByDesc('created_at')
+            ->orderByDesc('id')
+            ->take(4)
+            ->get();
+
+        $store = Store::info();
+        $pageUrl = route('product.show', $product);
+        $whatsappMessage = 'Bonjour '.$store['name'].', je souhaite commander « '.$product->name.' » ('
+            .Format::fcfa($product->price).'). '.$pageUrl;
+
+        return view('client.products.show', [
+            'product' => $product,
+            'images' => $product->images->take(5),
+            'similarProducts' => $similarProducts,
+            'lowStockThreshold' => (int) Setting::get('low_stock_threshold', 5),
+            'productWhatsappUrl' => Format::whatsapp($store['whatsapp'], $whatsappMessage),
+        ]);
+    }
+}

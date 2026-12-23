@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Support\Cart;
 use App\Support\Format;
 use App\Support\Store;
 use Illuminate\Support\Facades\View;
@@ -31,6 +32,7 @@ class AppServiceProvider extends ServiceProvider
                 $store['whatsapp'],
                 'Bonjour '.$store['name'].', je souhaite passer une commande.'
             ));
+            $view->with('cartCount', Cart::count());
         });
     }
 }

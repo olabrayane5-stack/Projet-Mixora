@@ -1,4 +1,4 @@
-@props(['product', 'href' => null])
+@props(['product', 'href' => null, 'quickAdd' => true])
 
 @php
     $image = $product->images->first();
@@ -58,5 +58,29 @@
         </div>
 
         <p class="mt-0.5 text-[11px] text-muted">Unité : {{ $product->unit }}</p>
+
+        @if ($quickAdd)
+            <div class="relative z-10 mt-auto pt-2.5">
+                @if ($outOfStock)
+                    <span class="flex min-h-[36px] w-full items-center justify-center rounded-[9px] border border-line bg-cream px-3 py-1.5 text-xs font-semibold text-muted">
+                        Épuisé
+                    </span>
+                @else
+                    <form method="POST" action="{{ route('cart.add') }}">
+                        @csrf
+                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                        <input type="hidden" name="quantity" value="1">
+                        <button
+                            type="submit"
+                            class="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-[9px] bg-emerald-brand px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/50"
+                            aria-label="Ajouter {{ $product->name }} au panier"
+                        >
+                            <x-icon name="cart" class="h-3.5 w-3.5" />
+                            Ajouter
+                        </button>
+                    </form>
+                @endif
+            </div>
+        @endif
     </div>
 </article>

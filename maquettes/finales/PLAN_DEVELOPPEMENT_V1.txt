@@ -35,7 +35,7 @@ J20     Mise en ligne + formation + livraison
 Suivi d'avancement (regle 22) :
 [x] J1-J2   Socle technique + design system + admin de base
 [x] J3      Accueil et boutique (rayons, recherche, tri, filtres, pagination 20)
-[ ] J4      Fiche produit
+[x] J4      Fiche produit (galerie, quantite, similaires, panier session, WhatsApp, SEO)
 [ ] J5-J7   Panier + commande + suivi
 [ ] J8-J11  Administration complete
 [ ] J12     Comptes clientes

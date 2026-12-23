@@ -65,13 +65,14 @@ Implémentation : colonne `users.role` (enum `App\Enums\UserRole`), middleware `
 
 - `app/Enums/` : rôles, statuts de commande, paiements, modes de livraison, mouvements de stock.
 - `app/Models/` : `User`, `Address`, `Category`, `Product`, `ProductImage`, `Zone`, `Setting` (cache), `Order`, `OrderItem`, `OrderStatusHistory`, `StockMove`, `Page`.
-- `app/Support/` : `Format` (FCFA, WhatsApp), `Store` (infos magasin depuis les réglages).
+- `app/Support/` : `Format` (FCFA, WhatsApp), `Store` (infos magasin depuis les réglages), `Cart` (panier en session).
 - `app/Http/Middleware/` : `EnsureUserIsAdmin`, `EnsureUserHasPermission`.
 - `resources/views/layouts/` : `client.blade.php` (header, drawer, bottom nav, footer, WhatsApp, cookies) et `admin.blade.php` (sidebar, topbar, toasts).
 - `resources/views/components/` : `product-card`, `icon`, `ui/button`, `ui/input`, `ui/textarea`, `ui/badge`, `ui/card`, `ui/alert`, `ui/empty-state`, `ui/modal`, `ui/toast`, `ui/pagination`, `admin/sidebar`.
+- `resources/views/client/` : `home`, `shop/index` (boutique + rayon), `products/show` (fiche produit), `pages/show`, `soon`.
 - `resources/css/app.css` : design system Tailwind v4 (`@theme` : couleurs, polices, ombre, rayon).
 - `database/seeders/` : réglages, 6 rayons, 3 zones, pages légales, 2 admins, 14 produits de démonstration.
-- `tests/Feature/` : accueil, authentification admin, permissions, rayons, réglages.
+- `tests/Feature/` : accueil, authentification admin, permissions, rayons, réglages, boutique/rayon (recherche, tri, filtres, pagination), fiche produit, panier session.
 
 ## Commandes courantes
 
@@ -97,5 +98,6 @@ npm run build
 ## Avancement
 
 Voir `../docs/JOURNAL_SESSION.md` et le plan `../maquettes/finales/PLAN_DEVELOPPEMENT_V1.txt`.
-J1–J2 (socle + design system + admin de base) sont réalisés ; la suite commence à J3 (catalogue : accueil dynamique,
-rayons, recherche, fiche produit).
+J1–J4 sont réalisés (socle, design system, admin de base, catalogue boutique/rayon avec recherche/tri/filtres,
+fiche produit avec galerie, produits similaires, WhatsApp pré-rempli et ajout au panier en session) ;
+la suite commence à J5 (page panier et tunnel de commande).

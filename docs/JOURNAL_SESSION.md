@@ -1,6 +1,6 @@
 # MIXORA - Journal de session (à relire pour reprendre le contexte)
 
-Dernière mise à jour : 23/12/2026 (soir) — J1 à J3 réalisés (socle, admin de base, catalogue boutique/rayon).
+Dernière mise à jour : 23/12/2026 (soir) — J1 à J4 réalisés (socle, admin de base, catalogue et fiche produit).
 
 ## Projet
 - Boutique e-commerce MIXORA (Porto-Novo, Bénin) - site cliente mobile-first + administration.
@@ -31,7 +31,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J3 réalisés (socle, admin
 - PHP : toujours `C:\xampp\php\php.exe` (8.2.12). Artisan : `cd boutique & C:\xampp\php\php.exe artisan ...`.
 
 ## État actuel (23/12/2026)
-**J1 à J3 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres). 43 tests PHPUnit passent, build Vite OK, pages vérifiées en HTTP via Apache.
+**J1 à J4 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit avec ajout au panier en session). 54 tests PHPUnit passent, build Vite OK, pages vérifiées en HTTP via Apache (dont ajout au panier réel avec cookie de session).
 
 ### Application (`boutique/`)
 - Laravel 12.12.2 (framework 12.78.0), `.env` configuré (MySQL `mixora`, `APP_NAME=MIXORA`, `APP_URL=http://localhost/Projet_Mixora/boutique/public`, timezone `Africa/Porto-Novo`, locale `fr`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `MAIL_MAILER=log`). `config/app.php` lit `APP_TIMEZONE`.
@@ -46,6 +46,9 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J3 réalisés (socle, admin
 - **Accueil** (`resources/views/client/home.blade.php`) : recherche, bannière « Mille envies, une seule adresse. », carte infos (horaires, zones, livraison offerte), 6 rayons avec monogrammes, nouveautés (4 colonnes bureau / 2 mobile), bloc WhatsApp, 3 engagements. Ne montre que les rayons visibles et les produits visibles dont le rayon est visible.
 - **Pages** : `/pages/{slug}` (contenu + encart « Document de travail » sur les pages légales). Pages provisoires « bientôt » (`ComingSoonController`) : `/panier`, `/compte`, `/suivre-ma-commande` (à remplacer à J5–J12).
 - **Catalogue J3** (`ShopController`, vue `client/shop/index.blade.php`) : `/boutique` et `/rayon/{slug}` (404 si rayon masqué) ; recherche `q` sur nom + description (LIKE), tri `tri` = nouveautés (nouveautés d'abord puis plus récents) / prix croissant / prix décroissant, filtres rayon (chips + `?rayon=slug` accepté sur `/boutique`), « en stock uniquement » (`stock=1`), prix min/max (`prix_min`, `prix_max`), pagination 20 avec query string conservée ; états vides (recherche, filtres, rayon vide) ; produit épuisé affiché avec badge « Épuisé ». Seuls les produits visibles des rayons visibles sont listés. Lien loupe dans le header vers la recherche (`/boutique#recherche`). Liens des rayons de l'accueil → `/rayon/{slug}`.
+- **Fiche produit J4** (`ProductController`, vue `client/products/show.blade.php`) : `/produit/{slug}` (404 si produit ou rayon masqué) ; galerie jusqu'à 5 photos (vignettes Alpine, placeholder « Photo à venir »), badges Nouveau / -X %, prix + ancien prix barré, unité, disponibilité (« En stock (N disponibles) », « Plus que X en stock » sous le seuil, « Épuisé »), sélecteur de quantité limité au stock (max = stock), bouton « Ajouter au panier » et bouton WhatsApp pré-rempli (nom + prix + lien du produit), description, produits similaires du même rayon (en stock, 4 max, sinon section masquée), bloc réassurance. Produit épuisé : non commandable, bouton « Me prévenir sur WhatsApp ».
+- **Panier session (base J4, page complète à J5)** : `App\Support\Cart` (clé session `cart` : `[product_id => quantité]` ; `add()` plafonné au stock, `count()`, `items()`, `subtotal()`, `clear()`). `POST /panier/ajouter` (`CartController@store`, nom `cart.add`) : valide produit visible + rayon visible (404 sinon), quantité 1–9999, refuse un produit épuisé (flash `error`), ajuste à la limite du stock (flash `warning`). Compteur `cartCount` partagé aux vues (`AppServiceProvider`) et affiché dans le header + bottom nav. Messages flash `success`/`error`/`warning`/`info` affichés en haut du layout client (auto-masqués après 8 s). Cartes produits (`x-product-card`) : lien vers la fiche + bouton « Ajouter » rapide (formulaire POST), mention « Épuisé » sinon. La page `/panier` reste provisoire jusqu'à J5.
+- **SEO / Open Graph** : layout client complété (canonical, `og:site_name`, `og:locale`, `og:type`, `og:title`, `og:description`, `og:url`, `og:image` conditionnelle, `twitter:card`). Fiche produit : title « Nom — Rayon | MIXORA », meta description issue de la description, `og:image` = 1re photo.
 - **Admin** (`/admin`) : layout avec sidebar vert émeraude (éléments à venir grisés : Produits J8, Commandes J9), topbar mobile, toasts, footer.
   - Connexion (`admin/login`) : verrouillage 60 s après 5 échecs (RateLimiter), refus des comptes client/inactifs, « se souvenir de moi », déconnexion.
   - Tableau de bord : 8 KPI (nouvelles commandes, commandes du jour, CA jour/mois, panier moyen, produits en ligne, stock faible, ruptures), dernières commandes, stock à surveiller, produits les plus vendus, raccourcis — avec états vides.
@@ -53,7 +56,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J3 réalisés (socle, admin
   - Réglages du magasin : identité, contact/WhatsApp, adresse/horaires/boutique ouverte, seuils livraison offerte & stock faible, moyens de paiement, réseaux sociaux. Validation FR, cache invalidé à l'enregistrement.
   - Permissions : propriétaire = tout ; gestionnaire = dashboard + rayons (403 sur réglages) ; lecteur = dashboard seulement (403 ailleurs) ; cliente = renvoyée au login admin.
 - `public/storage` lié à `storage/app/public` (`php artisan storage:link`).
-- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminSettingsTest`, `ShopTest` — **43 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
+- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminSettingsTest`, `ShopTest`, `ProductPageTest`, `CartTest` — **54 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
 - `boutique/README.md` réécrit (installation, comptes, rôles, structure, commandes).
 
 ### Comptes et URL
@@ -81,7 +84,7 @@ npm run build
 ## Plan de développement V1 (20 jours ouvrés)
 - J1-J2 socle Laravel + design system + admin de base — **FAIT**
 - J3 accueil et boutique (grille, rayon, recherche, tri, filtres, pagination 20) — **FAIT**
-- J4 fiche produit (galerie, quantité, similaires, ajout panier session, WhatsApp, SEO/OG) — en cours
+- J4 fiche produit (galerie, quantité, similaires, ajout panier session, WhatsApp, SEO/OG) — **FAIT**
 - J5-J7 panier + commande + suivi (jalon J7)
 - J8-J11 administration complète (produits, commandes, stock, clientes, exports) — jalon J11
 - J12 comptes clientes
@@ -94,10 +97,10 @@ npm run build
 - J19 performance + compatibilité
 - J20 mise en ligne + formation + livraison
 
-## Prochaines étapes (J4)
-1. Fiche produit `/produit/{slug}` : galerie jusqu'à 5 photos, prix/ancien prix, stock, quantité max = stock, description, produits similaires, bouton WhatsApp pré-rempli, meta/OG par page.
-2. Panier en session (`App\Support\Cart`) + `POST /panier/ajouter` + compteur dans le header ; page `/panier` complète à J5.
-3. Ajouter au panier depuis les cartes produits et la fiche produit ; lien des cartes vers la fiche produit.
+## Prochaines étapes (J5)
+1. Remplacer la page provisoire `/panier` (`ComingSoonController@cart`) par `CartController@index` : lignes (photo, rayon, nom, prix, quantité +/− via `POST /panier/{id}` ou formulaire), suppression, sous-total, frais de livraison estimés par zone active, total, barre « livraison offerte » (seuil), état vide (bouton boutique), code promo réservé V2. Ajouter `Cart::update/remove` (plafonné au stock, supprime si quantité 0).
+2. Checkout étape 1 (`/commander`, `CheckoutController`) : nom, téléphone (+229), email optionnel, mode livraison/retrait, zone active, adresse/repère, notes ; validation en direct (Alpine) et côté serveur ; étape 2 paiement (moyens actifs des réglages : MTN MoMo, Celtis Money, à la livraison, en magasin, PayPal si activé) + récapitulatif. Tunnel cliquable sans enregistrement final en base (J5) ; enregistrement réel à J6.
+3. Mettre à jour la page `/panier` et le compteur header (déjà branché sur `Cart::count()`).
 4. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
 
 ## Points en attente avec la cliente
