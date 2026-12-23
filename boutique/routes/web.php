@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
@@ -73,6 +74,16 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         Route::middleware('permission:manage-categories')->group(function () {
             Route::resource('categories', CategoryController::class)->except('show');
+        });
+
+        Route::middleware('permission:manage-products')->group(function () {
+            // Routes fixes avant la ressource (import / export / actions).
+            Route::get('products/export', [AdminProductController::class, 'export'])->name('products.export');
+            Route::get('products/modele', [AdminProductController::class, 'template'])->name('products.template');
+            Route::post('products/import', [AdminProductController::class, 'import'])->name('products.import');
+            Route::post('products/{product}/toggle', [AdminProductController::class, 'toggle'])->name('products.toggle');
+            Route::post('products/{product}/duplicate', [AdminProductController::class, 'duplicate'])->name('products.duplicate');
+            Route::resource('products', AdminProductController::class)->except('show');
         });
 
         Route::middleware('permission:manage-settings')->group(function () {

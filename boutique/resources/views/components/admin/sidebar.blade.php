@@ -4,6 +4,7 @@
 
     $links = [
         ['label' => 'Tableau de bord', 'icon' => 'dashboard', 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard'), 'ability' => null],
+        ['label' => 'Produits', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => request()->routeIs('admin.products.*'), 'ability' => 'manage-products'],
         ['label' => 'Rayons', 'icon' => 'grid', 'route' => 'admin.categories.index', 'active' => request()->routeIs('admin.categories.*'), 'ability' => 'manage-categories'],
         ['label' => 'Réglages du magasin', 'icon' => 'settings', 'route' => 'admin.settings.edit', 'active' => request()->routeIs('admin.settings.*'), 'ability' => 'manage-settings'],
     ];
@@ -33,11 +34,6 @@
 
         <p class="px-3 pt-5 pb-1 text-[10px] font-semibold tracking-[1.5px] text-white/40 uppercase">Prochainement</p>
 
-        <div class="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-white/45" title="Étape J8 du plan de développement">
-            <x-icon name="box" class="h-[18px] w-[18px] flex-none" />
-            Produits
-            <span class="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white/70 uppercase">J8</span>
-        </div>
         <div class="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-white/45" title="Étape J9 du plan de développement">
             <x-icon name="orders" class="h-[18px] w-[18px] flex-none" />
             Commandes
