@@ -217,6 +217,19 @@
                     </x-ui.button>
                 @endif
 
+                {{-- Partage (petit geste qui fait circuler le produit) --}}
+                <p class="mt-2 text-center text-xs">
+                    <a
+                        href="https://wa.me/?text={{ rawurlencode($product->name.' — '.route('product.show', $product)) }}"
+                        target="_blank"
+                        rel="noopener"
+                        class="inline-flex items-center gap-1.5 text-muted hover:text-emerald-brand"
+                    >
+                        <x-icon name="whatsapp" class="h-3.5 w-3.5" />
+                        Partager ce produit sur WhatsApp
+                    </a>
+                </p>
+
                 {{-- Réassurance : livraison, retrait, paiement (données réelles des réglages) --}}
                 <ul class="mt-5 space-y-2.5 rounded-card border border-line bg-white p-4 text-xs text-muted">
                     <li class="flex items-start gap-2">

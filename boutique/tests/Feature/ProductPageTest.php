@@ -155,6 +155,15 @@ class ProductPageTest extends TestCase
         $this->get(route('product.show', 'produit-inexistant'))->assertNotFound();
     }
 
+    public function test_product_can_be_shared_on_whatsapp(): void
+    {
+        $this->get(route('product.show', 'creme-eclat-visage'))
+            ->assertOk()
+            ->assertSee('Partager ce produit sur WhatsApp')
+            ->assertSee('wa.me/?text=', false)
+            ->assertSee(rawurlencode('Crème éclat visage'), false);
+    }
+
     public function test_promotion_savings_are_shown_on_the_product_page(): void
     {
         // Crème : 15 000 → 12 000.

@@ -58,6 +58,9 @@ class HomeTest extends TestCase
         $response->assertSee('Livraison ou retrait');
         $response->assertSee('Payez et confirmez');
         $response->assertSee(route('shop.categories'), false);
+        $response->assertSee('Livraison Bénin');
+        $response->assertSee('Retrait gratuit');
+        $response->assertSee('Confirmation WhatsApp');
         // Données structurées schema.org du magasin.
         $response->assertSee('"@type":"Store"', false);
     }

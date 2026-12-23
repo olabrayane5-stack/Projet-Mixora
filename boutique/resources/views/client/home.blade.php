@@ -41,6 +41,22 @@
                         WhatsApp
                     </x-ui.button>
                 </div>
+
+                {{-- Détails de confiance (petits repères qui rassurent) --}}
+                <ul class="relative mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/85">
+                    <li class="inline-flex items-center gap-1.5">
+                        <x-icon name="truck" class="h-3.5 w-3.5 text-gold-soft" />
+                        Livraison Bénin
+                    </li>
+                    <li class="inline-flex items-center gap-1.5">
+                        <x-icon name="shop" class="h-3.5 w-3.5 text-gold-soft" />
+                        Retrait gratuit
+                    </li>
+                    <li class="inline-flex items-center gap-1.5">
+                        <x-icon name="whatsapp" class="h-3.5 w-3.5 text-gold-soft" />
+                        Confirmation WhatsApp
+                    </li>
+                </ul>
             </div>
 
             <aside class="flex flex-col rounded-card border border-line bg-gold-soft p-5 text-[#5c4d18]">
