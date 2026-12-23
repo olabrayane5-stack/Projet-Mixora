@@ -1,6 +1,6 @@
 # MIXORA - Journal de session (à relire pour reprendre le contexte)
 
-Dernière mise à jour : 23/12/2026 (soir) — J1 à J14 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration complète, comptes clientes, pages de contenu/contact/404 et finalisation paiements/emails).
+Dernière mise à jour : 23/12/2026 (soir) — J1 à J15 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration complète, comptes clientes, pages de contenu/contact/404, finalisation paiements/emails et durcissement qualité/sécurité).
 
 ## Projet
 - Boutique e-commerce MIXORA (Porto-Novo, Bénin) - site cliente mobile-first + administration.
@@ -31,7 +31,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J14 réalisés (socle, admi
 - PHP : toujours `C:\xampp\php\php.exe` (8.2.12). Artisan : `cd boutique & C:\xampp\php\php.exe artisan ...`.
 
 ## État actuel (23/12/2026)
-**J1 à J14 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + administration complète + comptes clientes + contenu/contact/légal/404 + paiements/emails finalisés). 176 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
+**J1 à J15 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + administration complète + comptes clientes + contenu/contact/légal/404 + paiements/emails finalisés + qualité/sécurité). 176 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
 
 ### Application (`boutique/`)
 - Laravel 12.12.2 (framework 12.78.0), `.env` configuré (MySQL `mixora`, `APP_NAME=MIXORA`, `APP_URL=http://localhost/Projet_Mixora/boutique/public`, timezone `Africa/Porto-Novo`, locale `fr`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `MAIL_MAILER=log`). `config/app.php` lit `APP_TIMEZONE`.
@@ -59,6 +59,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J14 réalisés (socle, admi
 - **Retouches du parcours J7** : la page panier affiche les erreurs de validation des quantités ; une ligne dont le produit ou le rayon a été masqué n'est plus liée à une fiche 404 (vignette et nom sans lien) ; numéros `00229…` normalisés en plus de `+229` / `229` (serveur + validation en direct).
 - **Comptes clientes J12** (facultatifs : la commande invité reste le chemin par défaut) : `/compte/connexion` (email **ou téléphone** + mot de passe, « se souvenir de moi », onglets Connexion / Créer un compte, bouton « Continuer sans compte (invitée) »), `/compte/inscription` (nom, email, téléphone facultatif, mot de passe confirmé, lien CGV/confidentialité), mot de passe oublié par email (`MAIL_MAILER=log` en local, routes standard `password.*`), réinitialisation avec jeton. `/compte` (maquette 10) : bonjour + email/téléphone, menu Mes commandes / Mes adresses / Mes informations / Se déconnecter, dernière commande. `/compte/commandes` (liste paginée) et `/compte/commandes/{référence}` (frise des statuts, articles, totaux, livraison, paiement, WhatsApp, reçu PDF signé) : accès limité à ses propres commandes (compte ou même email). `/compte/adresses` : ajout + liste + édition + suppression, zone active facultative. `/compte/informations` : coordonnées et mot de passe. Les commandes invitées passées avec le même email sont rattachées au compte à l'inscription et à la connexion. Le tunnel garde « continuer sans compte ».
 - **Paiements et emails J14** : le statut de paiement d'une commande se marque manuellement dans l'admin (en attente / reçu / échoué, avec message si déjà à ce statut ou si la commande est annulée) ; les moyens de paiement restent affichés selon les réglages (PayPal seulement s'il est activé, en magasin seulement en retrait, à la livraison seulement en livraison). Messages WhatsApp pré-remplis à chaque étape (produit, confirmation de commande, suivi, contact page, admin → cliente). Emails HTML complets en français : confirmation de commande, changement de statut et annulation (`OrderStatusMail`), bienvenue à l'inscription (`WelcomeMail`), réinitialisation de mot de passe (notification maison `ResetPasswordNotification` avec vue dédiée, sans texte anglais). Envoi immédiat (pas de file d'attente) et `MAIL_MAILER=log` en local : le test SMTP réel et la vérification PayPal se feront avec les accès de la cliente (voir « Points en attente »).
+- **Qualité et sécurité J15** : Form Requests pour les formulaires complexes (catalogue, produits, commandes admin, zones, admins, adresses) et validation inline pour les formulaires simples d'une seule étape (connexion cliente/admin, panier, tunnel) ; autorisations par middleware de permission + contrôles de propriété (adresse, commande cliente) ; rate limiting (verrouillage admin 5 échecs / 60 s, `throttle` sur connexion cliente 10/min, inscription 5/min, mot de passe oublié 5/min, suivi 10/min) ; uploads contrôlés (images JPG/PNG/WebP 2 Mo max, 5 photos produit, CSV 2 Mo avec vérification d'extension) ; journal d'activité admin (middleware `admin.activity` → `storage/logs/admin-AAAA-MM-JJ.log`, actions d'écriture seulement, 90 jours) vérifié en HTTP ; sauvegardes avec `boutique/scripts/backup.sh` (hébergement Linux, cron : mysqldump compressé + tar des uploads, rétention 14 jours) et `backup.bat` (Windows/XAMPP, testé : dump base + uploads dans `%USERPROFILE%\mixora-backups`) ; suite de tests complète au vert.
 - **SEO / Open Graph** : layout client complété (canonical, `og:site_name`, `og:locale`, `og:type`, `og:title`, `og:description`, `og:url`, `og:image` conditionnelle, `twitter:card`). Fiche produit : title « Nom — Rayon | MIXORA », meta description issue de la description, `og:image` = 1re photo.
 - **Admin** (`/admin`) : layout avec sidebar vert émeraude (toutes les sections du CdC présentes, filtrées par permission), topbar mobile, toasts, footer. Le mode « boutique ouverte / fermée » des réglages est effectif : bandeau d'information sur le site, bouton « Commander » désactivé au panier et tunnel refusé (le panier est conservé) quand la boutique est fermée.
   - Connexion (`admin/login`) : verrouillage 60 s après 5 échecs (RateLimiter), refus des comptes client/inactifs, « se souvenir de moi », déconnexion.
@@ -113,7 +114,7 @@ npm run build
 - J12 comptes clientes (inscription, connexion, mot de passe oublié, mon compte, adresses, commandes) — **FAIT**
 - J13 contenu, contact, légal, 404 (FAQ enrichie) — **FAIT**
 - J14 paiements, emails, PDF (statut de paiement manuel, emails complets) — **FAIT** (JALON J14 : site fonctionnellement complet ; SMTP réel et PayPal à tester avec les accès de la cliente)
-- J15 qualité, sécurité, tests
+- J15 qualité, sécurité, journaux, sauvegardes, tests — **FAIT**
 - J16 contenus réels + recette interne
 - J17 recette cliente 1
 - J18 corrections + polissage UX
@@ -129,15 +130,14 @@ Parcours à montrer sur `http://localhost/Projet_Mixora/boutique/public` :
 5. « Suivre ma commande » avec la référence et le téléphone : frise des statuts, reçu PDF, contact WhatsApp.
 6. Admin : connexion propriétaire, tableau de bord, rayons, réglages (montrer qu'un changement de seuil ou de moyen de paiement se répercute sur le site).
 
-## Prochaines étapes (J15)
-1. Qualité et sécurité : vérifier les Form Requests restants, le rate limiting (login admin et cliente), la validation des uploads (images produits/rayons, CSV), les journaux d'erreurs et d'activité admin.
-2. Sauvegarde automatique (script + cron) de la base et des uploads : préparer le script dans `docs/` ou `boutique/scripts` et documenter la restauration.
-3. Compléter les tests sur les points sensibles : création de commande, stock, annulation, frais par zone, droits des rôles (déjà couverts) et lancer toute la suite.
-4. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
-5. Faire relire les contenus des pages légales et de la FAQ par la cliente.
+## Prochaines étapes (J16)
+1. Contenus réels : produits (photos, prix, descriptions) via l'admin ou un CSV, WhatsApp/adresse/horaires/zones réels, textes des pages légales validés par la cliente.
+2. Recette interne : dérouler la liste des critères d'acceptation du cahier des charges (`docs/RECETTE_INTERNE.md`), mobile + bureau, et corriger les écarts.
+3. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
+4. Faire relire les contenus des pages légales et de la FAQ par la cliente.
 
 ## Points en attente avec la cliente
 - PayPal faisable ? ; qui gère produits/prix (Q17 vs Q46) ; nombre d'admins ; logo/photos/textes ; numéro WhatsApp réel et adresse exacte du magasin ; budget ; date cible ; RCCM/IFU/TVA ; nom de domaine (.bj ou .com) ; textes légaux à valider.
 
 ## Pour reprendre
-Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J15 — qualité et sécurité**.
+Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J16 — contenus réels et recette interne**.

@@ -56,7 +56,9 @@ Route::get('/commander/confirmation', [CheckoutController::class, 'confirmation'
 
 // Suivi de commande sans compte (J6) : référence + téléphone.
 Route::get('/suivre-ma-commande', [OrderTrackingController::class, 'index'])->name('orders.track');
-Route::post('/suivre-ma-commande', [OrderTrackingController::class, 'search'])->name('orders.track.search');
+Route::post('/suivre-ma-commande', [OrderTrackingController::class, 'search'])
+    ->middleware('throttle:10,1')
+    ->name('orders.track.search');
 
 // Reçu PDF (J7) : uniquement via une URL signée générée après vérification.
 Route::get('/commande/{order:reference}/recu', [OrderReceiptController::class, 'show'])
@@ -70,11 +72,15 @@ Route::middleware('guest')->group(function () {
         ->middleware('throttle:10,1')
         ->name('account.login.submit');
     Route::get('/compte/inscription', [ClientAuthController::class, 'showRegister'])->name('account.register');
-    Route::post('/compte/inscription', [ClientAuthController::class, 'register'])->name('account.register.submit');
+    Route::post('/compte/inscription', [ClientAuthController::class, 'register'])
+        ->middleware('throttle:5,1')
+        ->name('account.register.submit');
 
     // Mot de passe oublié (noms de routes standard utilisés par la notification Laravel).
     Route::get('/compte/mot-de-passe-oublie', [PasswordResetController::class, 'showForgot'])->name('password.request');
-    Route::post('/compte/mot-de-passe-oublie', [PasswordResetController::class, 'sendLink'])->name('password.email');
+    Route::post('/compte/mot-de-passe-oublie', [PasswordResetController::class, 'sendLink'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
     Route::get('/compte/reinitialiser/{token}', [PasswordResetController::class, 'showReset'])->name('password.reset');
     Route::post('/compte/reinitialiser', [PasswordResetController::class, 'reset'])->name('password.update');
 });
@@ -108,7 +114,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('login', [AuthController::class, 'login'])->name('login.submit');
     });
 
-    Route::middleware(['auth', 'admin'])->group(function () {
+    Route::middleware(['auth', 'admin', 'admin.activity'])->group(function () {
         Route::post('logout', [AuthController::class, 'logout'])->name('logout');
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
 

@@ -46,7 +46,7 @@ Suivi d'avancement (regle 22) :
 [x] J12     Comptes clientes (inscription, connexion, mon compte, adresses)
 [x] J13     Pages de contenu + contact + legal + 404
 [x] J14     Paiements + emails + PDF (JALON J14 ; SMTP reel et PayPal a tester avec la cliente)
-[ ] J15     Qualite, securite, tests automatises
+[x] J15     Qualite, securite, journaux, sauvegardes, tests automatises
 [ ] J16     Contenus reels + recette interne
 [ ] J17     Recette cliente 1 + corrections
 [ ] J18     Corrections 2 + polissage UX

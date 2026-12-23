@@ -103,7 +103,7 @@ npm run build
 ## Avancement
 
 Voir `../docs/JOURNAL_SESSION.md` et le plan `../maquettes/finales/PLAN_DEVELOPPEMENT_V1.txt`.
-J1–J14 sont réalisés (socle, design system, admin complet, catalogue boutique/rayon avec recherche/tri/filtres,
+J1–J15 sont réalisés (socle, design system, admin complet, catalogue boutique/rayon avec recherche/tri/filtres,
 fiche produit avec galerie, produits similaires, WhatsApp pré-rempli et ajout au panier en session,
 panier complet avec quantités/annulation/livraison estimée, tunnel de commande infos/paiement,
 enregistrement transactionnel des commandes avec référence CMD-AAAAMMJJ-XXXX, page de confirmation,
@@ -112,5 +112,6 @@ avec photos et import/export CSV, des commandes avec statuts/annulation/note int
 livraison, réglages complets (dont boutique ouverte/fermée effective), changement de mot de passe,
 clientes et administrateurs avec garde-fous, comptes clientes avec connexion email/téléphone,
 mot de passe oublié, espace Mon compte, adresses et historique des commandes,
-page contact, contenus/FAQ et 404 personnalisée, emails complets et statut de paiement manuel) ;
-la suite commence à J15 (qualité et sécurité).
+page contact, contenus/FAQ et 404 personnalisée, emails complets et statut de paiement manuel,
+journal d'activité admin et scripts de sauvegarde) ;
+la suite commence à J16 (contenus réels et recette interne).
