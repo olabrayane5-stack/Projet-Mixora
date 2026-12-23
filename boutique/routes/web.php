@@ -3,6 +3,7 @@
 use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CounterSaleController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
@@ -140,6 +141,10 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
 
         Route::middleware('permission:manage-orders')->group(function () {
+            // Vente au comptoir (achat direct au magasin).
+            Route::get('sales', [CounterSaleController::class, 'create'])->name('sales.create');
+            Route::post('sales', [CounterSaleController::class, 'store'])->name('sales.store');
+
             Route::post('orders/{order:reference}/statut', [OrderController::class, 'updateStatus'])->name('orders.status');
             Route::post('orders/{order:reference}/paiement', [OrderController::class, 'updatePayment'])->name('orders.payment');
             Route::post('orders/{order:reference}/note', [OrderController::class, 'saveNote'])->name('orders.note');

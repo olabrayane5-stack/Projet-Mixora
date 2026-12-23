@@ -20,6 +20,7 @@ class Order extends Model
      */
     protected $fillable = [
         'reference',
+        'channel',
         'user_id',
         'customer_name',
         'phone',

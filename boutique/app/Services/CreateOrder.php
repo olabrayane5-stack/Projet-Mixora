@@ -13,6 +13,7 @@ use App\Models\Product;
 use App\Models\StockMove;
 use App\Models\Zone;
 use App\Support\Cart;
+use App\Support\OrderReference;
 use App\Support\Store;
 use Illuminate\Support\Facades\DB;
 
@@ -57,7 +58,8 @@ final class CreateOrder
             $total = $subtotal + $deliveryFee;
 
             $order = Order::query()->create([
-                'reference' => $this->nextReference(),
+                'reference' => OrderReference::next(),
+                'channel' => 'online',
                 'user_id' => $userId,
                 'customer_name' => $checkout['name'],
                 'phone' => $checkout['phone'],
@@ -193,19 +195,4 @@ final class CreateOrder
         return [$lines, $adjustments];
     }
 
-    /**
-     * Référence du jour : CMD-AAAAMMJJ-XXXX (séquence quotidienne à 4 chiffres).
-     */
-    private function nextReference(): string
-    {
-        $prefix = 'CMD-'.now()->format('Ymd').'-';
-        $last = Order::query()
-            ->where('reference', 'like', $prefix.'%')
-            ->orderByDesc('reference')
-            ->value('reference');
-
-        $sequence = $last === null ? 1 : ((int) substr((string) $last, -4)) + 1;
-
-        return $prefix.str_pad((string) $sequence, 4, '0', STR_PAD_LEFT);
-    }
 }

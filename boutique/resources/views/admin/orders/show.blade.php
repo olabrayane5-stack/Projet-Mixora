@@ -29,6 +29,9 @@
         <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->payment_status->badgeClass() }}">
             Paiement : {{ $order->payment_status->label() }}
         </span>
+        @if ($order->channel === 'counter')
+            <span class="inline-flex rounded-full bg-gold-soft px-2.5 py-0.5 text-[11px] font-bold text-[#7a6114]">Vente en magasin</span>
+        @endif
         <span class="text-[11px] text-muted">{{ $order->created_at->format('d/m/Y H:i') }}</span>
     </div>
 

@@ -5,6 +5,7 @@
     $links = [
         ['label' => 'Tableau de bord', 'icon' => 'dashboard', 'route' => 'admin.dashboard', 'active' => request()->routeIs('admin.dashboard'), 'ability' => null],
         ['label' => 'Commandes', 'icon' => 'orders', 'route' => 'admin.orders.index', 'active' => request()->routeIs('admin.orders.*'), 'ability' => 'view-orders'],
+        ['label' => 'Vente en magasin', 'icon' => 'shop', 'route' => 'admin.sales.create', 'active' => request()->routeIs('admin.sales.*'), 'ability' => 'manage-orders'],
         ['label' => 'Produits', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => request()->routeIs('admin.products.*'), 'ability' => 'manage-products'],
         ['label' => 'Rayons', 'icon' => 'grid', 'route' => 'admin.categories.index', 'active' => request()->routeIs('admin.categories.*'), 'ability' => 'manage-categories'],
         ['label' => 'Zones de livraison', 'icon' => 'truck', 'route' => 'admin.zones.index', 'active' => request()->routeIs('admin.zones.*'), 'ability' => 'manage-zones'],

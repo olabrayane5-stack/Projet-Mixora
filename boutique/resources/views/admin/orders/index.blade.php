@@ -13,6 +13,10 @@
         <x-icon name="box" class="h-4 w-4" />
         Export CSV
     </x-ui.button>
+    <x-ui.button href="{{ route('admin.sales.create') }}" size="sm">
+        <x-icon name="shop" class="h-4 w-4" />
+        Vente en magasin
+    </x-ui.button>
 @endsection
 
 @section('content')
@@ -110,7 +114,10 @@
                                     <a href="{{ route('admin.orders.show', $order) }}" class="font-semibold text-emerald-brand hover:underline">
                                         {{ $order->reference }}
                                     </a>
-                                    <p class="text-[11px] text-muted">{{ $order->created_at->format('d/m/Y H:i') }}</p>
+                                    <p class="text-[11px] text-muted">
+                                        {{ $order->created_at->format('d/m/Y H:i') }}
+                                        @if ($order->channel === 'counter') · Comptoir @endif
+                                    </p>
                                 </td>
                                 <td class="px-4 py-3">
                                     <p class="font-semibold text-ink">{{ $order->customer_name }}</p>
@@ -160,6 +167,7 @@
                         </div>
                         <p class="mt-1 text-[11px] text-muted">
                             {{ $order->created_at->format('d/m H:i') }} · {{ $order->customer_name }} · {{ $fcfa($order->total) }}
+                            @if ($order->channel === 'counter') · Vente en magasin @endif
                         </p>
                         <p class="mt-0.5 text-[11px] text-muted">
                             {{ $order->mode->label() }}@if ($order->zone) - {{ $order->zone->name }}@endif · {{ $order->payment_method->label() }}

@@ -71,6 +71,9 @@
                 <p class="doc-title">REÇU</p>
                 <p class="doc-ref">{{ $order->reference }}</p>
                 <p class="doc-date">{{ $order->created_at->format('d/m/Y à H:i') }}</p>
+                @if ($order->channel === 'counter')
+                    <p class="doc-date">Vente au comptoir</p>
+                @endif
             </td>
         </tr>
     </table>
@@ -146,7 +149,8 @@
 
     <div class="footer">
         Merci pour votre commande ! Conservez ce reçu avec votre référence {{ $order->reference }}.<br>
-        Suivi : {{ route('orders.track') }} - {{ $store['name'] }}, {{ $store['address'] }}
+        Vérifier ce reçu en ligne : {{ route('orders.track') }} (référence + téléphone).<br>
+        {{ $store['name'] }} - {{ $store['address'] }} - {{ $store['phone'] }}
     </div>
 </body>
 </html>
