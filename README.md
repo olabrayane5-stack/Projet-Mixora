@@ -31,7 +31,7 @@ Si l'ancien dossier n'est plus a `C:\xampp\htdocs\mixora`, ouvrir `_initialiser.
   - `C:\xampp\php\php.exe artisan migrate:fresh --seed --force`
   - `C:\xampp\php\php.exe artisan test`
   - `npm run build`
-- Etat d'avancement : J1-J15 termines, site fonctionnellement complet (jalon J14) et durci (journaux, sauvegardes, tests). Prochain lot : J16 (contenus reels et recette interne). Demo cliente du parcours a planifier.
+- Etat d'avancement : J1-J16 termines cote developpement : site fonctionnellement complet (jalon J14), durci (journaux, sauvegardes, tests) et recette interne documentee (`docs/RECETTE_INTERNE.md`). Restent les contenus reels et la recette cliente (J17-J20), qui necessitent la cliente et l'hebergement.
 
 ## Regles du projet
 

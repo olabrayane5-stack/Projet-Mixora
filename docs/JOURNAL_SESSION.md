@@ -1,6 +1,6 @@
 # MIXORA - Journal de session (à relire pour reprendre le contexte)
 
-Dernière mise à jour : 23/12/2026 (soir) — J1 à J15 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration complète, comptes clientes, pages de contenu/contact/404, finalisation paiements/emails et durcissement qualité/sécurité).
+Dernière mise à jour : 23/12/2026 (soir) — J1 à J16 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration complète, comptes clientes, pages de contenu/contact/404, finalisation paiements/emails, durcissement qualité/sécurité et recette interne).
 
 ## Projet
 - Boutique e-commerce MIXORA (Porto-Novo, Bénin) - site cliente mobile-first + administration.
@@ -31,7 +31,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J15 réalisés (socle, admi
 - PHP : toujours `C:\xampp\php\php.exe` (8.2.12). Artisan : `cd boutique & C:\xampp\php\php.exe artisan ...`.
 
 ## État actuel (23/12/2026)
-**J1 à J15 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + administration complète + comptes clientes + contenu/contact/légal/404 + paiements/emails finalisés + qualité/sécurité). 176 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
+**J1 à J16 du plan sont faits** côté développement (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + administration complète + comptes clientes + contenu/contact/légal/404 + paiements/emails finalisés + qualité/sécurité + recette interne). Les contenus réels (produits, coordonnées, textes légaux) restent à fournir par la cliente. 176 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
 
 ### Application (`boutique/`)
 - Laravel 12.12.2 (framework 12.78.0), `.env` configuré (MySQL `mixora`, `APP_NAME=MIXORA`, `APP_URL=http://localhost/Projet_Mixora/boutique/public`, timezone `Africa/Porto-Novo`, locale `fr`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `MAIL_MAILER=log`). `config/app.php` lit `APP_TIMEZONE`.
@@ -98,6 +98,7 @@ npm run build
 ## Documents livrés
 - `docs\CAHIER_DES_CHARGES.md` : cahier des charges complet.
 - `docs\JOURNAL_SESSION.md` : ce journal.
+- `docs\RECETTE_INTERNE.md` : checklist de recette (tests automatisés, vérifications HTTP, recette manuelle, contenus et accès à fournir par la cliente).
 - `maquettes\wireframes-client-mobile.html`, `wireframes-admin-mobile.html`, `MAQUETTES.md`, `bmml\` (24 wireframes), `finales\maquettes-finales-client.html` / `-admin.html`, `parcours-commande.txt` + PDF, `PLAN_DEVELOPPEMENT_V1.txt` + PDF.
 
 ## Plan de développement V1 (20 jours ouvrés)
@@ -115,7 +116,7 @@ npm run build
 - J13 contenu, contact, légal, 404 (FAQ enrichie) — **FAIT**
 - J14 paiements, emails, PDF (statut de paiement manuel, emails complets) — **FAIT** (JALON J14 : site fonctionnellement complet ; SMTP réel et PayPal à tester avec les accès de la cliente)
 - J15 qualité, sécurité, journaux, sauvegardes, tests — **FAIT**
-- J16 contenus réels + recette interne
+- J16 recette interne (`docs/RECETTE_INTERNE.md`) — **FAIT** ; saisie des contenus réels en attente de la cliente
 - J17 recette cliente 1
 - J18 corrections + polissage UX
 - J19 performance + compatibilité
@@ -130,14 +131,14 @@ Parcours à montrer sur `http://localhost/Projet_Mixora/boutique/public` :
 5. « Suivre ma commande » avec la référence et le téléphone : frise des statuts, reçu PDF, contact WhatsApp.
 6. Admin : connexion propriétaire, tableau de bord, rayons, réglages (montrer qu'un changement de seuil ou de moyen de paiement se répercute sur le site).
 
-## Prochaines étapes (J16)
-1. Contenus réels : produits (photos, prix, descriptions) via l'admin ou un CSV, WhatsApp/adresse/horaires/zones réels, textes des pages légales validés par la cliente.
-2. Recette interne : dérouler la liste des critères d'acceptation du cahier des charges (`docs/RECETTE_INTERNE.md`), mobile + bureau, et corriger les écarts.
-3. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
-4. Faire relire les contenus des pages légales et de la FAQ par la cliente.
+## Prochaines étapes (J17 - recette cliente, en attente de la cliente)
+1. Organiser la démo guidée avec la cliente (voir la section « Démo cliente » de ce journal) et la recette manuelle de `docs/RECETTE_INTERNE.md`.
+2. Récupérer les contenus réels : produits (photos, prix, descriptions), WhatsApp/adresse/horaires/zones, textes légaux, RCCM/IFU, accès SMTP, décision PayPal, domaine.
+3. Saisir les contenus (admin ou CSV), remplacer les comptes et le numéro WhatsApp de démonstration, puis corriger les remarques (J18).
+4. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
 
 ## Points en attente avec la cliente
 - PayPal faisable ? ; qui gère produits/prix (Q17 vs Q46) ; nombre d'admins ; logo/photos/textes ; numéro WhatsApp réel et adresse exacte du magasin ; budget ; date cible ; RCCM/IFU/TVA ; nom de domaine (.bj ou .com) ; textes légaux à valider.
 
 ## Pour reprendre
-Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J16 — contenus réels et recette interne**.
+Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J17 — recette cliente 1** (nécessite la cliente ; voir `docs/RECETTE_INTERNE.md`).
