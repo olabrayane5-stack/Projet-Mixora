@@ -44,7 +44,7 @@ Suivi d'avancement (regle 22) :
 [x] J10     Admin zones + reglages (zones, boutique ouverte/fermee, mot de passe)
 [x] J11     Admin clientes + administrateurs + KPI reels (JALON J11)
 [x] J12     Comptes clientes (inscription, connexion, mon compte, adresses)
-[ ] J13     Pages de contenu + WhatsApp + SEO meta
+[x] J13     Pages de contenu + contact + legal + 404
 [ ] J14     Paiements + emails + PDF recu
 [ ] J15     Qualite, securite, tests automatises
 [ ] J16     Contenus reels + recette interne

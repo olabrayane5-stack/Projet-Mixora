@@ -1,6 +1,6 @@
 # MIXORA - Journal de session (à relire pour reprendre le contexte)
 
-Dernière mise à jour : 23/12/2026 (soir) — J1 à J12 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration complète et comptes clientes).
+Dernière mise à jour : 23/12/2026 (soir) — J1 à J13 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration complète, comptes clientes et pages de contenu/contact/404).
 
 ## Projet
 - Boutique e-commerce MIXORA (Porto-Novo, Bénin) - site cliente mobile-first + administration.
@@ -31,7 +31,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J12 réalisés (socle, admi
 - PHP : toujours `C:\xampp\php\php.exe` (8.2.12). Artisan : `cd boutique & C:\xampp\php\php.exe artisan ...`.
 
 ## État actuel (23/12/2026)
-**J1 à J12 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + administration complète + comptes clientes). 170 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
+**J1 à J13 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + administration complète + comptes clientes + contenu/contact/légal/404). 176 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
 
 ### Application (`boutique/`)
 - Laravel 12.12.2 (framework 12.78.0), `.env` configuré (MySQL `mixora`, `APP_NAME=MIXORA`, `APP_URL=http://localhost/Projet_Mixora/boutique/public`, timezone `Africa/Porto-Novo`, locale `fr`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `MAIL_MAILER=log`). `config/app.php` lit `APP_TIMEZONE`.
@@ -44,7 +44,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J12 réalisés (socle, admi
 - Composants Blade : `x-icon` (jeu d'icônes SVG maison), `x-product-card`, `x-ui.button`, `x-ui.input`, `x-ui.textarea`, `x-ui.badge`, `x-ui.card`, `x-ui.alert`, `x-ui.empty-state`, `x-ui.modal` (Alpine, événements `open-modal`/`close-modal`), `x-ui.toast`, `x-ui.pagination`, `x-admin.sidebar`.
 - **Layout client** (`resources/views/layouts/client.blade.php`) : bandeau infos, header sticky (menu, logo MIXORA, panier), drawer mobile Alpine, nav bureau, bouton WhatsApp flottant, footer 4 colonnes, bottom nav mobile (Accueil, Boutique, Panier, Compte), bandeau cookies.
 - **Accueil** (`resources/views/client/home.blade.php`) : recherche, bannière « Mille envies, une seule adresse. », carte infos (horaires, zones, livraison offerte), 6 rayons avec monogrammes, nouveautés (4 colonnes bureau / 2 mobile), bloc WhatsApp, 3 engagements. Ne montre que les rayons visibles et les produits visibles dont le rayon est visible.
-- **Pages** : `/pages/{slug}` (contenu + encart « Document de travail » sur les pages légales). Plus aucune page provisoire : le parcours cliente est complet (catalogue, panier, commande, suivi, compte) et l'admin aussi.
+- **Pages J13** : `/contact` (maquette 11 : carte cliquable vers Google Maps, adresse/horaires/téléphone/email, WhatsApp, Appeler/Email, réseaux sociaux si configurés) ; `/pages/{slug}` (À propos, FAQ enrichie des vraies réponses V1, 4 pages légales avec encart « Document de travail » et onglets croisés) ; page **404** personnalisée (maquette 15 : « Cette envie est introuvable », accueil/boutique, recherche) ; bandeau cookies accepter/refuser déjà en place ; liens WhatsApp (header, produit, commande, suivi, contact) et bouton flottant. Plus aucune page provisoire : le parcours cliente est complet (catalogue, panier, commande, suivi, compte) et l'admin aussi.
 - **Catalogue J3** (`ShopController`, vue `client/shop/index.blade.php`) : `/boutique` et `/rayon/{slug}` (404 si rayon masqué) ; recherche `q` sur nom + description (LIKE), tri `tri` = nouveautés (nouveautés d'abord puis plus récents) / prix croissant / prix décroissant, filtres rayon (chips + `?rayon=slug` accepté sur `/boutique`), « en stock uniquement » (`stock=1`), prix min/max (`prix_min`, `prix_max`), pagination 20 avec query string conservée ; états vides (recherche, filtres, rayon vide) ; produit épuisé affiché avec badge « Épuisé ». Seuls les produits visibles des rayons visibles sont listés. Lien loupe dans le header vers la recherche (`/boutique#recherche`). Liens des rayons de l'accueil → `/rayon/{slug}`.
 - **Fiche produit J4** (`ProductController`, vue `client/products/show.blade.php`) : `/produit/{slug}` (404 si produit ou rayon masqué) ; galerie jusqu'à 5 photos (vignettes Alpine, placeholder « Photo à venir »), badges Nouveau / -X %, prix + ancien prix barré, unité, disponibilité (« En stock (N) » à droite du sélecteur de quantité, « Plus que X en stock » sous le seuil, « Épuisé »), sélecteur de quantité limité au stock (max = stock), bouton « Ajouter au panier » pleine largeur et bande WhatsApp vert clair `variant="whatsapp"` pré-remplie (nom + prix + lien du produit), description, produits similaires du même rayon (en stock, 4 max, sinon section masquée), bloc réassurance. Produit épuisé : non commandable, bouton « Me prévenir sur WhatsApp ».\n- **Conformité maquettes finales** (`maquettes/finales/maquettes-finales-client.html` et `maquettes-finales-admin.html`) : contrôle fait après J4 et écarts corrigés — cartes de l'accueil « Nouveautés » et de « Vous aimerez aussi » sans bouton « Ajouter » (elles mènent à la fiche, comme les maquettes 01 et 03) ; seul le bouton « Ajouter »/« Épuisé » de la grille boutique (maquette 02) reste en ajout rapide. Fiche produit : quantité à gauche + « En stock (N) » à droite, bouton « Ajouter au panier » pleine largeur, bande WhatsApp vert clair (#e2f3ec) comme la maquette 03. Écarts volontaires liés au cahier des charges : filtres prix min/max et « en stock uniquement » (CdC §5.2, absents de la maquette 02), note « Déclinaisons proposées prochainement » à la place des options 50 ml / 100 ml (variantes = V2), bloc réassurance sur la fiche. Écrans 04 à 08 des maquettes cliente réalisés (panier, infos, paiement, confirmation, suivi) ; écrans 09 à 15 (compte, contact, à propos, FAQ, légal, 404) et A3 à A10 de l'admin à réaliser aux jours correspondants en s'appuyant sur ces maquettes.
 - **Panier (J4-J5)** : `App\Support\Cart` (clé session `cart` : `[product_id => quantité]` ; `add()` plafonné au stock, `count()`, `has()`, `quantity()`, `setQuantity()` (plafonné au stock, retire si 0), `remove()`, `items()` (une ligne masquée/épuisée reste listée `available = false` et sort du total), `subtotal()`, `clear()`). `POST /panier/ajouter` (`CartController@store`, nom `cart.add`) : valide produit visible + rayon visible (404 sinon), quantité 1–9999, refuse un produit épuisé (flash `error`), ajuste à la limite du stock (flash `warning`). Compteur `cartCount` partagé aux vues (`AppServiceProvider`) et affiché dans le header + bottom nav. Messages flash `success`/`error`/`warning`/`info` affichés en haut du layout client (auto-masqués après 8 s). Cartes produits (`x-product-card`) : lien vers la fiche + bouton « Ajouter » rapide (formulaire POST), mention « Épuisé » sinon.
@@ -73,7 +73,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J12 réalisés (socle, admi
   - Réglages du magasin : identité, contact/WhatsApp, adresse/horaires/boutique ouverte, seuils livraison offerte & stock faible, moyens de paiement, réseaux sociaux. Validation FR, cache invalidé à l'enregistrement.
   - Permissions : propriétaire = tout ; gestionnaire = dashboard + rayons (403 sur réglages) ; lecteur = dashboard seulement (403 ailleurs) ; cliente = renvoyée au login admin.
 - `public/storage` lié à `storage/app/public` (`php artisan storage:link`).
-- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminProductTest`, `AdminOrderTest`, `AdminZoneTest`, `AdminPasswordTest`, `AdminCustomerTest`, `AdminAdminUserTest`, `AdminSettingsTest`, `ShopTest`, `ProductPageTest`, `CartTest`, `CartPageTest`, `CheckoutTest`, `CheckoutOrderTest`, `OrderTrackingTest`, `OrderReceiptTest`, `ShopClosedTest`, `AccountAuthTest`, `AccountAreaTest` — **170 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
+- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminProductTest`, `AdminOrderTest`, `AdminZoneTest`, `AdminPasswordTest`, `AdminCustomerTest`, `AdminAdminUserTest`, `AdminSettingsTest`, `ShopTest`, `ProductPageTest`, `CartTest`, `CartPageTest`, `CheckoutTest`, `CheckoutOrderTest`, `OrderTrackingTest`, `OrderReceiptTest`, `ShopClosedTest`, `AccountAuthTest`, `AccountAreaTest`, `ContentPageTest` — **176 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
 - `boutique/README.md` réécrit (installation, comptes, rôles, structure, commandes).
 
 ### Comptes et URL
@@ -110,7 +110,7 @@ npm run build
 - J10 admin zones + réglages (zones de livraison, boutique ouverte/fermée effective, mot de passe) — **FAIT**
 - J11 clientes, administrateurs et KPI réels — **FAIT** (JALON J11 : administration complète)
 - J12 comptes clientes (inscription, connexion, mot de passe oublié, mon compte, adresses, commandes) — **FAIT**
-- J13 contenu, WhatsApp, légal, SEO
+- J13 contenu, contact, légal, 404 (FAQ enrichie) — **FAIT**
 - J14 paiements, emails, PDF (jalon J14)
 - J15 qualité, sécurité, tests
 - J16 contenus réels + recette interne
@@ -128,14 +128,15 @@ Parcours à montrer sur `http://localhost/Projet_Mixora/boutique/public` :
 5. « Suivre ma commande » avec la référence et le téléphone : frise des statuts, reçu PDF, contact WhatsApp.
 6. Admin : connexion propriétaire, tableau de bord, rayons, réglages (montrer qu'un changement de seuil ou de moyen de paiement se répercute sur le site).
 
-## Prochaines étapes (J13)
-1. Contenu : pages À propos, FAQ, Contact (carte, horaires, réseaux), mentions légales/CGV/confidentialité/retours (contenus réels ou « [À compléter] » validés par la cliente), page 404 personnalisée.
-2. Liens WhatsApp partout (header, produit, commande, contact) et bouton WhatsApp flottant déjà présents : vérifier les derniers écrans.
-3. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
-4. Réévaluer l'envoi des emails (immédiat aujourd'hui) à J14 lors du passage au SMTP réel.
+## Prochaines étapes (J14)
+1. Paiements : vérifier le flux des moyens actifs (MTN MoMo, Celtis Money, à la livraison, en magasin ; PayPal seulement si confirmé) et les instructions WhatsApp.
+2. Emails : passer au SMTP réel quand la cliente fournit ses accès, gabarits confirmation / statut / nouvelle commande déjà en place, éventuellement file d'attente si un worker est disponible.
+3. PDF : documents reçus (client + admin) déjà en dompdf ; ajouter le modèle d'impression définitif si besoin.
+4. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
+5. Faire relire les contenus des pages légales et de la FAQ par la cliente.
 
 ## Points en attente avec la cliente
 - PayPal faisable ? ; qui gère produits/prix (Q17 vs Q46) ; nombre d'admins ; logo/photos/textes ; numéro WhatsApp réel et adresse exacte du magasin ; budget ; date cible ; RCCM/IFU/TVA ; nom de domaine (.bj ou .com) ; textes légaux à valider.
 
 ## Pour reprendre
-Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J13 — contenu, WhatsApp, légal et 404**.
+Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J14 — paiements, emails et PDF**.

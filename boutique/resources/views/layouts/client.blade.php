@@ -79,7 +79,7 @@
                 <a href="{{ route('shop.index') }}" class="{{ $navLink(request()->routeIs('shop.*')) }}">Boutique</a>
                 <a href="{{ route('home') }}#rayons" class="{{ $navLink(false) }}">Nos rayons</a>
                 <a href="{{ route('orders.track') }}" class="{{ $navLink(request()->routeIs('orders.track')) }}">Suivre ma commande</a>
-                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="{{ $navLink(false) }}">Contact</a>
+                <a href="{{ route('contact') }}" class="{{ $navLink(request()->routeIs('contact')) }}">Contact</a>
             </nav>
 
             <div class="flex flex-none items-center gap-2">
@@ -162,7 +162,7 @@
                         ['label' => 'Nos rayons', 'url' => route('home').'#rayons', 'active' => false],
                         ['label' => 'Suivre ma commande', 'url' => route('orders.track'), 'active' => request()->routeIs('orders.track')],
                         ['label' => 'Mon compte', 'url' => route('account.index'), 'active' => request()->routeIs('account.*')],
-                        ['label' => 'Contact', 'url' => $whatsappUrl, 'active' => false, 'external' => true],
+                        ['label' => 'Contact', 'url' => route('contact'), 'active' => request()->routeIs('contact')],
                         ['label' => 'À propos', 'url' => route('pages.show', 'a-propos'), 'active' => request()->routeIs('pages.show') && $currentPageSlug === 'a-propos'],
                         ['label' => 'FAQ', 'url' => route('pages.show', 'faq'), 'active' => request()->routeIs('pages.show') && $currentPageSlug === 'faq'],
                     ];
@@ -296,6 +296,7 @@
                     <li><a href="{{ route('orders.track') }}" class="hover:text-emerald-brand">Suivre ma commande</a></li>
                     <li><a href="{{ route('account.index') }}" class="hover:text-emerald-brand">Mon compte</a></li>
                     <li><a href="{{ route('pages.show', 'faq') }}" class="hover:text-emerald-brand">Questions fréquentes</a></li>
+                    <li><a href="{{ route('contact') }}" class="hover:text-emerald-brand">Contact</a></li>
                     <li><a href="{{ route('pages.show', 'a-propos') }}" class="hover:text-emerald-brand">À propos</a></li>
                 </ul>
             </div>
