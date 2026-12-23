@@ -7,6 +7,7 @@ use App\Http\Requests\Admin\ProductRequest;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\ProductImage;
+use App\Support\ImageUpload;
 use App\Support\Store;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
@@ -444,7 +445,7 @@ class ProductController extends Controller
             $sortOrder++;
 
             $product->images()->create([
-                'path' => $file->store('products', 'public'),
+                'path' => ImageUpload::store($file, 'products'),
                 'sort_order' => $sortOrder,
             ]);
         }

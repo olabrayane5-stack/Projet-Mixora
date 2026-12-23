@@ -6,7 +6,7 @@ Il peut etre deplace, renomme ou copie tel quel : tout est dedans.
 ## Structure
 
 - `boutique/` : l'application Laravel (site cliente mobile-first + administration). A installer au debut de J1.
-- `docs/` : cahier des charges complet (`CAHIER_DES_CHARGES.md`) et journal de session (`JOURNAL_SESSION.md`).
+- `docs/` : cahier des charges complet (`CAHIER_DES_CHARGES.md`), journal de session (`JOURNAL_SESSION.md`), recette interne (`RECETTE_INTERNE.md`), guide d'utilisation de l'administration (`GUIDE_ADMIN.md`) et guide de mise en ligne (`DEPLOIEMENT.md`).
 - `maquettes/` : wireframes, maquettes finales haute fidelite, wireframes Balsamiq (`.bmml`), parcours de commande, plan de developpement et scripts de generation des PDF.
 - `reference/mixora-php/` : code PHP natif de l'ami, conserve uniquement comme reference (ne pas modifier, ne fait pas partie de la livraison).
 

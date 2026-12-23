@@ -122,6 +122,8 @@ class AdminProductTest extends TestCase
 
         foreach ($product->images as $image) {
             Storage::disk('public')->assertExists($image->path);
+            // Les photos envoyées sont converties en WebP compressé (J19).
+            $this->assertStringEndsWith('.webp', $image->path);
         }
     }
 
