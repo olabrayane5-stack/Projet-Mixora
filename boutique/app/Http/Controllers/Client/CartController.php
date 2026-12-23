@@ -41,6 +41,26 @@ class CartController extends Controller
             ? ($subtotal > 0 ? min(100, (int) round($subtotal / $threshold * 100)) : 0)
             : 100;
 
+        // Suggestions : produits en stock, hors panier.
+        $suggestions = collect();
+
+        if ($lines !== []) {
+            $inCart = array_map(fn (array $line) => $line['product']->id, $lines);
+
+            $suggestions = Product::query()
+                ->visible()
+                ->whereHas('category', fn (Builder $query) => $query->visible())
+                ->whereNotIn('id', $inCart)
+                ->where('stock', '>', 0)
+                ->with(['category', 'images'])
+                // Les promotions d'abord, puis les nouveautés.
+                ->orderByRaw('CASE WHEN old_price IS NOT NULL AND old_price > price THEN 0 ELSE 1 END')
+                ->orderByDesc('is_new')
+                ->orderByDesc('id')
+                ->take(4)
+                ->get();
+        }
+
         return view('client.cart.index', [
             'lines' => $lines,
             'subtotal' => $subtotal,
@@ -53,6 +73,7 @@ class CartController extends Controller
             'remaining' => $remaining,
             'progress' => $progress,
             'threshold' => $threshold,
+            'suggestions' => $suggestions,
         ]);
     }
 

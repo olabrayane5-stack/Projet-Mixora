@@ -5,6 +5,10 @@
     $imageUrl = $image?->url();
     $outOfStock = $product->isOutOfStock();
     $discount = $product->discountPercent();
+
+    // Alerte stock faible (seuil des réglages, mis en cache : aucun coût supplémentaire).
+    $lowStockThreshold = (int) \App\Models\Setting::get('low_stock_threshold', 5);
+    $lowStock = ! $outOfStock && $product->stock <= $lowStockThreshold;
 @endphp
 
 <article {{ $attributes->merge(['class' => 'group relative flex flex-col overflow-hidden rounded-xl border border-line bg-white transition hover:border-emerald-brand/40 hover:shadow-soft']) }}>
@@ -36,6 +40,10 @@
             <div class="absolute inset-0 flex items-end justify-start p-2">
                 <span class="rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#a4462f] uppercase shadow-sm">Épuisé</span>
             </div>
+        @elseif ($lowStock)
+            <span class="absolute top-2 right-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm">
+                Plus que {{ $product->stock }}
+            </span>
         @endif
     </div>
 

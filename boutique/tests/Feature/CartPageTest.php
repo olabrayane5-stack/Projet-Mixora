@@ -245,6 +245,19 @@ class CartPageTest extends TestCase
         $this->assertSame([], Cart::raw());
     }
 
+    public function test_cart_suggests_products_not_already_in_the_cart(): void
+    {
+        $response = $this->withCart(['savon-karite' => 1])->get(route('cart.index'));
+
+        $response->assertOk();
+        $response->assertSee('Vous aimerez aussi');
+        $response->assertSee('Crème éclat visage');
+
+        $suggested = $response->viewData('suggestions')->pluck('name')->all();
+        $this->assertNotContains('Savon karité', $suggested);
+        $this->assertContains('Crème éclat visage', $suggested);
+    }
+
     public function test_quantity_validation_errors_are_displayed_on_the_cart_page(): void
     {
         $product = $this->product('savon-karite');

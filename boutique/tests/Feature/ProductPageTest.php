@@ -155,6 +155,43 @@ class ProductPageTest extends TestCase
         $this->get(route('product.show', 'produit-inexistant'))->assertNotFound();
     }
 
+    public function test_promotion_savings_are_shown_on_the_product_page(): void
+    {
+        // Crème : 15 000 → 12 000.
+        $this->get(route('product.show', 'creme-eclat-visage'))
+            ->assertOk()
+            ->assertSee('Vous économisez 3 000 FCFA');
+    }
+
+    public function test_recently_viewed_products_are_shown(): void
+    {
+        $this->get(route('product.show', 'creme-eclat-visage'))->assertOk();
+
+        // Sur une fiche d'un autre rayon : la crème est rappelée, la fiche courante exclue.
+        $this->get(route('product.show', 'robe-pagne-elegante'))
+            ->assertOk()
+            ->assertSee('Vus récemment')
+            ->assertSee('Crème éclat visage');
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Vus récemment')
+            ->assertSee('Robe pagne élégante');
+    }
+
+    public function test_hidden_recently_viewed_products_are_not_shown(): void
+    {
+        $savon = Product::query()->where('slug', 'savon-karite')->firstOrFail();
+
+        $this->get(route('product.show', $savon))->assertOk();
+
+        $savon->update(['is_visible' => false]);
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Vus récemment');
+    }
+
     public function test_product_page_shows_delivery_payment_info_and_structured_data(): void
     {
         $product = Product::query()->where('slug', 'creme-eclat-visage')->firstOrFail();

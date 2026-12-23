@@ -26,6 +26,40 @@ class ShopTest extends TestCase
         return $response->viewData('products')->pluck('name')->all();
     }
 
+    public function test_shop_can_filter_promotions_and_sort_by_best_discount(): void
+    {
+        $response = $this->get(route('shop.index', ['promo' => 1]));
+
+        $response->assertOk();
+        $response->assertSee('En promotion');
+
+        $names = $this->names($response);
+        $this->assertContains('Crème éclat visage', $names);
+        $this->assertContains('Coussin décoratif', $names);
+        $this->assertNotContains('Savon karité', $names);
+
+        foreach ($response->viewData('products') as $product) {
+            $this->assertTrue($product->hasPromotion());
+        }
+
+        // Le filtre est conservé dans les liens de rayons.
+        $response->assertSee('promo=1', false);
+
+        // Tri par meilleure remise : la crème (-20 %) arrive en tête.
+        $sorted = $this->get(route('shop.index', ['tri' => 'remise']));
+
+        $sorted->assertOk();
+        $this->assertSame('Crème éclat visage', $sorted->viewData('products')->first()->name);
+    }
+
+    public function test_low_stock_is_flagged_on_product_cards(): void
+    {
+        // Ventilateur rechargeable : stock 4, seuil 5.
+        $this->get(route('shop.index'))
+            ->assertOk()
+            ->assertSee('Plus que 4');
+    }
+
     public function test_rayons_page_lists_visible_categories_with_product_counts(): void
     {
         $response = $this->get(route('shop.categories'));

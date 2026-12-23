@@ -5,6 +5,7 @@
         'q' => $q !== '' ? $q : null,
         'tri' => $tri !== 'nouveautes' ? $tri : null,
         'stock' => $inStock ? 1 : null,
+        'promo' => $promo ? 1 : null,
         'prix_min' => $minPrice,
         'prix_max' => $maxPrice,
     ], fn ($value) => $value !== null && $value !== '');
@@ -155,6 +156,18 @@
                         onchange="this.form.submit()"
                     >
                     En stock uniquement
+                </label>
+
+                <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-white px-3 text-xs font-semibold text-ink transition-colors hover:border-emerald-brand/50 has-[:checked]:border-emerald-brand has-[:checked]:bg-[#e2f3ec] has-[:checked]:text-emerald-brand">
+                    <input
+                        type="checkbox"
+                        name="promo"
+                        value="1"
+                        class="h-4 w-4 accent-emerald-brand"
+                        @checked($promo)
+                        onchange="this.form.submit()"
+                    >
+                    En promotion
                 </label>
 
                 <div class="flex items-center gap-3">

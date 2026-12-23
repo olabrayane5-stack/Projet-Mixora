@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Setting;
 use App\Models\Zone;
 use App\Support\Format;
+use App\Support\RecentlyViewed;
 use App\Support\Store;
 use Illuminate\Contracts\View\View;
 
@@ -22,6 +23,9 @@ class ProductController extends Controller
 
         // Un produit masqué, ou dont le rayon est masqué, est introuvable côté cliente.
         abort_unless($product->is_visible && $product->category !== null && $product->category->is_visible, 404);
+
+        // Mémoire de navigation (section « Vus récemment »).
+        RecentlyViewed::push($product);
 
         $similarProducts = Product::query()
             ->visible()
@@ -52,6 +56,7 @@ class ProductController extends Controller
                 PaymentMethod::cases(),
                 fn (PaymentMethod $method) => in_array($method->value, $store['payment_methods'], true)
             )),
+            'recentProducts' => RecentlyViewed::products($product->id),
         ]);
     }
 }

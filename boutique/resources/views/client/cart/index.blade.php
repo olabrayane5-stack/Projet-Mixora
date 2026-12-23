@@ -350,6 +350,22 @@
                     </div>
                 </aside>
             </div>
+
+            {{-- Suggestions hors panier --}}
+            @if ($suggestions->isNotEmpty())
+                <section class="mt-10" aria-label="Vous aimerez aussi">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <h2 class="font-serif text-xl text-ink sm:text-2xl">Vous aimerez aussi</h2>
+                        <a href="{{ route('shop.index') }}" class="link-emerald text-xs">Toute la boutique</a>
+                    </div>
+
+                    <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                        @foreach ($suggestions as $suggestion)
+                            <x-product-card :product="$suggestion" :href="route('product.show', $suggestion)" />
+                        @endforeach
+                    </div>
+                </section>
+            @endif
         @endif
     </div>
 @endsection

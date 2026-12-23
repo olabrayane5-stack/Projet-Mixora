@@ -20,6 +20,7 @@ class ShopController extends Controller
         'nouveautes' => 'Nouveautés',
         'prix-asc' => 'Prix croissant',
         'prix-desc' => 'Prix décroissant',
+        'remise' => 'Meilleures réductions',
     ];
 
     private const PER_PAGE = 20;
@@ -76,6 +77,7 @@ class ShopController extends Controller
         }
 
         $inStock = $request->boolean('stock');
+        $promo = $request->boolean('promo');
         $minPrice = $this->price((string) $request->query('prix_min', ''));
         $maxPrice = $this->price((string) $request->query('prix_max', ''));
 
@@ -99,6 +101,10 @@ class ShopController extends Controller
             $query->where('stock', '>', 0);
         }
 
+        if ($promo) {
+            $query->whereNotNull('old_price')->whereColumn('old_price', '>', 'price');
+        }
+
         if ($minPrice !== null) {
             $query->where('price', '>=', $minPrice);
         }
@@ -110,6 +116,11 @@ class ShopController extends Controller
         match ($tri) {
             'prix-asc' => $query->orderBy('price')->orderBy('name'),
             'prix-desc' => $query->orderByDesc('price')->orderBy('name'),
+            'remise' => $query
+                ->whereNotNull('old_price')
+                ->whereColumn('old_price', '>', 'price')
+                ->orderByRaw('(old_price - price) * 1.0 / old_price DESC')
+                ->orderBy('name'),
             default => $query->orderByDesc('is_new')->orderByDesc('created_at')->orderByDesc('id'),
         };
 
@@ -130,9 +141,10 @@ class ShopController extends Controller
             'tri' => $tri,
             'sortOptions' => self::SORTS,
             'inStock' => $inStock,
+            'promo' => $promo,
             'minPrice' => $minPrice,
             'maxPrice' => $maxPrice,
-            'hasActiveFilters' => $q !== '' || $inStock || $minPrice !== null || $maxPrice !== null || $tri !== 'nouveautes',
+            'hasActiveFilters' => $q !== '' || $inStock || $promo || $minPrice !== null || $maxPrice !== null || $tri !== 'nouveautes',
         ]);
     }
 

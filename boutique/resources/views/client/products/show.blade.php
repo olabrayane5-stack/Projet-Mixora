@@ -110,6 +110,11 @@
                         @endif
                     @endif
                 </div>
+                @if ($product->hasPromotion())
+                    <p class="mt-1 text-xs font-semibold text-[#a4462f]">
+                        Vous économisez {{ $fcfa($product->old_price - $product->price) }} sur cet article.
+                    </p>
+                @endif
                 <p class="mt-1 text-xs text-muted">Unité : {{ $product->unit }}</p>
 
                 {{-- Disponibilité : produit épuisé (pour les produits en stock, l'indicateur est à côté de la quantité) --}}
@@ -257,6 +262,9 @@
                 @endif
             </div>
         </section>
+
+        {{-- Vus récemment (hors produit courant) --}}
+        <x-recently-viewed :products="$recentProducts" class="mt-10" />
 
         {{-- Produits similaires (même rayon) --}}
         @if ($similarProducts->isNotEmpty())

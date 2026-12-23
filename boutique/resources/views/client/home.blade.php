@@ -150,6 +150,9 @@
             </section>
         @endif
 
+        {{-- Vus récemment --}}
+        <x-recently-viewed :products="$recentProducts" class="mt-10" />
+
         {{-- Comment commander --}}
         <section class="mt-10" aria-label="Comment commander">
             <h2 class="font-serif text-xl text-ink sm:text-2xl">Comment commander ?</h2>

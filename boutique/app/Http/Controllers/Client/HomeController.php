@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\Product;
 use App\Models\Zone;
+use App\Support\RecentlyViewed;
 use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
@@ -49,6 +50,7 @@ class HomeController extends Controller
             'newProducts' => $newProducts,
             'promoProducts' => $promoProducts,
             'zones' => $zones,
+            'recentProducts' => RecentlyViewed::products(),
         ]);
     }
 }
