@@ -49,6 +49,22 @@ class ShopController extends Controller
         return $this->listing($request, $category);
     }
 
+    /**
+     * Tous les rayons (/rayons) : les six univers de la boutique.
+     */
+    public function categories(): View
+    {
+        $categories = Category::query()
+            ->visible()
+            ->ordered()
+            ->withCount(['products' => fn (Builder $query) => $query->visible()])
+            ->get();
+
+        return view('client.shop.categories', [
+            'categories' => $categories,
+        ]);
+    }
+
     private function listing(Request $request, ?Category $category): View
     {
         $q = trim((string) $request->query('q', ''));

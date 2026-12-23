@@ -73,7 +73,7 @@
         <section id="rayons" class="mt-10 scroll-mt-24">
             <div class="flex items-baseline justify-between gap-3">
                 <h2 class="font-serif text-xl text-ink sm:text-2xl">Nos rayons</h2>
-                <a href="{{ route('shop.index') }}" class="link-emerald text-xs">Voir tout</a>
+                <a href="{{ route('shop.categories') }}" class="link-emerald text-xs">Tous les rayons</a>
             </div>
 
             @if ($categories->isEmpty())
@@ -131,6 +131,47 @@
                     @endforeach
                 </div>
             @endif
+        </section>
+
+        {{-- Promotions --}}
+        @if ($promoProducts->isNotEmpty())
+            <section id="promotions" class="mt-10 scroll-mt-24">
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 class="font-serif text-xl text-ink sm:text-2xl">Promotions</h2>
+                    <a href="{{ route('shop.index', ['tri' => 'prix-asc']) }}" class="link-emerald text-xs">Tout voir</a>
+                </div>
+                <p class="mt-0.5 text-sm text-muted">Les articles à prix réduit du moment, tant qu'il y en a.</p>
+
+                <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    @foreach ($promoProducts as $product)
+                        <x-product-card :product="$product" :href="route('product.show', $product)" :quick-add="false" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- Comment commander --}}
+        <section class="mt-10" aria-label="Comment commander">
+            <h2 class="font-serif text-xl text-ink sm:text-2xl">Comment commander ?</h2>
+            <p class="mt-0.5 text-sm text-muted">Trois étapes, sans compte obligatoire.</p>
+
+            <ol class="mt-3 grid gap-3 sm:grid-cols-3">
+                <li class="rounded-card border border-line bg-white p-4">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-brand font-serif text-sm font-bold text-white" aria-hidden="true">1</span>
+                    <p class="mt-2.5 text-sm font-semibold text-ink">Choisissez vos articles</p>
+                    <p class="mt-0.5 text-xs text-muted">Ajoutez vos envies au panier, ou envoyez-nous un message WhatsApp.</p>
+                </li>
+                <li class="rounded-card border border-line bg-white p-4">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-brand font-serif text-sm font-bold text-white" aria-hidden="true">2</span>
+                    <p class="mt-2.5 text-sm font-semibold text-ink">Livraison ou retrait</p>
+                    <p class="mt-0.5 text-xs text-muted">Choisissez votre zone de livraison, ou le retrait gratuit en magasin.</p>
+                </li>
+                <li class="rounded-card border border-line bg-white p-4">
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-brand font-serif text-sm font-bold text-white" aria-hidden="true">3</span>
+                    <p class="mt-2.5 text-sm font-semibold text-ink">Payez et confirmez</p>
+                    <p class="mt-0.5 text-xs text-muted">MTN MoMo, Celtis, à la livraison ou en magasin : on confirme sur WhatsApp.</p>
+                </li>
+            </ol>
         </section>
 
         {{-- Commande WhatsApp --}}

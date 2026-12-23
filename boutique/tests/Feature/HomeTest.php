@@ -45,6 +45,21 @@ class HomeTest extends TestCase
         $response->assertSee('3 000 FCFA');
     }
 
+    public function test_home_page_shows_promotions_and_how_to_order(): void
+    {
+        $response = $this->get(route('home'));
+
+        $response->assertOk();
+        $response->assertSee('Promotions');
+        // La crème a un ancien prix (12 000 au lieu de 15 000).
+        $response->assertSee('Crème éclat visage');
+        $response->assertSee('Comment commander ?');
+        $response->assertSee('Choisissez vos articles');
+        $response->assertSee('Livraison ou retrait');
+        $response->assertSee('Payez et confirmez');
+        $response->assertSee(route('shop.categories'), false);
+    }
+
     public function test_home_page_only_shows_visible_new_products_and_visible_categories(): void
     {
         $hiddenCategory = Category::query()->create([

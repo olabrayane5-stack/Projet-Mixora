@@ -26,6 +26,46 @@ class ShopTest extends TestCase
         return $response->viewData('products')->pluck('name')->all();
     }
 
+    public function test_rayons_page_lists_visible_categories_with_product_counts(): void
+    {
+        $response = $this->get(route('shop.categories'));
+
+        $response->assertOk();
+        $response->assertSee('Nos rayons');
+
+        foreach (['Beauté', 'Maison', 'Cuisine', 'Électro', 'Kids', 'Mode'] as $name) {
+            $response->assertSee($name);
+        }
+
+        $response->assertSee('produit');
+        $response->assertSee(route('shop.category', 'beaute'), false);
+        $response->assertSee(route('shop.index'), false);
+
+        // Un rayon masqué (avec produit) n'apparaît pas.
+        $hidden = Category::query()->create([
+            'name' => 'Rayon Invisible',
+            'slug' => 'rayon-invisible',
+            'sort_order' => 99,
+            'is_visible' => false,
+        ]);
+
+        Product::query()->create([
+            'category_id' => $hidden->id,
+            'name' => 'Produit caché',
+            'slug' => 'produit-cache-rayons',
+            'price' => 1000,
+            'stock' => 3,
+            'unit' => 'pièce',
+            'is_visible' => true,
+            'is_new' => false,
+        ]);
+
+        $this->get(route('shop.categories'))
+            ->assertOk()
+            ->assertDontSee('Rayon Invisible')
+            ->assertDontSee(route('shop.category', 'rayon-invisible'), false);
+    }
+
     public function test_shop_page_lists_visible_products_and_displays_out_of_stock(): void
     {
         $response = $this->get(route('shop.index'));

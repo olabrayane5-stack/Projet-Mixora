@@ -37,6 +37,7 @@ Route::get('/contact', [ContactController::class, 'index'])->name('contact');
 
 // Catalogue (J3-J4).
 Route::get('/boutique', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/rayons', [ShopController::class, 'categories'])->name('shop.categories');
 Route::get('/rayon/{category}', [ShopController::class, 'category'])->name('shop.category');
 Route::get('/produit/{product}', [ProductController::class, 'show'])->name('product.show');
 

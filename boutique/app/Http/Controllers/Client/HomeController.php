@@ -28,6 +28,17 @@ class HomeController extends Controller
             ->take(8)
             ->get();
 
+        // Articles en promotion (ancien prix supérieur au prix actuel).
+        $promoProducts = Product::query()
+            ->visible()
+            ->whereNotNull('old_price')
+            ->whereColumn('old_price', '>', 'price')
+            ->whereHas('category', fn ($query) => $query->visible())
+            ->with(['category', 'images'])
+            ->latest()
+            ->take(4)
+            ->get();
+
         $zones = Zone::query()
             ->active()
             ->orderBy('fee')
@@ -36,6 +47,7 @@ class HomeController extends Controller
         return view('client.home', [
             'categories' => $categories,
             'newProducts' => $newProducts,
+            'promoProducts' => $promoProducts,
             'zones' => $zones,
         ]);
     }

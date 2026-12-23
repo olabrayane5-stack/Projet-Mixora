@@ -62,7 +62,7 @@
             <nav class="hidden flex-1 items-center justify-center gap-6 text-[13px] md:flex" aria-label="Navigation principale">
                 <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}">Accueil</a>
                 <a href="{{ route('shop.index') }}" class="{{ $navLink(request()->routeIs('shop.*')) }}">Boutique</a>
-                <a href="{{ route('home') }}#rayons" class="{{ $navLink(false) }}">Nos rayons</a>
+                <a href="{{ route('shop.categories') }}" class="{{ $navLink(request()->routeIs('shop.categories')) }}">Nos rayons</a>
                 <a href="{{ route('orders.track') }}" class="{{ $navLink(request()->routeIs('orders.track')) }}">Suivre ma commande</a>
                 <a href="{{ route('contact') }}" class="{{ $navLink(request()->routeIs('contact')) }}">Contact</a>
             </nav>
@@ -144,7 +144,7 @@
                     $drawerLinks = [
                         ['label' => 'Accueil', 'url' => route('home'), 'active' => request()->routeIs('home')],
                         ['label' => 'Boutique', 'url' => route('shop.index'), 'active' => request()->routeIs('shop.*')],
-                        ['label' => 'Nos rayons', 'url' => route('home').'#rayons', 'active' => false],
+                        ['label' => 'Nos rayons', 'url' => route('shop.categories'), 'active' => request()->routeIs('shop.categories')],
                         ['label' => 'Suivre ma commande', 'url' => route('orders.track'), 'active' => request()->routeIs('orders.track')],
                         ['label' => 'Mon compte', 'url' => route('account.index'), 'active' => request()->routeIs('account.*')],
                         ['label' => 'Contact', 'url' => route('contact'), 'active' => request()->routeIs('contact')],
@@ -270,7 +270,7 @@
                 <ul class="mt-3 space-y-2 text-sm text-muted">
                     <li><a href="{{ route('home') }}" class="hover:text-emerald-brand">Accueil</a></li>
                     <li><a href="{{ route('shop.index') }}" class="hover:text-emerald-brand">Boutique</a></li>
-                    <li><a href="{{ route('home') }}#rayons" class="hover:text-emerald-brand">Nos rayons</a></li>
+                    <li><a href="{{ route('shop.categories') }}" class="hover:text-emerald-brand">Nos rayons</a></li>
                     <li><a href="{{ route('home') }}#nouveautes" class="hover:text-emerald-brand">Nouveautés</a></li>
                 </ul>
             </div>

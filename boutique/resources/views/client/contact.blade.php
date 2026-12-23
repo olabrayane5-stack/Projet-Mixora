@@ -97,6 +97,61 @@
             </x-ui.button>
         </div>
 
+        {{-- Livraison et paiement --}}
+        <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <section class="rounded-card border border-line bg-white p-4" aria-labelledby="contact-shipping">
+                <h2 id="contact-shipping" class="flex items-center gap-2 font-serif text-base text-ink">
+                    <x-icon name="truck" class="h-4 w-4 text-emerald-brand" />
+                    Livraison
+                </h2>
+                @if ($zones->isEmpty())
+                    <p class="mt-1.5 text-xs text-muted">Zones en cours de mise à jour - écrivez-nous sur WhatsApp.</p>
+                @else
+                    <ul class="mt-1.5 space-y-1 text-xs text-muted">
+                        @foreach ($zones as $zone)
+                            <li class="flex items-baseline justify-between gap-3">
+                                <span>{{ $zone->name }}</span>
+                                <span class="flex-none font-semibold text-ink">{{ \App\Support\Format::fcfa($zone->fee) }}</span>
+                            </li>
+                        @endforeach
+                        <li class="flex items-baseline justify-between gap-3">
+                            <span>Retrait en magasin</span>
+                            <span class="flex-none font-semibold text-emerald-brand">Gratuit</span>
+                        </li>
+                    </ul>
+                    <p class="mt-1.5 text-[11px] text-muted">Offerte dès {{ \App\Support\Format::fcfa($store['free_shipping_threshold']) }} d'achat.</p>
+                @endif
+            </section>
+
+            <section class="rounded-card border border-line bg-white p-4" aria-labelledby="contact-payment">
+                <h2 id="contact-payment" class="flex items-center gap-2 font-serif text-base text-ink">
+                    <x-icon name="lock" class="h-4 w-4 text-emerald-brand" />
+                    Paiement
+                </h2>
+                @if ($paymentMethods === [])
+                    <p class="mt-1.5 text-xs text-muted">Moyens de paiement en cours de mise à jour - écrivez-nous sur WhatsApp.</p>
+                @else
+                    <ul class="mt-1.5 flex flex-wrap gap-1.5">
+                        @foreach ($paymentMethods as $method)
+                            <li class="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-ink">{{ $method->label() }}</li>
+                        @endforeach
+                    </ul>
+                    <p class="mt-1.5 text-[11px] text-muted">Paiement confirmé avec le magasin sur WhatsApp après la commande.</p>
+                @endif
+            </section>
+        </div>
+
+        {{-- Liens utiles --}}
+        <nav class="mt-4 rounded-card border border-line bg-white p-4" aria-label="Liens utiles">
+            <h2 class="font-serif text-base text-ink">Questions fréquentes</h2>
+            <ul class="mt-1.5 grid gap-1 text-xs sm:grid-cols-2">
+                <li><a href="{{ route('pages.show', 'faq') }}" class="link-emerald">Toutes les questions fréquentes</a></li>
+                <li><a href="{{ route('orders.track') }}" class="link-emerald">Suivre ma commande</a></li>
+                <li><a href="{{ route('pages.show', 'retours-remboursements') }}" class="link-emerald">Retours et remboursements</a></li>
+                <li><a href="{{ route('pages.show', 'cgv') }}" class="link-emerald">Conditions générales de vente</a></li>
+            </ul>
+        </nav>
+
         {{-- Réseaux sociaux --}}
         @if ($socials !== [])
             <h2 class="mt-5 text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Réseaux sociaux</h2>

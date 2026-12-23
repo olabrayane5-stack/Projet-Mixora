@@ -48,6 +48,34 @@ class ContentPageTest extends TestCase
             ->assertDontSee('TikTok');
     }
 
+    public function test_contact_page_shows_delivery_payment_and_help_links(): void
+    {
+        $this->get(route('contact'))
+            ->assertOk()
+            ->assertSee('Livraison')
+            ->assertSee('Porto-Novo')
+            ->assertSee('1 000 FCFA')
+            ->assertSee('Retrait en magasin')
+            ->assertSee('Paiement')
+            ->assertSee('MTN MoMo')
+            ->assertSee('Celtis Money')
+            ->assertDontSee('PayPal')
+            ->assertSee('Questions fréquentes')
+            ->assertSee(route('orders.track'), false)
+            ->assertSee(route('pages.show', 'faq'), false);
+    }
+
+    public function test_tracking_page_shows_help_content(): void
+    {
+        $this->get(route('orders.track'))
+            ->assertOk()
+            ->assertSee('Où trouver ma référence ?')
+            ->assertSee('Comment suivre votre commande')
+            ->assertSee('CMD-AAAAMMJJ-XXXX')
+            ->assertSee('Écrire sur WhatsApp')
+            ->assertSee(route('contact'), false);
+    }
+
     public function test_header_and_footer_link_to_the_contact_page(): void
     {
         $this->get(route('home'))
