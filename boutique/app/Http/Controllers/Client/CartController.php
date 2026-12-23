@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Client;
 
 use App\Http\Controllers\Controller;
 use App\Models\Product;
+use App\Models\Zone;
 use App\Support\Cart;
+use App\Support\Store;
+use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -12,7 +15,49 @@ use Illuminate\Http\Request;
 class CartController extends Controller
 {
     /**
-     * Ajoute un produit au panier (session). La page panier complète arrive à J5.
+     * Page panier : lignes, quantités, suppression avec annulation, sous-total, livraison estimée, total.
+     */
+    public function index(Request $request): View
+    {
+        $store = Store::info();
+        $lines = Cart::items();
+
+        $subtotal = array_sum(array_column($lines, 'line_total'));
+        $itemCount = array_sum(array_map(
+            fn (array $line) => $line['available'] ? $line['quantity'] : 0,
+            $lines
+        ));
+
+        $zones = Zone::query()->active()->orderBy('id')->get();
+        $requestedZone = (int) $request->query('zone', 0);
+        $selectedZone = $zones->firstWhere('id', $requestedZone) ?? $zones->first();
+
+        $threshold = max(0, (int) $store['free_shipping_threshold']);
+        $freeShipping = $subtotal > 0 && ($threshold === 0 || $subtotal >= $threshold);
+        $deliveryFee = ($selectedZone === null || $freeShipping) ? 0 : $selectedZone->fee;
+
+        $remaining = $threshold > 0 ? max(0, $threshold - $subtotal) : 0;
+        $progress = $threshold > 0
+            ? ($subtotal > 0 ? min(100, (int) round($subtotal / $threshold * 100)) : 0)
+            : 100;
+
+        return view('client.cart.index', [
+            'lines' => $lines,
+            'subtotal' => $subtotal,
+            'itemCount' => $itemCount,
+            'zones' => $zones,
+            'selectedZone' => $selectedZone,
+            'freeShipping' => $freeShipping,
+            'deliveryFee' => $deliveryFee,
+            'total' => $subtotal + $deliveryFee,
+            'remaining' => $remaining,
+            'progress' => $progress,
+            'threshold' => $threshold,
+        ]);
+    }
+
+    /**
+     * Ajoute un produit au panier (session).
      */
     public function store(Request $request): RedirectResponse
     {
@@ -26,10 +71,7 @@ class CartController extends Controller
             'quantity.min' => 'La quantité doit être au moins 1.',
         ]);
 
-        $product = Product::query()
-            ->visible()
-            ->whereHas('category', fn (Builder $query) => $query->visible())
-            ->find($validated['product_id']);
+        $product = $this->findVisibleProduct((int) $validated['product_id']);
 
         if ($product === null) {
             abort(404);
@@ -57,5 +99,130 @@ class CartController extends Controller
         }
 
         return back()->with('success', '« '.$product->name.' » a été ajouté à votre panier.');
+    }
+
+    /**
+     * Modifie la quantité d'une ligne du panier (boutons − / + ou saisie directe), plafonnée au stock.
+     * Une quantité à 0 retire le produit.
+     */
+    public function update(Request $request, int $product): RedirectResponse
+    {
+        $validated = $request->validate([
+            'quantity' => ['required', 'integer', 'min:0', 'max:9999'],
+        ], [
+            'quantity.required' => 'La quantité est manquante.',
+            'quantity.integer' => 'La quantité doit être un nombre entier.',
+            'quantity.min' => 'La quantité ne peut pas être négative.',
+            'quantity.max' => 'La quantité est trop élevée.',
+        ]);
+
+        $model = $this->findVisibleProduct($product);
+
+        if ($model === null) {
+            abort(404);
+        }
+
+        if (! Cart::has($model->id)) {
+            return back()->with('warning', 'Ce produit n\'est plus dans votre panier.');
+        }
+
+        $newQuantity = (int) $validated['quantity'];
+
+        if ($newQuantity <= 0) {
+            Cart::remove($model->id);
+
+            return back()->with('info', '« '.$model->name.' » a été retiré de votre panier.');
+        }
+
+        if ($model->isOutOfStock()) {
+            Cart::remove($model->id);
+
+            return back()->with('warning', '« '.$model->name.' » est épuisé et a été retiré de votre panier.');
+        }
+
+        $effective = Cart::setQuantity($model, $newQuantity);
+
+        if ($effective < $newQuantity) {
+            return back()->with(
+                'warning',
+                'Quantité ajustée : « '.$model->name.' » est limité à '.$model->stock.' en stock.'
+            );
+        }
+
+        return back();
+    }
+
+    /**
+     * Retire une ligne du panier (l'annulation reste possible pendant la redirection suivante).
+     */
+    public function destroy(Request $request, int $product): RedirectResponse
+    {
+        $removed = Cart::remove($product);
+
+        if ($removed === 0) {
+            return back()->with('info', 'Ce produit n\'est plus dans votre panier.');
+        }
+
+        $name = (string) (Product::query()->whereKey($product)->value('name') ?? 'Produit');
+
+        if (Cart::raw() === []) {
+            $request->session()->forget(CheckoutController::SESSION_KEY);
+        }
+
+        // Conservé en session (et pas en flash) : le bouton « Annuler » reste
+        // utilisable après l'affichage de la page panier qui suit la suppression.
+        $request->session()->put('cart_undo', [
+            'product_id' => $product,
+            'quantity' => $removed,
+            'name' => $name,
+        ]);
+
+        return back()->with('success', '« '.$name.' » a été retiré de votre panier.');
+    }
+
+    /**
+     * Annule la dernière suppression (remet le produit et sa quantité dans le panier, dans la limite du stock).
+     */
+    public function restore(Request $request): RedirectResponse
+    {
+        $undo = $request->session()->get('cart_undo');
+        $request->session()->forget('cart_undo');
+
+        if (! is_array($undo) || empty($undo['product_id'])) {
+            return redirect()->route('cart.index')->with('info', 'Il n\'y a plus de suppression à annuler.');
+        }
+
+        $product = $this->findVisibleProduct((int) $undo['product_id']);
+
+        if ($product === null || $product->isOutOfStock()) {
+            return redirect()->route('cart.index')->with('warning', 'Ce produit n\'est plus disponible.');
+        }
+
+        $wanted = max(1, (int) ($undo['quantity'] ?? 1));
+        $added = Cart::add($product, $wanted);
+
+        if ($added === 0) {
+            return redirect()->route('cart.index')->with(
+                'warning',
+                'Vous avez déjà tout le stock disponible de « '.$product->name.' » dans votre panier.'
+            );
+        }
+
+        if ($added < $wanted) {
+            return redirect()->route('cart.index')->with(
+                'warning',
+                '« '.$product->name.' » remis dans votre panier : '.$added.' '.($added > 1 ? 'unités disponibles' : 'unité disponible').' (stock limité à '.$product->stock.').'
+            );
+        }
+
+        return redirect()->route('cart.index')->with('success', '« '.$product->name.' » a été remis dans votre panier.');
+    }
+
+    private function findVisibleProduct(int $id): ?Product
+    {
+        return Product::query()
+            ->visible()
+            ->whereHas('category', fn (Builder $query) => $query->visible())
+            ->find($id);
     }
 }

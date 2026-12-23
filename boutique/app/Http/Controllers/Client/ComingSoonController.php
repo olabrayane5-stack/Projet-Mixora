@@ -6,19 +6,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\View\View;
 
 /**
- * Pages du parcours client pas encore développées (J3 à J7).
+ * Pages du parcours client pas encore développées (compte J12, suivi J7).
  * Chaque méthode sera remplacée par le vrai contrôleur au moment prévu du plan.
  */
 class ComingSoonController extends Controller
 {
-    public function cart(): View
-    {
-        return $this->soon(
-            'Votre panier arrive bientôt',
-            "L'ajout au panier et la commande seront disponibles à l'étape J5 du plan de développement."
-        );
-    }
-
     public function account(): View
     {
         return $this->soon(

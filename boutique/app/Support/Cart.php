@@ -76,10 +76,65 @@ final class Cart
         return $newQuantity - $current;
     }
 
+    public static function has(int $productId): bool
+    {
+        return isset(self::raw()[$productId]);
+    }
+
+    public static function quantity(int $productId): int
+    {
+        return self::raw()[$productId] ?? 0;
+    }
+
+    /**
+     * Fixe la quantité d'un produit déjà présent au panier (plafonnée au stock).
+     * Une quantité nulle ou négative retire le produit. Retourne la quantité retenue.
+     */
+    public static function setQuantity(Product $product, int $quantity): int
+    {
+        if ($quantity <= 0) {
+            self::remove($product->id);
+
+            return 0;
+        }
+
+        $stock = max(0, (int) $product->stock);
+
+        if ($stock === 0) {
+            self::remove($product->id);
+
+            return 0;
+        }
+
+        $items = self::raw();
+        $items[$product->id] = min($quantity, $stock);
+        Session::put(self::SESSION_KEY, $items);
+
+        return $items[$product->id];
+    }
+
+    /**
+     * Retire un produit du panier. Retourne la quantité qui y était (0 s'il n'y était pas).
+     */
+    public static function remove(int $productId): int
+    {
+        $items = self::raw();
+        $removed = $items[$productId] ?? 0;
+
+        if ($removed > 0) {
+            unset($items[$productId]);
+            Session::put(self::SESSION_KEY, $items);
+        }
+
+        return $removed;
+    }
+
     /**
      * Contenu détaillé du panier (produits chargés, quantités, totaux de ligne).
+     * Un produit masqué, d'un rayon masqué ou épuisé reste listé avec available = false
+     * (il n'entre pas dans le sous-total et ne peut pas être commandé).
      *
-     * @return list<array{product: Product, quantity: int, line_total: int}>
+     * @return list<array{product: Product, quantity: int, requested_quantity: int, line_total: int, available: bool}>
      */
     public static function items(): array
     {
@@ -97,17 +152,27 @@ final class Cart
 
         $lines = [];
 
-        foreach ($raw as $productId => $quantity) {
+        foreach ($raw as $productId => $requested) {
             $product = $products->get($productId);
 
             if ($product === null) {
                 continue;
             }
 
+            $available = $product->is_visible
+                && $product->category !== null
+                && $product->category->is_visible
+                && $product->stock > 0;
+
+            // Si le stock a baissé depuis l'ajout, la quantité utile est plafonnée au stock.
+            $quantity = $available ? min($requested, (int) $product->stock) : $requested;
+
             $lines[] = [
                 'product' => $product,
                 'quantity' => $quantity,
-                'line_total' => $product->price * $quantity,
+                'requested_quantity' => $requested,
+                'line_total' => $available ? $product->price * $quantity : 0,
+                'available' => $available,
             ];
         }
 
@@ -115,7 +180,7 @@ final class Cart
     }
 
     /**
-     * Sous-total du panier (hors frais de livraison).
+     * Sous-total du panier (hors frais de livraison), lignes indisponibles exclues.
      */
     public static function subtotal(): int
     {

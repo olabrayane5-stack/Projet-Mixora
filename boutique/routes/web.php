@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Client\CartController;
+use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ComingSoonController;
 use App\Http\Controllers\Client\HomeController;
 use App\Http\Controllers\Client\PageController;
@@ -26,11 +27,21 @@ Route::get('/boutique', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/rayon/{category}', [ShopController::class, 'category'])->name('shop.category');
 Route::get('/produit/{product}', [ProductController::class, 'show'])->name('product.show');
 
-// Panier (session) : ajout dès J4, page complète à J5.
+// Panier (session, J4-J5).
+Route::get('/panier', [CartController::class, 'index'])->name('cart.index');
 Route::post('/panier/ajouter', [CartController::class, 'store'])->name('cart.add');
+Route::post('/panier/restaurer', [CartController::class, 'restore'])->name('cart.restore');
+Route::patch('/panier/{product}', [CartController::class, 'update'])->whereNumber('product')->name('cart.update');
+Route::delete('/panier/{product}', [CartController::class, 'destroy'])->whereNumber('product')->name('cart.remove');
 
-// Pages du parcours client à venir (remplacées aux étapes J5 à J12 du plan).
-Route::get('/panier', [ComingSoonController::class, 'cart'])->name('cart.index');
+// Commande (J5 : interface + session ; enregistrement réel de la commande à J6).
+Route::get('/commander', [CheckoutController::class, 'index'])->name('checkout.index');
+Route::post('/commander/infos', [CheckoutController::class, 'storeInfo'])->name('checkout.info');
+Route::get('/commander/paiement', [CheckoutController::class, 'payment'])->name('checkout.payment');
+Route::post('/commander/paiement', [CheckoutController::class, 'confirm'])->name('checkout.confirm');
+Route::get('/commander/confirmation', [CheckoutController::class, 'review'])->name('checkout.review');
+
+// Pages du parcours client à venir (remplacées aux étapes J7 et J12 du plan).
 Route::get('/compte', [ComingSoonController::class, 'account'])->name('account.index');
 Route::get('/suivre-ma-commande', [ComingSoonController::class, 'track'])->name('orders.track');
 

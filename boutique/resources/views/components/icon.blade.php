@@ -61,6 +61,12 @@
             @case('plus')
                 <path d="M12 4.5v15M4.5 12h15"/>
                 @break
+            @case('minus')
+                <path d="M4.5 12h15"/>
+                @break
+            @case('chevron-left')
+                <path d="M15.75 4.5 8.25 12l7.5 7.5"/>
+                @break
             @case('edit')
                 <path d="M16.86 4.49a1.9 1.9 0 0 1 2.68 2.68L8.25 18.46 4.5 19.5l1.04-3.75z"/>
                 @break

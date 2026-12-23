@@ -31,7 +31,7 @@ Si l'ancien dossier n'est plus a `C:\xampp\htdocs\mixora`, ouvrir `_initialiser.
   - `C:\xampp\php\php.exe artisan migrate:fresh --seed --force`
   - `C:\xampp\php\php.exe artisan test`
   - `npm run build`
-- Etat d'avancement : J1-J4 termines (socle, design system, admin rayons + reglages, boutique/rayons avec recherche, tri et filtres, fiche produit avec ajout au panier). Prochain lot : J5 (page panier et tunnel de commande).
+- Etat d'avancement : J1-J5 termines (socle, design system, admin rayons + reglages, boutique/rayons avec recherche, tri et filtres, fiche produit, panier complet et tunnel de commande infos/paiement/apercu WhatsApp). Prochain lot : J6 (enregistrement des commandes, confirmation et emails).
 
 ## Regles du projet
 
