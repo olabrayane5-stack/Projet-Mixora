@@ -23,6 +23,7 @@ use App\Http\Controllers\Client\OrderTrackingController;
 use App\Http\Controllers\Client\PageController;
 use App\Http\Controllers\Client\ProductController;
 use App\Http\Controllers\Client\ShopController;
+use App\Http\Controllers\Client\SitemapController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -34,6 +35,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/pages/{page}', [PageController::class, 'show'])->name('pages.show');
 Route::get('/contact', [ContactController::class, 'index'])->name('contact');
+
+// Référencement : plan du site et robots.txt générés avec l'URL réelle.
+Route::get('/sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
+Route::get('/robots.txt', [SitemapController::class, 'robots'])->name('robots');
 
 // Catalogue (J3-J4).
 Route::get('/boutique', [ShopController::class, 'index'])->name('shop.index');

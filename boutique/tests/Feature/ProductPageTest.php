@@ -155,6 +155,28 @@ class ProductPageTest extends TestCase
         $this->get(route('product.show', 'produit-inexistant'))->assertNotFound();
     }
 
+    public function test_product_page_shows_delivery_payment_info_and_structured_data(): void
+    {
+        $product = Product::query()->where('slug', 'creme-eclat-visage')->firstOrFail();
+
+        $response = $this->get(route('product.show', $product));
+
+        $response->assertOk();
+        // Zones réelles des réglages.
+        $response->assertSee('Porto-Novo 1 000 FCFA', false);
+        $response->assertSee('Cotonou 1 500 FCFA', false);
+        // Moyens de paiement actifs uniquement.
+        $response->assertSee('MTN MoMo');
+        $response->assertSee('Celtis Money');
+        $response->assertSee('À la livraison');
+        $response->assertSee('En magasin');
+        $response->assertDontSee('PayPal');
+        // Données structurées schema.org du produit.
+        $response->assertSee('"@type":"Product"', false);
+        $response->assertSee('"priceCurrency":"XOF"', false);
+        $response->assertSee('"availability":"https://schema.org/InStock"', false);
+    }
+
     public function test_gallery_shows_at_most_five_images_and_sets_the_open_graph_image(): void
     {
         $product = Product::query()->where('slug', 'bougie-vanille')->firstOrFail();

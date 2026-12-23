@@ -212,19 +212,35 @@
                     </x-ui.button>
                 @endif
 
-                {{-- Réassurance --}}
+                {{-- Réassurance : livraison, retrait, paiement (données réelles des réglages) --}}
                 <ul class="mt-5 space-y-2.5 rounded-card border border-line bg-white p-4 text-xs text-muted">
                     <li class="flex items-start gap-2">
                         <x-icon name="truck" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                        <span>Livraison Porto-Novo, Cotonou et autres villes — offerte dès {{ $fcfa($store['free_shipping_threshold']) }}.</span>
+                        <span>
+                            Livraison
+                            @if ($zones->isNotEmpty())
+                                : {{ $zones->map(fn ($zone) => $zone->name.' '.$fcfa($zone->fee))->implode(' · ') }}.
+                            @else
+                                au Bénin.
+                            @endif
+                            <span class="block">Offerte dès {{ $fcfa($store['free_shipping_threshold']) }} d'achat.</span>
+                        </span>
                     </li>
                     <li class="flex items-start gap-2">
                         <x-icon name="shop" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                        <span>Retrait en magasin gratuit — ouvert {{ $store['hours'] }}, {{ $store['address'] }}.</span>
+                        <span>Retrait en magasin gratuit - ouvert {{ $store['hours'] }}, {{ $store['address'] }}.</span>
                     </li>
                     <li class="flex items-start gap-2">
                         <x-icon name="lock" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                        <span>Paiement Mobile Money, à la livraison ou en magasin — confirmation par WhatsApp.</span>
+                        <span>
+                            Paiement :
+                            @forelse ($paymentMethods as $method)
+                                <span class="rounded-full bg-cream px-1.5 py-0.5 font-semibold text-ink">{{ $method->label() }}</span>
+                            @empty
+                                à confirmer avec le magasin
+                            @endforelse
+                            <span class="block">Confirmé avec le magasin sur WhatsApp après la commande.</span>
+                        </span>
                     </li>
                 </ul>
             </section>
@@ -262,3 +278,29 @@
         @endif
     </div>
 @endsection
+
+@push('structured_data')
+    @php
+        // Données structurées schema.org du produit (SEO).
+        $productSchema = array_filter([
+            '@context' => 'https://schema.org',
+            '@type' => 'Product',
+            'name' => $product->name,
+            'description' => $plainDescription !== '' ? \Illuminate\Support\Str::limit($plainDescription, 300) : null,
+            'sku' => $product->slug,
+            'brand' => ['@type' => 'Brand', 'name' => $store['name']],
+            'category' => $product->category?->name,
+            'image' => $images->isNotEmpty() ? $images->map(fn ($image) => $image->url())->values()->all() : null,
+            'offers' => [
+                '@type' => 'Offer',
+                'url' => route('product.show', $product),
+                'priceCurrency' => 'XOF',
+                'price' => $product->price,
+                'availability' => $outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+                'itemCondition' => 'https://schema.org/NewCondition',
+                'seller' => ['@type' => 'Store', 'name' => $store['name']],
+            ],
+        ], fn ($value) => $value !== null);
+    @endphp
+    <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+@endpush

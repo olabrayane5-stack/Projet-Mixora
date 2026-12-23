@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Client;
 
+use App\Enums\PaymentMethod;
 use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Setting;
+use App\Models\Zone;
 use App\Support\Format;
 use App\Support\Store;
 use Illuminate\Contracts\View\View;
@@ -45,6 +47,11 @@ class ProductController extends Controller
             'similarProducts' => $similarProducts,
             'lowStockThreshold' => (int) Setting::get('low_stock_threshold', 5),
             'productWhatsappUrl' => Format::whatsapp($store['whatsapp'], $whatsappMessage),
+            'zones' => Zone::query()->active()->orderBy('id')->get(),
+            'paymentMethods' => array_values(array_filter(
+                PaymentMethod::cases(),
+                fn (PaymentMethod $method) => in_array($method->value, $store['payment_methods'], true)
+            )),
         ]);
     }
 }

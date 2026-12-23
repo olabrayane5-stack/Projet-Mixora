@@ -58,6 +58,8 @@ class HomeTest extends TestCase
         $response->assertSee('Livraison ou retrait');
         $response->assertSee('Payez et confirmez');
         $response->assertSee(route('shop.categories'), false);
+        // Données structurées schema.org du magasin.
+        $response->assertSee('"@type":"Store"', false);
     }
 
     public function test_home_page_only_shows_visible_new_products_and_visible_categories(): void

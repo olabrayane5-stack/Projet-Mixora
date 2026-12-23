@@ -3,6 +3,29 @@
     $navLink = fn (bool $active) => $active
         ? 'font-semibold text-emerald-brand'
         : 'text-muted hover:text-emerald-brand';
+
+    // Données structurées schema.org du magasin (SEO).
+    $storeSchema = array_filter([
+        '@context' => 'https://schema.org',
+        '@type' => 'Store',
+        'name' => $store['name'],
+        'description' => $store['tagline'],
+        'url' => url('/'),
+        'telephone' => $store['phone'] !== '' ? $store['phone'] : null,
+        'email' => $store['email'] !== '' ? $store['email'] : null,
+        'address' => $store['address'],
+        'currenciesAccepted' => 'XOF',
+        'sameAs' => array_values(array_filter([
+            $store['social_instagram'],
+            $store['social_facebook'],
+            $store['social_tiktok'],
+        ])) ?: null,
+    ], fn ($value) => $value !== null);
+
+    $activePaymentMethods = array_values(array_filter(
+        \App\Enums\PaymentMethod::cases(),
+        fn (\App\Enums\PaymentMethod $method) => in_array($method->value, $store['payment_methods'], true)
+    ));
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -25,6 +48,8 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0f6b5c">
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b5c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23f3e8c6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
+    <script type="application/ld+json">{!! json_encode($storeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    @stack('structured_data')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-cream text-ink antialiased" x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
@@ -260,6 +285,14 @@
                         <li class="flex items-start gap-2">
                             <x-icon name="mail" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
                             <a href="mailto:{{ $store['email'] }}" class="hover:text-emerald-brand">{{ $store['email'] }}</a>
+                        </li>
+                    @endif
+                    @if ($activePaymentMethods !== [])
+                        <li class="flex flex-wrap items-center gap-1.5 pt-1">
+                            <x-icon name="lock" class="h-4 w-4 flex-none text-emerald-brand" />
+                            @foreach ($activePaymentMethods as $method)
+                                <span class="rounded-full bg-cream px-2 py-0.5 text-[10px] font-semibold text-muted">{{ $method->label() }}</span>
+                            @endforeach
                         </li>
                     @endif
                 </ul>
