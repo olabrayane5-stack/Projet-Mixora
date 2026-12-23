@@ -32,7 +32,7 @@ class ProductPageTest extends TestCase
         $response->assertSee('15 000 FCFA');
         $response->assertSee('-20 %');
         $response->assertSee('Unité : pot');
-        $response->assertSee('En stock (14 disponibles)');
+        $response->assertSee('En stock (14)');
         $response->assertSee('Ajouter au panier');
         $response->assertSee('Commander sur WhatsApp');
         $response->assertSee('Description');
@@ -78,6 +78,11 @@ class ProductPageTest extends TestCase
         $response->assertSee('Huile de coco');
         $response->assertDontSee('Baume à lèvres');
         $response->assertDontSee('Bougie vanille');
+
+        // Maquette 03 : les cartes « Vous aimerez aussi » mènent à la fiche, sans bouton « Ajouter ».
+        $response->assertSee(route('product.show', 'savon-karite'), false);
+        $response->assertDontSee('Ajouter Savon karité au panier');
+        $response->assertDontSee('Ajouter Huile de coco au panier');
     }
 
     public function test_low_stock_is_highlighted(): void

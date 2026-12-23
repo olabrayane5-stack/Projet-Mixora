@@ -173,19 +173,22 @@ class CartTest extends TestCase
         $this->assertSame([$product->id => 1], session(Cart::SESSION_KEY));
     }
 
-    public function test_product_cards_link_to_the_product_page_and_offer_quick_add(): void
+    public function test_product_cards_link_to_the_product_page_and_shop_cards_offer_quick_add(): void
     {
+        // Maquette 02 : la grille boutique propose « Ajouter » (ou « Épuisé ») et mène à la fiche.
         $shop = $this->get(route('shop.index'));
 
         $shop->assertOk();
         $shop->assertSee(route('product.show', 'creme-eclat-visage'), false);
         $shop->assertSee(route('cart.add'), false);
         $shop->assertSee('Ajouter Crème éclat visage au panier');
+        $shop->assertDontSee('Ajouter Baume à lèvres au panier');
 
+        // Maquette 01 : sur l'accueil, les cartes « Nouveautés » n'ont pas de bouton « Ajouter ».
         $home = $this->get(route('home'));
 
         $home->assertOk();
         $home->assertSee(route('product.show', 'ventilateur-rechargeable'), false);
-        $home->assertSee('Ajouter Ventilateur rechargeable au panier');
+        $home->assertDontSee('Ajouter Ventilateur rechargeable au panier');
     }
 }

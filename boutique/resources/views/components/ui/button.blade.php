@@ -5,6 +5,7 @@
         'primary' => 'bg-emerald-brand text-white hover:bg-emerald-deep',
         'gold' => 'bg-gold text-white hover:bg-[#b18f20]',
         'outline' => 'border border-emerald-brand text-emerald-brand bg-white hover:bg-[#e2f3ec]',
+        'whatsapp' => 'bg-[#e2f3ec] text-emerald-brand hover:bg-[#d2eade]',
         'ghost' => 'border border-line text-ink bg-white hover:bg-cream',
         'danger' => 'border border-[#c65b45] text-[#c65b45] bg-white hover:bg-[#f6e7e4]',
         'white' => 'bg-white text-emerald-brand hover:bg-cream',

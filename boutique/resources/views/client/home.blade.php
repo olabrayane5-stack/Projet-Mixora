@@ -125,8 +125,9 @@
                 />
             @else
                 <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    {{-- Maquette 01 : sur l'accueil, la carte mène à la fiche produit (bouton « Ajouter » sur la boutique). --}}
                     @foreach ($newProducts as $product)
-                        <x-product-card :product="$product" :href="route('product.show', $product)" />
+                        <x-product-card :product="$product" :href="route('product.show', $product)" :quick-add="false" />
                     @endforeach
                 </div>
             @endif
