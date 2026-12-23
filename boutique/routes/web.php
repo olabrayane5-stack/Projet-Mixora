@@ -1,7 +1,9 @@
 <?php
 
+use App\Http\Controllers\Admin\AdminUserController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\OrderController;
 use App\Http\Controllers\Admin\PasswordController;
@@ -120,5 +122,17 @@ Route::prefix('admin')->name('admin.')->group(function () {
         // Changement de mot de passe de son propre compte (tous les admins).
         Route::get('mot-de-passe', [PasswordController::class, 'edit'])->name('password.edit');
         Route::put('mot-de-passe', [PasswordController::class, 'update'])->name('password.update');
+
+        Route::middleware('permission:view-customers')->group(function () {
+            Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+            Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+        });
+
+        Route::middleware('permission:manage-admins')->group(function () {
+            Route::post('admins/{adminUser}/toggle', [AdminUserController::class, 'toggle'])->name('admins.toggle');
+            Route::resource('admins', AdminUserController::class)
+                ->except(['show', 'destroy'])
+                ->parameters(['admins' => 'adminUser']);
+        });
     });
 });

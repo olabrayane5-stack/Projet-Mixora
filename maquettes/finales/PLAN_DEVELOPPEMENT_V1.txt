@@ -42,7 +42,7 @@ Suivi d'avancement (regle 22) :
 [x] J8      Admin produits (photos, prix, stock, import/export CSV)
 [x] J9      Admin commandes (liste, filtres, export, detail, statuts, annulation)
 [x] J10     Admin zones + reglages (zones, boutique ouverte/fermee, mot de passe)
-[ ] J11     Admin clientes + administrateurs + KPI reels
+[x] J11     Admin clientes + administrateurs + KPI reels (JALON J11)
 [ ] J12     Comptes clientes
 [ ] J13     Pages de contenu + WhatsApp + SEO meta
 [ ] J14     Paiements + emails + PDF recu

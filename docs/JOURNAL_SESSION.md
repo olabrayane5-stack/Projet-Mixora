@@ -1,6 +1,6 @@
 # MIXORA - Journal de session (à relire pour reprendre le contexte)
 
-Dernière mise à jour : 23/12/2026 (soir) — J1 à J10 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration des produits, commandes, zones, réglages et mot de passe).
+Dernière mise à jour : 23/12/2026 (soir) — J1 à J11 réalisés (socle, admin de base, catalogue, fiche produit, panier, tunnel de commande, enregistrement des commandes, suivi, emails, reçu PDF, administration complète : produits, commandes, zones, réglages, mot de passe, clientes et administrateurs).
 
 ## Projet
 - Boutique e-commerce MIXORA (Porto-Novo, Bénin) - site cliente mobile-first + administration.
@@ -31,7 +31,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J10 réalisés (socle, admi
 - PHP : toujours `C:\xampp\php\php.exe` (8.2.12). Artisan : `cd boutique & C:\xampp\php\php.exe artisan ...`.
 
 ## État actuel (23/12/2026)
-**J1 à J10 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + admin produits + admin commandes + zones/réglages/mot de passe). 138 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
+**J1 à J11 du plan sont faits** (socle + design system + admin de base + catalogue boutique/rayon/recherche/tri/filtres + fiche produit + panier + tunnel de commande + enregistrement réel des commandes + suivi + emails + reçu PDF + admin produits + admin commandes + zones/réglages/mot de passe + clientes/admins et KPI réels). 151 tests PHPUnit passent, build Vite OK, parcours complet vérifié en HTTP via Apache avec cookie de session : panier → infos → paiement → commande enregistrée en base (référence `CMD-20261223-0001`) → page de confirmation → suivi par référence + téléphone → emails écrits dans le log. L'admin produits a aussi été vérifié en HTTP (liste, filtres, création, édition, export, modèle et import CSV, suppression). La commande et le produit de test ont ensuite été supprimés et le stock restauré. Reste pour J7 : la démo du parcours avec la cliente (à planifier).
 
 ### Application (`boutique/`)
 - Laravel 12.12.2 (framework 12.78.0), `.env` configuré (MySQL `mixora`, `APP_NAME=MIXORA`, `APP_URL=http://localhost/Projet_Mixora/boutique/public`, timezone `Africa/Porto-Novo`, locale `fr`, `SESSION_DRIVER=database`, `QUEUE_CONNECTION=database`, `CACHE_STORE=database`, `MAIL_MAILER=log`). `config/app.php` lit `APP_TIMEZONE`.
@@ -58,7 +58,7 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J10 réalisés (socle, admi
 - **Reçu PDF J7** (`OrderReceiptController`, vue `pdf/receipt.blade.php`, dompdf via `barryvdh/laravel-dompdf` 3.1) : `GET /commande/{reference}/recu` protégé par le middleware `signed` (URL signée temporaire de 30 jours, jamais de référence seule en clair). Le reçu A4 reprend l'en-tête MIXORA (coordonnées, horaires), référence + date, cliente, livraison ou retrait, articles (prix unitaires figés), sous-total / livraison / total, moyen et statut de paiement. Lien « Télécharger le reçu (PDF) » sur la confirmation et dans le résultat du suivi.
 - **Retouches du parcours J7** : la page panier affiche les erreurs de validation des quantités ; une ligne dont le produit ou le rayon a été masqué n'est plus liée à une fiche 404 (vignette et nom sans lien) ; numéros `00229…` normalisés en plus de `+229` / `229` (serveur + validation en direct).
 - **SEO / Open Graph** : layout client complété (canonical, `og:site_name`, `og:locale`, `og:type`, `og:title`, `og:description`, `og:url`, `og:image` conditionnelle, `twitter:card`). Fiche produit : title « Nom — Rayon | MIXORA », meta description issue de la description, `og:image` = 1re photo.
-- **Admin** (`/admin`) : layout avec sidebar vert émeraude (Clientes J11 encore à venir), topbar mobile, toasts, footer. Le mode « boutique ouverte / fermée » des réglages est effectif : bandeau d'information sur le site, bouton « Commander » désactivé au panier et tunnel refusé (le panier est conservé) quand la boutique est fermée.
+- **Admin** (`/admin`) : layout avec sidebar vert émeraude (toutes les sections du CdC présentes, filtrées par permission), topbar mobile, toasts, footer. Le mode « boutique ouverte / fermée » des réglages est effectif : bandeau d'information sur le site, bouton « Commander » désactivé au panier et tunnel refusé (le panier est conservé) quand la boutique est fermée.
   - Connexion (`admin/login`) : verrouillage 60 s après 5 échecs (RateLimiter), refus des comptes client/inactifs, « se souvenir de moi », déconnexion.
   - Tableau de bord : 8 KPI (nouvelles commandes, commandes du jour, CA jour/mois, panier moyen, produits en ligne, stock faible, ruptures), dernières commandes, stock à surveiller, produits les plus vendus, raccourcis — avec états vides.
   - Rayons : liste (tableau bureau + cartes mobile), pagination 15, création, modification (nom, ordre, visibilité, image 2 Mo max stockée dans `storage/app/public/categories`), suppression avec modale de confirmation ; suppression bloquée si des produits y sont rattachés ; slug conservé en modification.
@@ -66,10 +66,13 @@ Dernière mise à jour : 23/12/2026 (soir) — J1 à J10 réalisés (socle, admi
   - Commandes (J9, maquettes A3/A4) : liste avec recherche (référence, nom, téléphone), filtre statut, période (du/au), pagination 20 et export CSV au format du CdC §21 ; détail avec cliente (téléphone, email, compte si connectée), adresse/repère, notes de la cliente, articles + totaux, paiement (marquer reçu / remettre en attente), historique des statuts (auteur et note), changement de statut autorisé avec note et email à la cliente, note interne (colonne `orders.internal_note`, jamais visible côté cliente), WhatsApp à la cliente, reçu PDF imprimable et annulation avec motif (stock remis + `stock_moves` de type annulation + historique). Permissions : `view-orders` (tous les admins), `manage-orders` (propriétaire/gestionnaire), `export` (propriétaire/gestionnaire).
   - Zones de livraison (J10) : liste (frais, nombre de commandes, statut), création/modification (nom unique, frais FCFA, zone active), activation/désactivation en un clic, suppression bloquée si des commandes y sont rattachées, rappel du seuil de livraison offerte (modifiable dans les réglages). `manage-zones` : propriétaire et gestionnaire.
   - Mon mot de passe (J10) : chaque admin peut changer son propre mot de passe (mot de passe actuel exigé, confirmation, 8 caractères minimum), lien dans la barre latérale.
+  - Clientes (J11, maquette A8) : liste des comptes clientes (recherche nom/email/téléphone, nombre de commandes et total dépensé hors annulées), fiche cliente (coordonnées, adresses, historique des commandes avec liens vers le détail, total dépensé et panier moyen), lien WhatsApp. `view-customers` : propriétaire et gestionnaire.
+  - Administrateurs (J11) : liste des comptes admin (rôle, statut, badge « Vous »), invitation (nom, email, téléphone, rôle, actif, mot de passe initial), modification (rôle, statut, mot de passe facultatif), activation/désactivation. Garde-fous : impossible de changer son propre rôle ou de désactiver son compte, et il doit toujours rester un propriétaire actif. `manage-admins` : propriétaire uniquement.
+  - Tableau de bord : KPI déjà calculés sur les données réelles (commandes, ventes du jour/mois, panier moyen, stock, top produits) et vérifiés par test ; les dernières commandes mènent à leur détail.
   - Réglages du magasin : identité, contact/WhatsApp, adresse/horaires/boutique ouverte, seuils livraison offerte & stock faible, moyens de paiement, réseaux sociaux. Validation FR, cache invalidé à l'enregistrement.
   - Permissions : propriétaire = tout ; gestionnaire = dashboard + rayons (403 sur réglages) ; lecteur = dashboard seulement (403 ailleurs) ; cliente = renvoyée au login admin.
 - `public/storage` lié à `storage/app/public` (`php artisan storage:link`).
-- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminProductTest`, `AdminOrderTest`, `AdminZoneTest`, `AdminPasswordTest`, `AdminSettingsTest`, `ShopTest`, `ProductPageTest`, `CartTest`, `CartPageTest`, `CheckoutTest`, `CheckoutOrderTest`, `OrderTrackingTest`, `OrderReceiptTest`, `ShopClosedTest` — **138 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
+- Tests (`tests/Feature/`) : `HomeTest`, `AdminAuthTest`, `AdminAccessTest`, `AdminCategoryTest`, `AdminProductTest`, `AdminOrderTest`, `AdminZoneTest`, `AdminPasswordTest`, `AdminCustomerTest`, `AdminAdminUserTest`, `AdminSettingsTest`, `ShopTest`, `ProductPageTest`, `CartTest`, `CartPageTest`, `CheckoutTest`, `CheckoutOrderTest`, `OrderTrackingTest`, `OrderReceiptTest`, `ShopClosedTest` — **151 passed**. `phpunit.xml` : SQLite mémoire, `APP_URL=http://localhost`.
 - `boutique/README.md` réécrit (installation, comptes, rôles, structure, commandes).
 
 ### Comptes et URL
@@ -104,7 +107,7 @@ npm run build
 - J8 admin produits (liste, création/édition, photos, masquer/supprimer/dupliquer, import/export CSV) — **FAIT**
 - J9 admin commandes (liste, filtres, export, détail, statuts + email, annulation stock, note interne, reçu PDF) — **FAIT**
 - J10 admin zones + réglages (zones de livraison, boutique ouverte/fermée effective, mot de passe) — **FAIT**
-- J11 clientes, administrateurs et KPI réels (jalon J11)
+- J11 clientes, administrateurs et KPI réels — **FAIT** (JALON J11 : administration complète)
 - J12 comptes clientes
 - J13 contenu, WhatsApp, légal, SEO
 - J14 paiements, emails, PDF (jalon J14)
@@ -124,15 +127,14 @@ Parcours à montrer sur `http://localhost/Projet_Mixora/boutique/public` :
 5. « Suivre ma commande » avec la référence et le téléphone : frise des statuts, reçu PDF, contact WhatsApp.
 6. Admin : connexion propriétaire, tableau de bord, rayons, réglages (montrer qu'un changement de seuil ou de moyen de paiement se répercute sur le site).
 
-## Prochaines étapes (J11)
-1. Clientes : liste (recherche, commandes, total dépensé), détail (coordonnées, adresses, historique des commandes).
-2. Administrateurs : inviter, attribuer un rôle, désactiver (propriétaire uniquement).
-3. Tableau de bord : vérifier que les KPI (nouvelles commandes, ventes, panier moyen, stock faible, top produits) reflètent les commandes réelles.
-4. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
-5. Réévaluer l'envoi des emails (immédiat aujourd'hui) à J14 lors du passage au SMTP réel.
+## Prochaines étapes (J12)
+1. Comptes clientes : inscription, connexion, mot de passe oublié (email), « Mon compte » (commandes, adresses CRUD, infos), rattachement des commandes invitées par email, option « continuer sans compte » toujours visible.
+2. Réutiliser les coordonnées du compte dans le tunnel de commande (déjà prévu côté `CheckoutController`) et lier les commandes existantes par email.
+3. Envisager un `ProductImage` de démo / visuels placeholder pour les 14 produits actuels (actuellement « Photo à venir »).
+4. Réévaluer l'envoi des emails (immédiat aujourd'hui) à J14 lors du passage au SMTP réel.
 
 ## Points en attente avec la cliente
 - PayPal faisable ? ; qui gère produits/prix (Q17 vs Q46) ; nombre d'admins ; logo/photos/textes ; numéro WhatsApp réel et adresse exacte du magasin ; budget ; date cible ; RCCM/IFU/TVA ; nom de domaine (.bj ou .com) ; textes légaux à valider.
 
 ## Pour reprendre
-Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J11 — clientes, administrateurs et KPI réels**.
+Lire ce fichier puis ouvrir `boutique/README.md`. Lancer `git log --oneline` à la racine. Prochain lot : **J12 — comptes clientes**.

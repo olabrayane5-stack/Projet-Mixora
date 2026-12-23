@@ -8,6 +8,8 @@
         ['label' => 'Produits', 'icon' => 'box', 'route' => 'admin.products.index', 'active' => request()->routeIs('admin.products.*'), 'ability' => 'manage-products'],
         ['label' => 'Rayons', 'icon' => 'grid', 'route' => 'admin.categories.index', 'active' => request()->routeIs('admin.categories.*'), 'ability' => 'manage-categories'],
         ['label' => 'Zones de livraison', 'icon' => 'truck', 'route' => 'admin.zones.index', 'active' => request()->routeIs('admin.zones.*'), 'ability' => 'manage-zones'],
+        ['label' => 'Clientes', 'icon' => 'user', 'route' => 'admin.customers.index', 'active' => request()->routeIs('admin.customers.*'), 'ability' => 'view-customers'],
+        ['label' => 'Administrateurs', 'icon' => 'lock', 'route' => 'admin.admins.index', 'active' => request()->routeIs('admin.admins.*'), 'ability' => 'manage-admins'],
         ['label' => 'Réglages du magasin', 'icon' => 'settings', 'route' => 'admin.settings.edit', 'active' => request()->routeIs('admin.settings.*'), 'ability' => 'manage-settings'],
     ];
 @endphp
@@ -33,14 +35,6 @@
                 </a>
             @endif
         @endforeach
-
-        <p class="px-3 pt-5 pb-1 text-[10px] font-semibold tracking-[1.5px] text-white/40 uppercase">Prochainement</p>
-
-        <div class="flex items-center gap-2.5 rounded-[10px] px-3 py-2 text-sm text-white/45" title="Étape J11 du plan de développement">
-            <x-icon name="user" class="h-[18px] w-[18px] flex-none" />
-            Clientes
-            <span class="ml-auto rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-semibold tracking-wide text-white/70 uppercase">J11</span>
-        </div>
     </nav>
 
     <div class="border-t border-white/15 px-4 py-4">

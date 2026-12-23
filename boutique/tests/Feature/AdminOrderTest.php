@@ -313,6 +313,19 @@ class AdminOrderTest extends TestCase
             ->assertForbidden();
     }
 
+    public function test_dashboard_reflects_real_orders(): void
+    {
+        $order = $this->makeOrder(['reference' => 'CMD-20261223-0001', 'total' => 13000]);
+
+        $response = $this->actingAs($this->owner())->get(route('admin.dashboard'));
+
+        $response->assertOk();
+        $response->assertSee($order->reference);
+        $response->assertSee('13 000 FCFA');
+        $response->assertSee(route('admin.orders.show', $order), false);
+        $response->assertSee('Toutes les commandes');
+    }
+
     public function test_admin_receipt_is_a_pdf(): void
     {
         $order = $this->makeOrder([], $this->product('savon-karite'), 1);
