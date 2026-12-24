@@ -33,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
                 'Bonjour '.$store['name'].', je souhaite passer une commande.'
             ));
             $view->with('cartCount', Cart::count());
+            $view->with('cartSubtotal', Cart::subtotal());
         });
     }
 }

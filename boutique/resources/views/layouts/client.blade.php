@@ -1,5 +1,9 @@
 @php
     $cartCount = (int) ($cartCount ?? 0);
+    $cartSubtotal = (int) ($cartSubtotal ?? 0);
+    // Barre flottante panier : masquée sur le panier et le tunnel de commande (déjà visibles dans la page).
+    $showCartBar = $cartCount > 0 && $cartSubtotal > 0
+        && ! request()->routeIs('cart.*', 'checkout.*');
     $navLink = fn (bool $active) => $active
         ? 'font-semibold text-emerald-brand border-b-2 border-gold pb-1'
         : 'text-ink hover:text-emerald-brand border-b-2 border-transparent pb-1';
@@ -225,7 +229,7 @@
     </div>
 
     {{-- Contenu --}}
-    <main id="contenu" class="flex-1 pb-20 md:pb-0">
+    <main id="contenu" class="flex-1 {{ $showCartBar ? 'pb-40 md:pb-24' : 'pb-20 md:pb-0' }}">
         {{-- Messages flash (panier, formulaires…) --}}
         @if (session('success') || session('error') || session('warning') || session('info'))
             <div class="mx-auto max-w-6xl space-y-2 px-4 pt-4">
@@ -257,6 +261,28 @@
 
         @yield('content')
     </main>
+
+    {{-- Barre flottante « Voir le panier » : au-dessus de la navigation mobile (ou du bas de page sur bureau), sans recouvrir le contenu (espace réservé sur main). --}}
+    @if ($showCartBar)
+        <div class="fixed inset-x-0 bottom-[76px] z-30 px-4 md:bottom-5 md:px-6" data-cart-bar>
+            <div class="mx-auto w-full max-w-6xl">
+                <a
+                    href="{{ route('cart.index') }}"
+                    class="flex min-h-[52px] w-full items-center justify-between gap-3 rounded-full bg-emerald-brand py-3 pr-5 pl-4 text-white shadow-soft transition hover:bg-emerald-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/60 focus-visible:ring-offset-2 sm:mx-auto sm:w-auto sm:min-w-[340px]"
+                    aria-label="Voir le panier, {{ $cartCount }} article{{ $cartCount > 1 ? 's' : '' }}, total {{ \App\Support\Format::fcfa($cartSubtotal) }}"
+                >
+                    <span class="inline-flex min-w-0 items-center gap-2.5">
+                        <span class="relative flex-none">
+                            <x-icon name="cart" class="h-5 w-5" />
+                            <span class="absolute -top-2 -right-2.5 min-w-[18px] rounded-full bg-gold px-1 text-center text-[10px] leading-[18px] font-bold text-white">{{ $cartCount }}</span>
+                        </span>
+                        <span class="truncate text-sm font-semibold">Voir le panier</span>
+                    </span>
+                    <span class="flex-none text-sm font-bold">{{ \App\Support\Format::fcfa($cartSubtotal) }}</span>
+                </a>
+            </div>
+        </div>
+    @endif
 
     {{-- Bouton WhatsApp flottant --}}
     <a
@@ -382,7 +408,7 @@
         x-cloak
         x-show="show"
         x-transition.opacity.duration.200ms
-        class="fixed inset-x-3 bottom-36 z-40 mx-auto max-w-lg md:bottom-6"
+        class="fixed inset-x-3 {{ $showCartBar ? 'bottom-[148px] md:bottom-24' : 'bottom-36 md:bottom-6' }} z-40 mx-auto max-w-lg"
         role="region"
         aria-label="Cookies"
     >

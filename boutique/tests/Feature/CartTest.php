@@ -57,6 +57,40 @@ class CartTest extends TestCase
             ->assertSee('Voir mon panier (2 articles)');
     }
 
+    public function test_floating_cart_bar_shows_count_and_total_outside_cart_and_checkout(): void
+    {
+        $product = Product::query()->where('slug', 'creme-eclat-visage')->firstOrFail();
+        $session = [Cart::SESSION_KEY => [$product->id => 2]];
+
+        // Sur l'accueil : « Voir le panier », 2 articles et total 24 000 FCFA.
+        $this->withSession($session)
+            ->get(route('home'))
+            ->assertOk()
+            ->assertSee('data-cart-bar', false)
+            ->assertSee('Voir le panier')
+            ->assertSee('24 000 FCFA')
+            ->assertSee('Voir le panier, 2 articles, total 24 000 FCFA');
+
+        // Sur la boutique : même barre.
+        $this->withSession($session)
+            ->get(route('shop.index'))
+            ->assertOk()
+            ->assertSee('data-cart-bar', false);
+
+        // Sur la page panier elle-même : masquée (le récap est déjà dans la page).
+        $this->withSession($session)
+            ->get(route('cart.index'))
+            ->assertOk()
+            ->assertDontSee('aria-label="Voir le panier,', false);
+
+        // Panier vide : la barre flottante ne doit pas apparaître
+        // (même session de test : on vide le panier puis on vérifie l'accueil).
+        $this->withSession([Cart::SESSION_KEY => []])
+            ->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('aria-label="Voir le panier,', false);
+    }
+
     public function test_adding_again_merges_quantities_and_caps_at_stock(): void
     {
         // Ventilateur : stock 4.
