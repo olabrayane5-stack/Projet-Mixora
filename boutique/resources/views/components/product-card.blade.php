@@ -3,12 +3,11 @@
 @php
     $image = $product->images->first();
     $imageUrl = $image?->url();
-    $outOfStock = $product->isOutOfStock();
     $discount = $product->discountPercent();
 
     // Alerte stock faible (seuil des réglages, mis en cache : aucun coût supplémentaire).
     $lowStockThreshold = (int) \App\Models\Setting::get('low_stock_threshold', 5);
-    $lowStock = ! $outOfStock && $product->stock <= $lowStockThreshold;
+    $lowStock = $product->stock > 0 && $product->stock <= $lowStockThreshold;
 @endphp
 
 <article {{ $attributes->merge(['class' => 'group relative flex flex-col overflow-hidden rounded-xl border border-line bg-white transition hover:border-emerald-brand/40 hover:shadow-soft']) }}>
@@ -18,7 +17,7 @@
                 src="{{ $imageUrl }}"
                 alt="{{ $product->name }}"
                 loading="lazy"
-                class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] {{ $outOfStock ? 'opacity-60 grayscale-[35%]' : '' }}"
+                class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
             >
         @else
             <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#a79f8b]" aria-hidden="true">
@@ -36,11 +35,7 @@
             @endif
         </div>
 
-        @if ($outOfStock)
-            <div class="absolute inset-0 flex items-end justify-start p-2">
-                <span class="rounded-full bg-white/95 px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-[#a4462f] uppercase shadow-sm">Épuisé</span>
-            </div>
-        @elseif ($lowStock)
+        @if ($lowStock)
             <span class="absolute top-2 right-2 rounded-full bg-gold px-2 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm">
                 Plus que {{ $product->stock }}
             </span>
@@ -69,25 +64,19 @@
 
         @if ($quickAdd)
             <div class="relative z-10 mt-auto pt-2.5">
-                @if ($outOfStock)
-                    <span class="flex min-h-[36px] w-full items-center justify-center rounded-[9px] border border-line bg-cream px-3 py-1.5 text-xs font-semibold text-muted">
-                        Épuisé
-                    </span>
-                @else
-                    <form method="POST" action="{{ route('cart.add') }}">
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
-                        <input type="hidden" name="quantity" value="1">
-                        <button
-                            type="submit"
-                            class="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-[9px] bg-emerald-brand px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/50"
-                            aria-label="Ajouter {{ $product->name }} au panier"
-                        >
-                            <x-icon name="cart" class="h-3.5 w-3.5" />
-                            Ajouter
-                        </button>
-                    </form>
-                @endif
+                <form method="POST" action="{{ route('cart.add') }}">
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $product->id }}">
+                    <input type="hidden" name="quantity" value="1">
+                    <button
+                        type="submit"
+                        class="inline-flex min-h-[36px] w-full items-center justify-center gap-1.5 rounded-[9px] bg-emerald-brand px-3 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-emerald-deep focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-brand/50"
+                        aria-label="Ajouter {{ $product->name }} au panier"
+                    >
+                        <x-icon name="cart" class="h-3.5 w-3.5" />
+                        Ajouter
+                    </button>
+                </form>
             </div>
         @endif
     </div>

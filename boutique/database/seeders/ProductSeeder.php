@@ -5,12 +5,19 @@ namespace Database\Seeders;
 use App\Models\Category;
 use App\Models\Product;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class ProductSeeder extends Seeder
 {
     /**
-     * Catalogue de démonstration (J1-J2) : prix et stocks fictifs, à remplacer par les vrais produits (J16).
+     * Catalogue de démonstration (J1-J2) : prix, stocks et visuels fictifs,
+     * à remplacer par les vrais produits et photos de la cliente (J16-J17).
+     *
+     * Les visuels d'illustration (database/seeders/visuels/*.webp) sont copiés
+     * dans storage/app/public/products et rattachés au produit s'il n'a pas déjà
+     * de photos (ou s'il a déjà ce visuel « demo- », pour rester idempotent).
+     * Un produit qui a reçu ses vraies photos n'est donc jamais complété par un visuel de démo.
      */
     public function run(): void
     {
@@ -34,8 +41,10 @@ class ProductSeeder extends Seeder
         ];
 
         foreach ($products as $data) {
-            Product::updateOrCreate(
-                ['slug' => Str::slug($data['name'])],
+            $slug = Str::slug($data['name']);
+
+            $product = Product::updateOrCreate(
+                ['slug' => $slug],
                 [
                     'category_id' => $categories[$data['category']],
                     'name' => $data['name'],
@@ -48,6 +57,39 @@ class ProductSeeder extends Seeder
                     'is_new' => $data['is_new'],
                 ]
             );
+
+            $this->attachDemoVisual($product, $slug);
+        }
+    }
+
+    /**
+     * Copie le visuel de démonstration dans le stockage public et le rattache au produit.
+     */
+    private function attachDemoVisual(Product $product, string $slug): void
+    {
+        $source = database_path('seeders/visuels/'.$slug.'.webp');
+
+        if (! is_file($source)) {
+            return;
+        }
+
+        $path = 'products/demo-'.$slug.'.webp';
+        $hasDemo = $product->images()->where('path', $path)->exists();
+
+        // Le produit a déjà ses propres photos : ne pas ajouter le visuel de démonstration.
+        if ($product->images()->exists() && ! $hasDemo) {
+            return;
+        }
+
+        if (! Storage::disk('public')->exists($path)) {
+            Storage::disk('public')->put($path, (string) file_get_contents($source));
+        }
+
+        if (! $hasDemo) {
+            $product->images()->create([
+                'path' => $path,
+                'sort_order' => 1,
+            ]);
         }
     }
 }

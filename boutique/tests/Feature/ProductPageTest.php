@@ -7,6 +7,7 @@ use App\Models\Product;
 use App\Models\ProductImage;
 use App\Support\Format;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class ProductPageTest extends TestCase
@@ -44,7 +45,8 @@ class ProductPageTest extends TestCase
         $response->assertSee('<meta property="og:type" content="product">', false);
         $response->assertSee('<meta property="og:title" content="Crème éclat visage — MIXORA">', false);
         $response->assertSee('<meta property="og:url" content="'.route('product.show', $product).'">', false);
-        $response->assertDontSee('property="og:image"', false);
+        // Le visuel de démonstration sert d'image Open Graph.
+        $response->assertSee('<meta property="og:image" content="http://localhost/storage/products/demo-creme-eclat-visage.webp">', false);
 
         // Quantité limitée au stock.
         $response->assertSee('id="quantity"', false);
@@ -93,26 +95,47 @@ class ProductPageTest extends TestCase
             ->assertSee('Plus que 4 en stock');
     }
 
-    public function test_out_of_stock_product_is_not_orderable(): void
+    public function test_out_of_stock_product_disappears_from_the_shop_until_restocked(): void
     {
         $product = Product::query()->where('slug', 'baume-a-levres')->firstOrFail();
 
-        $response = $this->get(route('product.show', $product));
+        // Stock 0 : fiche introuvable, absent de la boutique, du rayon et du plan du site.
+        $this->get(route('product.show', $product))->assertNotFound();
 
-        $response->assertOk();
-        $response->assertSee('Épuisé — produit momentanément indisponible');
-        $response->assertSee('Produit épuisé');
-        $response->assertSee('Me prévenir sur WhatsApp');
-        $response->assertDontSee('Ajouter au panier');
-        // Pas de sélecteur de quantité pour le produit épuisé (les cartes « similaires » gardent le leur).
-        $response->assertDontSee('id="quantity"', false);
-        $response->assertDontSee('Quantité maximale', false);
-
-        // Le produit reste visible dans la boutique, avec la mention « Épuisé ».
         $this->get(route('shop.category', 'beaute'))
             ->assertOk()
+            ->assertDontSee('Baume à lèvres')
+            ->assertDontSee('Épuisé');
+
+        $this->get(route('shop.index'))
+            ->assertOk()
+            ->assertDontSee('Baume à lèvres')
+            ->assertDontSee('Épuisé');
+
+        $this->get('/sitemap.xml')
+            ->assertOk()
+            ->assertDontSee(route('product.show', $product), false);
+
+        // Consulté puis tombé en rupture : il disparaît aussi des « Vus récemment ».
+        $this->get(route('product.show', 'savon-karite'))->assertOk();
+        Product::query()->where('slug', 'savon-karite')->update(['stock' => 0]);
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertDontSee('Vus récemment');
+
+        // Réapprovisionné : il réapparaît automatiquement avec son formulaire de commande.
+        $product->update(['stock' => 8]);
+
+        $this->get(route('product.show', $product))
+            ->assertOk()
             ->assertSee('Baume à lèvres')
-            ->assertSee('Épuisé');
+            ->assertSee('En stock (8)')
+            ->assertSee('Ajouter au panier');
+
+        $this->get(route('shop.index'))
+            ->assertOk()
+            ->assertSee('Baume à lèvres')
+            ->assertSee('Ajouter Baume à lèvres au panier');
     }
 
     public function test_hidden_products_and_products_of_hidden_categories_return_404(): void
@@ -226,6 +249,7 @@ class ProductPageTest extends TestCase
     public function test_gallery_shows_at_most_five_images_and_sets_the_open_graph_image(): void
     {
         $product = Product::query()->where('slug', 'bougie-vanille')->firstOrFail();
+        $product->images()->delete(); // on teste la galerie seule, sans le visuel de démonstration
 
         for ($i = 1; $i <= 6; $i++) {
             ProductImage::query()->create([
@@ -246,11 +270,39 @@ class ProductPageTest extends TestCase
         $response->assertSee('Afficher la photo 5');
         $response->assertDontSee('Afficher la photo 6');
         $response->assertDontSee('storage/products/bougie-6.jpg', false);
-        $response->assertSee('Photo à venir'); // les cartes « similaires » sans photo gardent le placeholder
+        // Les cartes « similaires » affichent le visuel de démonstration du produit.
+        $response->assertSee('storage/products/demo-coussin-decoratif.webp', false);
+        $response->assertDontSee('Photo à venir');
 
         // La photo principale est affichée en premier, sans x-cloak ; les autres sont masquées au départ.
         $response->assertSee('alt="Bougie vanille — photo 1"', false);
         $response->assertSee('alt="Bougie vanille — photo 5"', false);
         $response->assertSee('x-cloak', false);
+    }
+
+    public function test_demo_visuals_are_attached_to_every_seeded_product_once(): void
+    {
+        $this->assertSame(14, Product::query()->has('images')->count());
+
+        // Rejouer le seeder ne crée pas de doublon.
+        $this->seed(\Database\Seeders\ProductSeeder::class);
+
+        $product = Product::query()->where('slug', 'robe-pagne-elegante')->firstOrFail();
+        $this->assertCount(1, $product->images);
+        $this->assertSame('products/demo-robe-pagne-elegante.webp', $product->images->first()->path);
+        $this->assertTrue(Storage::disk('public')->exists('products/demo-robe-pagne-elegante.webp'));
+
+        $this->get(route('product.show', $product))
+            ->assertOk()
+            ->assertSee('storage/products/demo-robe-pagne-elegante.webp', false);
+
+        // Un produit qui a déjà ses vraies photos ne reçoit pas de visuel de démonstration.
+        $savon = Product::query()->where('slug', 'savon-karite')->firstOrFail();
+        $savon->images()->delete();
+        $savon->images()->create(['path' => 'products/vraie-photo.jpg', 'sort_order' => 1]);
+
+        $this->seed(\Database\Seeders\ProductSeeder::class);
+
+        $this->assertSame(['products/vraie-photo.jpg'], $savon->fresh()->images->pluck('path')->all());
     }
 }

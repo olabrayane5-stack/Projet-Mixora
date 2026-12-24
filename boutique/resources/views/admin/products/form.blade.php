@@ -157,6 +157,7 @@
                     min="0"
                     max="999999"
                     :value="$product->stock"
+                    hint="À 0, le produit disparaît automatiquement de la boutique ; il réapparaît dès qu'il est réapprovisionné."
                     required
                 />
                 <x-ui.input

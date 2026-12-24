@@ -300,7 +300,7 @@ class CartPageTest extends TestCase
         $response->assertOk();
         $response->assertSee('Crème éclat visage');
         $response->assertSee('plus disponible');
-        $response->assertSee('Épuisé — à retirer');
+        $response->assertSee('Plus disponible — à retirer');
         // Seul le savon compte : 3 500 + 1 000 = 4 500.
         $response->assertSee('Sous-total (1 article)');
         $response->assertSee('3 500 FCFA');

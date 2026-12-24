@@ -11,34 +11,83 @@ use Illuminate\Contracts\View\View;
 
 class HomeController extends Controller
 {
+    /**
+     * Phrase courte présentée sur l'accueil pour chaque rayon connu
+     * (mêmes textes que la page « Nos rayons » ; repli générique sinon).
+     *
+     * @var array<string, string>
+     */
+    private const CATEGORY_PHRASES = [
+        'beaute' => 'Soins du visage et du corps, savons, huiles et petits secrets de beauté.',
+        'maison' => 'Bougies, senteurs et objets doux pour se sentir bien chez soi.',
+        'cuisine' => 'Ustensiles, vaisselle et accessoires pour les bons petits plats.',
+        'electro' => 'Petits appareils pratiques, rechargeables et faciles à vivre.',
+        'kids' => 'Pour les enfants : jeux, accessoires et attention.',
+        'mode' => 'Sacs, vêtements et accessoires pour compléter un look.',
+    ];
+
     public function index(): View
     {
         $categories = Category::query()
             ->visible()
             ->ordered()
-            ->withCount(['products' => fn ($query) => $query->visible()])
+            ->withCount(['products' => fn ($query) => $query->available()])
             ->get();
 
-        // Un produit n'est affiché que si son rayon est lui aussi visible.
+        // Illustration des rayons de l'accueil : image du rayon en priorité ;
+        // à défaut, photo du premier produit disponible du rayon (une requête
+        // limitée à 1 par rayon sans image, pour éviter les chargements en cascade).
+        foreach ($categories as $category) {
+            if ($category->image) {
+                continue;
+            }
+
+            $category->setRelation('coverProduct', Product::query()
+                ->available()
+                ->where('category_id', $category->id)
+                ->whereHas('images')
+                ->with('images')
+                ->oldest('id')
+                ->first());
+        }
+
+        // Nouveautés de l'accueil : 4 maximum (une ligne complète sur ordinateur,
+        // deux lignes sur mobile) ; les autres restent accessibles via « Tout voir »,
+        // trié nouveautés d'abord. Départage par identifiant décroissant pour les
+        // produits créés à la même seconde (même ordre que la boutique).
         $newProducts = Product::query()
-            ->visible()
+            ->available()
             ->new()
             ->whereHas('category', fn ($query) => $query->visible())
             ->with(['category', 'images'])
             ->latest()
-            ->take(8)
+            ->orderByDesc('id')
+            ->take(4)
             ->get();
 
-        // Articles en promotion (ancien prix supérieur au prix actuel).
+        // Idées cadeaux à petit prix : 4 produits en stock à moins de 10 000 FCFA
+        // (même présentation que les nouveautés ; section masquée si aucun).
+        $giftProducts = Product::query()
+            ->available()
+            ->where('price', '<', 10000)
+            ->whereHas('category', fn ($query) => $query->visible())
+            ->with(['category', 'images'])
+            ->latest()
+            ->orderByDesc('id')
+            ->take(4)
+            ->get();
+
+        // Articles en promotion (ancien prix supérieur au prix actuel), les plus fortes remises d'abord.
         $promoProducts = Product::query()
-            ->visible()
+            ->available()
             ->whereNotNull('old_price')
             ->whereColumn('old_price', '>', 'price')
             ->whereHas('category', fn ($query) => $query->visible())
             ->with(['category', 'images'])
-            ->latest()
+            ->get()
+            ->sortByDesc(fn (Product $product) => $product->discountPercent() ?? 0)
             ->take(4)
-            ->get();
+            ->values();
 
         $zones = Zone::query()
             ->active()
@@ -47,10 +96,54 @@ class HomeController extends Controller
 
         return view('client.home', [
             'categories' => $categories,
+            'featuredCategory' => $this->featuredCategory($categories),
             'newProducts' => $newProducts,
+            'giftProducts' => $giftProducts,
             'promoProducts' => $promoProducts,
             'zones' => $zones,
             'recentProducts' => RecentlyViewed::products(),
         ]);
+    }
+
+    /**
+     * « Zoom sur un rayon » : premier rayon visible (ordre d'affichage) comptant
+     * au moins 2 produits disponibles, accompagné de jusqu'à 4 de ses produits
+     * en stock. Null quand aucun rayon ne remplit la condition : la vue masque
+     * alors la section.
+     *
+     * @param  \Illuminate\Database\Eloquent\Collection<int, Category>  $categories
+     * @return array{category: Category, phrase: string, products: \Illuminate\Database\Eloquent\Collection<int, Product>}|null
+     */
+    private function featuredCategory($categories): ?array
+    {
+        $category = $categories->first(
+            fn (Category $candidate) => ($candidate->products_count ?? 0) >= 2
+        );
+
+        if ($category === null) {
+            return null;
+        }
+
+        $products = Product::query()
+            ->available()
+            ->where('category_id', $category->id)
+            ->with(['category', 'images'])
+            ->orderByDesc('is_new')
+            ->latest()
+            ->orderByDesc('id')
+            ->take(4)
+            ->get();
+
+        if ($products->count() < 2) {
+            return null;
+        }
+
+        $category->setRelation('featuredProducts', $products);
+
+        return [
+            'category' => $category,
+            'phrase' => self::CATEGORY_PHRASES[$category->slug] ?? 'Découvrez les produits de cet univers.',
+            'products' => $products,
+        ];
     }
 }

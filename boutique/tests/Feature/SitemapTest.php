@@ -30,6 +30,8 @@ class SitemapTest extends TestCase
         $response->assertSee(route('contact'), false);
         $response->assertSee(route('shop.category', 'beaute'), false);
         $response->assertSee(route('product.show', 'creme-eclat-visage'), false);
+        // Produit en rupture (stock 0) : absent du sitemap.
+        $response->assertDontSee(route('product.show', 'baume-a-levres'), false);
         $response->assertSee(route('pages.show', 'cgv'), false);
         $response->assertSee('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">', false);
     }

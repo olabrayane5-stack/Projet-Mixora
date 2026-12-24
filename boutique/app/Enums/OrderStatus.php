@@ -24,6 +24,21 @@ enum OrderStatus: string
     }
 
     /**
+     * Explication courte d'un statut, affichée sur la page de suivi de commande.
+     */
+    public function explanation(): string
+    {
+        return match ($this) {
+            self::Nouvelle => 'Votre commande est enregistrée ; le magasin la vérifie avant de la confirmer.',
+            self::Confirmee => 'Le magasin a confirmé votre commande. Elle va être préparée.',
+            self::Preparation => 'Vos articles sont en cours de préparation.',
+            self::Pret => 'Commande prête : elle est en cours d\'acheminement ou vous attend au magasin pour le retrait.',
+            self::Livree => 'Commande remise : livrée à votre adresse ou retirée au magasin.',
+            self::Annulee => 'Commande annulée. Contactez le magasin sur WhatsApp pour toute question.',
+        };
+    }
+
+    /**
      * Classes Tailwind du badge de statut.
      */
     public function badgeClass(): string

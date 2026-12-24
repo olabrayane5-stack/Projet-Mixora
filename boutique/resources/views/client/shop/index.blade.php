@@ -4,7 +4,6 @@
     $query = array_filter([
         'q' => $q !== '' ? $q : null,
         'tri' => $tri !== 'nouveautes' ? $tri : null,
-        'stock' => $inStock ? 1 : null,
         'promo' => $promo ? 1 : null,
         'prix_min' => $minPrice,
         'prix_max' => $maxPrice,
@@ -65,7 +64,42 @@
             </div>
         </div>
 
-        {{-- Rayons --}}
+        {{-- Accès rapide aux rayons --}}
+        @if (! $category && $categories->isNotEmpty())
+            <section class="mt-5" aria-labelledby="shop-rayons-title">
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 id="shop-rayons-title" class="font-serif text-lg text-ink sm:text-xl">Rayons</h2>
+                    <a href="{{ route('shop.categories') }}" class="link-emerald text-xs">Tous les rayons</a>
+                </div>
+                <div class="mt-2.5 grid grid-cols-3 gap-2.5 sm:grid-cols-6 sm:gap-3">
+                    @foreach ($categories as $item)
+                        <a
+                            href="{{ route('shop.category', $item) }}"
+                            class="flex flex-col items-center gap-1.5 rounded-xl border border-line bg-white px-2 py-3 text-center transition hover:border-emerald-brand hover:shadow-soft"
+                        >
+                            @if ($item->image)
+                                <img
+                                    src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($item->image) }}"
+                                    alt=""
+                                    loading="lazy"
+                                    class="h-10 w-10 rounded-full border border-line object-cover"
+                                >
+                            @else
+                                <span class="flex h-10 w-10 items-center justify-center rounded-full bg-gold-soft font-serif text-base font-bold text-emerald-brand" aria-hidden="true">
+                                    {{ $item->monogram }}
+                                </span>
+                            @endif
+                            <span class="text-xs font-semibold text-ink">{{ $item->name }}</span>
+                            <span class="text-[10px] text-muted">
+                                {{ $item->products_count }} produit{{ $item->products_count > 1 ? 's' : '' }}
+                            </span>
+                        </a>
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- Rayons (filtre) --}}
         <nav class="mt-5 -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0" aria-label="Filtrer par rayon">
             <a
                 href="{{ route('shop.index', $query) }}"
@@ -84,6 +118,31 @@
                 </a>
             @endforeach
         </nav>
+
+        {{-- Bandeau promotions (masqué s'il n'y en a pas ou si le filtre est déjà actif) --}}
+        @if (! $promo && $promoCount > 0)
+            <section class="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-[#e6d39a] bg-gold-soft px-4 py-3.5" aria-labelledby="shop-promo-title">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-9 w-9 flex-none items-center justify-center rounded-full bg-gold text-white">
+                        <x-icon name="star" class="h-4 w-4" />
+                    </span>
+                    <div>
+                        <h2 id="shop-promo-title" class="font-serif text-base text-emerald-deep">Promotions en cours</h2>
+                        <p class="mt-0.5 text-xs text-[#5c4d18]">
+                            {{ $promoCount }} article{{ $promoCount > 1 ? 's' : '' }} à prix réduit{{ $promoCount > 1 ? 's' : '' }}{{ $category ? ' dans le rayon '.$category->name : '' }}, tant qu'il en reste.
+                        </p>
+                    </div>
+                </div>
+                <x-ui.button
+                    href="{{ $category ? route('shop.category', ['category' => $category, 'promo' => 1]) : route('shop.index', ['promo' => 1]) }}"
+                    variant="gold"
+                    size="sm"
+                    class="w-full sm:w-auto sm:flex-none"
+                >
+                    Voir les promotions
+                </x-ui.button>
+            </section>
+        @endif
 
         {{-- Recherche, tri et filtres --}}
         <form
@@ -144,18 +203,6 @@
                         placeholder="Ex. 20000"
                         class="form-input h-10 w-32 py-0 text-xs"
                     >
-                </label>
-
-                <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-white px-3 text-xs font-semibold text-ink transition-colors hover:border-emerald-brand/50 has-[:checked]:border-emerald-brand has-[:checked]:bg-[#e2f3ec] has-[:checked]:text-emerald-brand">
-                    <input
-                        type="checkbox"
-                        name="stock"
-                        value="1"
-                        class="h-4 w-4 accent-emerald-brand"
-                        @checked($inStock)
-                        onchange="this.form.submit()"
-                    >
-                    En stock uniquement
                 </label>
 
                 <label class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border border-line bg-white px-3 text-xs font-semibold text-ink transition-colors hover:border-emerald-brand/50 has-[:checked]:border-emerald-brand has-[:checked]:bg-[#e2f3ec] has-[:checked]:text-emerald-brand">
@@ -245,6 +292,26 @@
             </div>
 
             <x-ui.pagination :paginator="$products" class="mt-6" />
+        @endif
+
+        {{-- Aide WhatsApp (masquée si aucun numéro n'est configuré) --}}
+        @if ($store['whatsapp'] !== '')
+            <section class="mt-8 mb-6 rounded-card border border-[#cfe6dd] bg-[#e2f3ec] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-emerald-brand text-white">
+                        <x-icon name="whatsapp" class="h-5 w-5" />
+                    </span>
+                    <div>
+                        <h2 class="font-serif text-lg text-emerald-deep">Une question sur un article ?</h2>
+                        <p class="mt-0.5 text-sm text-emerald-brand">
+                            Écrivez-nous sur WhatsApp : nous vous répondons de {{ $store['hours'] }}.
+                        </p>
+                    </div>
+                </div>
+                <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="mt-4 w-full sm:mt-0 sm:w-auto sm:flex-none">
+                    Écrire sur WhatsApp
+                </x-ui.button>
+            </section>
         @endif
     </div>
 @endsection

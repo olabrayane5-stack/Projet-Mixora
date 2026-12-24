@@ -218,7 +218,7 @@
                                     @else
                                         <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f6e7e4] px-2.5 py-1 text-[11px] font-semibold text-[#a4462f]">
                                             <x-icon name="close" class="h-3 w-3" />
-                                            Épuisé — à retirer
+                                            Plus disponible — à retirer
                                         </span>
                                     @endif
 

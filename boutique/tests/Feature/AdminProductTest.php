@@ -6,6 +6,7 @@ use App\Enums\UserRole;
 use App\Models\Category;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\ProductImage;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -21,6 +22,8 @@ class AdminProductTest extends TestCase
         parent::setUp();
         $this->seed();
         Storage::fake('public');
+        // Les tests admin partent d'un catalogue sans photos (les visuels de démonstration sont testés à part).
+        ProductImage::query()->delete();
     }
 
     private function owner(): User
@@ -88,6 +91,13 @@ class AdminProductTest extends TestCase
             ->assertOk()
             ->assertSee('Baume à lèvres')
             ->assertDontSee('Crème éclat visage');
+
+        // Filtre « Visible » : uniquement les produits en ligne ET en stock (comme sur la boutique).
+        $this->actingAs($this->owner())
+            ->get(route('admin.products.index', ['statut' => 'visible']))
+            ->assertOk()
+            ->assertSee('Crème éclat visage')
+            ->assertDontSee('Baume à lèvres');
 
         // Filtre sans résultat.
         $this->actingAs($this->owner())

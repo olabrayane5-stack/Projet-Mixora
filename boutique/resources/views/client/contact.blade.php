@@ -40,6 +40,20 @@
             </span>
         </a>
 
+        {{-- Horaires d'ouverture --}}
+        <section class="mt-4 flex items-start gap-3 rounded-card border border-[#e6d39a] bg-gold-soft p-4 text-[#5c4d18]" aria-labelledby="contact-hours">
+            <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-white/70 text-emerald-brand">
+                <x-icon name="clock" class="h-5 w-5" />
+            </span>
+            <div>
+                <h2 id="contact-hours" class="font-serif text-base text-emerald-deep">Horaires d'ouverture</h2>
+                <p class="mt-0.5 text-sm font-semibold text-emerald-deep">Ouvert {{ $store['hours'] }}</p>
+                <p class="mt-0.5 text-xs">
+                    {{ $store['address'] }} · {{ $store['is_open'] ? 'La boutique est ouverte.' : 'La boutique est fermée pour le moment.' }}
+                </p>
+            </div>
+        </section>
+
         {{-- Coordonnées --}}
         <dl class="mt-4 overflow-hidden rounded-card border border-line bg-white text-sm">
             <div class="flex items-start justify-between gap-3 border-b border-line px-4 py-3.5">
@@ -81,21 +95,29 @@
         </dl>
 
         {{-- WhatsApp + appeler / email --}}
-        <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="lg" class="mt-4 w-full">
-            <x-icon name="whatsapp" class="h-5 w-5" />
-            Écrire sur WhatsApp
-        </x-ui.button>
+        @if ($store['whatsapp'] !== '')
+            <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="lg" class="mt-4 w-full">
+                <x-icon name="whatsapp" class="h-5 w-5" />
+                Écrire sur WhatsApp
+            </x-ui.button>
+        @endif
 
-        <div class="mt-2 grid grid-cols-2 gap-2">
-            <x-ui.button href="tel:{{ preg_replace('/[^0-9+]/', '', $store['phone']) }}" variant="ghost">
-                <x-icon name="phone" class="h-4 w-4" />
-                Appeler
-            </x-ui.button>
-            <x-ui.button href="mailto:{{ $store['email'] }}" variant="ghost">
-                <x-icon name="mail" class="h-4 w-4" />
-                Email
-            </x-ui.button>
-        </div>
+        @if ($store['phone'] !== '' || $store['email'] !== '')
+            <div class="mt-2 grid gap-2 sm:grid-cols-2">
+                @if ($store['phone'] !== '')
+                    <x-ui.button href="tel:{{ preg_replace('/[^0-9+]/', '', $store['phone']) }}" variant="ghost">
+                        <x-icon name="phone" class="h-4 w-4" />
+                        Appeler
+                    </x-ui.button>
+                @endif
+                @if ($store['email'] !== '')
+                    <x-ui.button href="mailto:{{ $store['email'] }}" variant="ghost">
+                        <x-icon name="mail" class="h-4 w-4" />
+                        Email
+                    </x-ui.button>
+                @endif
+            </div>
+        @endif
 
         {{-- Livraison et paiement --}}
         <div class="mt-4 grid gap-3 sm:grid-cols-2">
@@ -141,16 +163,32 @@
             </section>
         </div>
 
-        {{-- Liens utiles --}}
-        <nav class="mt-4 rounded-card border border-line bg-white p-4" aria-label="Liens utiles">
-            <h2 class="font-serif text-base text-ink">Questions fréquentes</h2>
-            <ul class="mt-1.5 grid gap-1 text-xs sm:grid-cols-2">
-                <li><a href="{{ route('pages.show', 'faq') }}" class="link-emerald">Toutes les questions fréquentes</a></li>
-                <li><a href="{{ route('orders.track') }}" class="link-emerald">Suivre ma commande</a></li>
-                <li><a href="{{ route('pages.show', 'retours-remboursements') }}" class="link-emerald">Retours et remboursements</a></li>
-                <li><a href="{{ route('pages.show', 'cgv') }}" class="link-emerald">Conditions générales de vente</a></li>
-            </ul>
-        </nav>
+        {{-- FAQ courte + liens utiles (masquée si la FAQ ne contient aucune réponse) --}}
+        @if ($shortFaq !== [])
+            <section class="mt-4 rounded-card border border-line bg-white p-4" aria-labelledby="contact-faq">
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 id="contact-faq" class="font-serif text-base text-ink">Questions fréquentes</h2>
+                    <a href="{{ route('pages.show', 'faq') }}" class="link-emerald text-xs">Tout voir</a>
+                </div>
+                <div class="mt-1 divide-y divide-line">
+                    @foreach ($shortFaq as $item)
+                        <details class="group py-2.5">
+                            <summary class="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-semibold text-ink">
+                                <span>{{ $item['question'] }}</span>
+                                <x-icon name="chevron-right" class="mt-0.5 h-4 w-4 flex-none text-muted transition-transform group-open:rotate-90" />
+                            </summary>
+                            <p class="mt-1.5 text-xs leading-relaxed text-muted">{{ $item['answer'] }}</p>
+                        </details>
+                    @endforeach
+                </div>
+                <ul class="mt-3 grid gap-1 border-t border-dashed border-line pt-3 text-xs sm:grid-cols-2">
+                    <li><a href="{{ route('pages.show', 'faq') }}" class="link-emerald">Toutes les questions fréquentes</a></li>
+                    <li><a href="{{ route('orders.track') }}" class="link-emerald">Suivre ma commande</a></li>
+                    <li><a href="{{ route('pages.show', 'retours-remboursements') }}" class="link-emerald">Retours et remboursements</a></li>
+                    <li><a href="{{ route('pages.show', 'cgv') }}" class="link-emerald">Conditions générales de vente</a></li>
+                </ul>
+            </section>
+        @endif
 
         {{-- Réseaux sociaux --}}
         @if ($socials !== [])

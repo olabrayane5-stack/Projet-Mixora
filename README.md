@@ -25,13 +25,14 @@ Si l'ancien dossier n'est plus a `C:\xampp\htdocs\mixora`, ouvrir `_initialiser.
 - Administration : `http://localhost/Projet_Mixora/boutique/public/admin`.
 - Base de donnees : MySQL via XAMPP, base `mixora`, configuration dans `boutique/.env`.
 - Comptes de demonstration (a changer avant mise en ligne) :
-  - proprietaire : `irene@mixora.bj` / `Mixora2026!`
-  - gestionnaire : `gestion@mixora.bj` / `Mixora2026!`
+  - proprietaire : `irene@mixora.bj`
+  - gestionnaire : `gestion@mixora.bj`
+  - mot de passe : defini par `ADMIN_DEMO_PASSWORD` dans `boutique/.env` (obligatoire pour lancer les seeders ; refuse s'il est vide ou egal a l'ancien mot de passe de demonstration en production).
 - Commandes utiles (depuis `boutique/`) :
   - `C:\xampp\php\php.exe artisan migrate:fresh --seed --force`
   - `C:\xampp\php\php.exe artisan test`
   - `npm run build`
-- Etat d'avancement : J1-J16 termines cote developpement : site fonctionnellement complet (jalon J14), durci (journaux, sauvegardes, tests) et recette interne documentee (`docs/RECETTE_INTERNE.md`). Restent les contenus reels et la recette cliente (J17-J20), qui necessitent la cliente et l'hebergement.
+- Etat d'avancement : J1-J16 termines cote developpement : site fonctionnellement complet (jalon J14), durci (journaux, sauvegardes, tests) et recette interne documentee (`docs/RECETTE_INTERNE.md`). Les 14 produits de demonstration disposent de visuels illustres de demonstration (WebP, a remplacer par les vraies photos). Restent les contenus reels et la recette cliente (J17-J20), qui necessitent la cliente et l'hebergement.
 
 ## Regles du projet
 

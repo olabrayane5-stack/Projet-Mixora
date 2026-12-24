@@ -20,6 +20,7 @@ stock faible et ruptures, dernières commandes et produits les plus vendus. Cliq
   Ajoutez jusqu'à 5 photos (JPG, PNG ou WebP, 2 Mo max chacune) : elles sont automatiquement optimisées.
 - **Ancien prix** : pour afficher un prix barré (promotion), mettez un ancien prix supérieur au prix actuel.
 - **Slug** : l'adresse de la fiche produit. Laissez vide : il est généré à partir du nom.
+- **Stock à 0 = rupture** : un produit dont le stock tombe à 0 disparaît automatiquement de la boutique (il reste dans l'administration avec le badge « Rupture »). Il réapparaît tout seul dès que vous saisissez un nouveau stock. Une cliente qui l'avait déjà mis dans son panier le voit marqué « Plus disponible — à retirer » (non compté dans le total).
 - **Visible / Nouveauté** : décochez « Visible » pour retirer un produit de la boutique sans le supprimer.
 - **Modifier / Masquer / Dupliquer / Supprimer** : depuis la liste. Un produit déjà commandé ne peut pas être supprimé
   (masquez-le) pour garder l'historique des ventes.
@@ -68,6 +69,6 @@ Ne supprimez pas le dossier des sauvegardes de l'hébergement.
 ## 10. En cas de problème
 
 - Une erreur à l'écran : notez la page et ce qui était fait, prévenez le prestataire.
-- Un produit disparu : vérifiez son statut « Visible » dans Produits.
+- Un produit disparu : vérifiez son stock dans Produits (à 0, il est en rupture et masqué de la boutique jusqu'à son réapprovisionnement) et son statut « Visible ».
 - Une commande introuvable : cherchez par téléphone ou par référence dans Commandes.
 - Mot de passe perdu : le propriétaire peut réinitialiser le mot de passe d'un autre compte admin, ou vous pouvez demander une réinitialisation depuis la page connexion (site cliente).

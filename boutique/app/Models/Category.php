@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Storage;
 
 class Category extends Model
 {
@@ -39,6 +41,34 @@ class Category extends Model
     public function products(): HasMany
     {
         return $this->hasMany(Product::class);
+    }
+
+    /**
+     * Produit utilisé en repli pour illustrer le rayon quand celui-ci n'a pas
+     * d'image propre : le premier produit disponible (en ligne et en stock)
+     * disposant d'au moins une photo.
+     *
+     * @return HasOne<Product, $this>
+     */
+    public function coverProduct(): HasOne
+    {
+        return $this->hasOne(Product::class)
+            ->available()
+            ->whereHas('images')
+            ->oldest('id');
+    }
+
+    /**
+     * URL de l'image affichée pour le rayon : image du rayon ajoutée dans
+     * l'administration en priorité, sinon photo du produit de repli.
+     */
+    public function coverImageUrl(): ?string
+    {
+        if ($this->image) {
+            return Storage::disk('public')->url($this->image);
+        }
+
+        return $this->coverProduct?->images->first()?->url();
     }
 
     /**

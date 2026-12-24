@@ -36,7 +36,7 @@ class DashboardController extends Controller
         $averageBasket = $ordersMonthCount > 0 ? (int) round($revenueMonth / $ordersMonthCount) : 0;
 
         $productsCount = Product::query()->count();
-        $visibleProductsCount = Product::query()->where('is_visible', true)->count();
+        $visibleProductsCount = Product::query()->available()->count();
 
         $lowStockProducts = Product::query()
             ->where('stock', '>', 0)

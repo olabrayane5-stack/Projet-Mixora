@@ -84,6 +84,20 @@ class Product extends Model
     }
 
     /**
+     * Produit réellement affiché et achetable dans la boutique : en ligne ET en stock.
+     * Dès que le stock tombe à 0, le produit disparaît automatiquement du site
+     * (il reste dans l'administration avec le statut « Rupture ») et réapparaît
+     * dès qu'il est réapprovisionné.
+     *
+     * @param  Builder<Product>  $query
+     * @return Builder<Product>
+     */
+    public function scopeAvailable(Builder $query): Builder
+    {
+        return $query->where('is_visible', true)->where('stock', '>', 0);
+    }
+
+    /**
      * @param  Builder<Product>  $query
      * @return Builder<Product>
      */

@@ -2,7 +2,6 @@
 
 @php
     $fcfa = fn (int|float $amount) => \App\Support\Format::fcfa($amount);
-    $outOfStock = $product->isOutOfStock();
     $lowStock = $product->isLowStock($lowStockThreshold);
     $discount = $product->discountPercent();
     $firstImage = $images->first();
@@ -51,7 +50,7 @@
                                 x-show="active === {{ $index }}"
                                 @if ($index > 0) x-cloak @endif
                                 loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
-                                class="absolute inset-0 h-full w-full object-cover {{ $outOfStock ? 'opacity-70 grayscale-[25%]' : '' }}"
+                                class="absolute inset-0 h-full w-full object-cover"
                             >
                         @endforeach
                     @endif
@@ -64,12 +63,6 @@
                             <span class="rounded-full bg-[#a4462f] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white">-{{ $discount }} %</span>
                         @endif
                     </div>
-
-                    @if ($outOfStock)
-                        <div class="absolute inset-x-0 bottom-0 bg-white/90 px-4 py-2 text-center text-xs font-bold tracking-[1.5px] text-[#a4462f] uppercase">
-                            Produit épuisé
-                        </div>
-                    @endif
                 </div>
 
                 @if ($images->count() > 1)
@@ -117,16 +110,6 @@
                 @endif
                 <p class="mt-1 text-xs text-muted">Unité : {{ $product->unit }}</p>
 
-                {{-- Disponibilité : produit épuisé (pour les produits en stock, l'indicateur est à côté de la quantité) --}}
-                @if ($outOfStock)
-                    <p class="mt-4">
-                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f6e7e4] px-3 py-1 text-xs font-semibold text-[#a4462f]">
-                            <x-icon name="close" class="h-3.5 w-3.5" />
-                            Épuisé — produit momentanément indisponible
-                        </span>
-                    </p>
-                @endif
-
                 {{-- Emplacement variantes (V2) --}}
                 <div class="mt-4 flex items-start gap-2 rounded-[10px] border border-dashed border-line bg-white/60 px-3 py-2 text-xs text-muted">
                     <x-icon name="grid" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
@@ -134,88 +117,75 @@
                 </div>
 
                 {{-- Quantité et ajout au panier --}}
-                @if ($outOfStock)
-                    <div class="mt-5 space-y-2">
-                        <x-ui.button variant="ghost" size="lg" class="w-full" disabled>
-                            <x-icon name="cart" class="h-4 w-4" />
-                            Produit épuisé
-                        </x-ui.button>
-                        <x-ui.button href="{{ $productWhatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="lg" class="w-full">
-                            <x-icon name="whatsapp" class="h-5 w-5" />
-                            Me prévenir sur WhatsApp
-                        </x-ui.button>
-                    </div>
-                @else
-                    <form
-                        method="POST"
-                        action="{{ route('cart.add') }}"
-                        class="mt-4"
-                        x-data="{ qty: 1, max: {{ max(1, (int) $product->stock) }} }"
-                        x-on:submit="qty = Math.min(Math.max(1, parseInt(qty) || 1), max)"
-                    >
-                        @csrf
-                        <input type="hidden" name="product_id" value="{{ $product->id }}">
+                <form
+                    method="POST"
+                    action="{{ route('cart.add') }}"
+                    class="mt-4"
+                    x-data="{ qty: 1, max: {{ max(1, (int) $product->stock) }} }"
+                    x-on:submit="qty = Math.min(Math.max(1, parseInt(qty) || 1), max)"
+                >
+                    @csrf
+                    <input type="hidden" name="product_id" value="{{ $product->id }}">
 
-                        {{-- Quantité à gauche, disponibilité à droite (maquette 03 - Fiche produit) --}}
-                        <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-                            <div class="flex flex-none items-center rounded-[10px] border border-line bg-white">
-                                <button
-                                    type="button"
-                                    x-on:click="qty = Math.max(1, qty - 1)"
-                                    :disabled="qty <= 1"
-                                    class="flex h-11 w-11 items-center justify-center text-lg font-bold text-emerald-brand disabled:opacity-40"
-                                    aria-label="Diminuer la quantité"
-                                >
-                                    −
-                                </button>
-                                <label for="quantity" class="sr-only">Quantité</label>
-                                <input
-                                    id="quantity"
-                                    type="number"
-                                    name="quantity"
-                                    x-model.number="qty"
-                                    min="1"
-                                    max="{{ $product->stock }}"
-                                    value="1"
-                                    inputmode="numeric"
-                                    class="h-11 w-12 border-x border-line bg-white text-center text-sm font-bold text-ink focus:outline-none"
-                                >
-                                <button
-                                    type="button"
-                                    x-on:click="qty = Math.min(max, qty + 1)"
-                                    :disabled="qty >= max"
-                                    class="flex h-11 w-11 items-center justify-center text-lg font-bold text-emerald-brand disabled:opacity-40"
-                                    aria-label="Augmenter la quantité"
-                                >
-                                    +
-                                </button>
-                            </div>
-
-                            @if ($lowStock)
-                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7a6114]">
-                                    <x-icon name="clock" class="h-3.5 w-3.5" />
-                                    Plus que {{ $product->stock }} en stock
-                                </span>
-                            @else
-                                <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-brand">
-                                    <x-icon name="check" class="h-3.5 w-3.5" />
-                                    En stock ({{ $product->stock }})
-                                </span>
-                            @endif
+                    {{-- Quantité à gauche, disponibilité à droite (maquette 03 - Fiche produit) --}}
+                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                        <div class="flex flex-none items-center rounded-[10px] border border-line bg-white">
+                            <button
+                                type="button"
+                                x-on:click="qty = Math.max(1, qty - 1)"
+                                :disabled="qty <= 1"
+                                class="flex h-11 w-11 items-center justify-center text-lg font-bold text-emerald-brand disabled:opacity-40"
+                                aria-label="Diminuer la quantité"
+                            >
+                                −
+                            </button>
+                            <label for="quantity" class="sr-only">Quantité</label>
+                            <input
+                                id="quantity"
+                                type="number"
+                                name="quantity"
+                                x-model.number="qty"
+                                min="1"
+                                max="{{ $product->stock }}"
+                                value="1"
+                                inputmode="numeric"
+                                class="h-11 w-12 border-x border-line bg-white text-center text-sm font-bold text-ink focus:outline-none"
+                            >
+                            <button
+                                type="button"
+                                x-on:click="qty = Math.min(max, qty + 1)"
+                                :disabled="qty >= max"
+                                class="flex h-11 w-11 items-center justify-center text-lg font-bold text-emerald-brand disabled:opacity-40"
+                                aria-label="Augmenter la quantité"
+                            >
+                                +
+                            </button>
                         </div>
 
-                        <x-ui.button type="submit" size="lg" class="mt-3 w-full">
-                            <x-icon name="cart" class="h-4 w-4 flex-none" />
-                            Ajouter au panier
-                        </x-ui.button>
-                        <p class="mt-1.5 text-[11px] text-muted">Quantité maximale : {{ $product->stock }} (stock disponible).</p>
-                    </form>
+                        @if ($lowStock)
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7a6114]">
+                                <x-icon name="clock" class="h-3.5 w-3.5" />
+                                Plus que {{ $product->stock }} en stock
+                            </span>
+                        @else
+                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-brand">
+                                <x-icon name="check" class="h-3.5 w-3.5" />
+                                En stock ({{ $product->stock }})
+                            </span>
+                        @endif
+                    </div>
 
-                    <x-ui.button href="{{ $productWhatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="lg" class="mt-2 w-full">
-                        <x-icon name="whatsapp" class="h-5 w-5" />
-                        Commander sur WhatsApp
+                    <x-ui.button type="submit" size="lg" class="mt-3 w-full">
+                        <x-icon name="cart" class="h-4 w-4 flex-none" />
+                        Ajouter au panier
                     </x-ui.button>
-                @endif
+                    <p class="mt-1.5 text-[11px] text-muted">Quantité maximale : {{ $product->stock }} (stock disponible).</p>
+                </form>
+
+                <x-ui.button href="{{ $productWhatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="lg" class="mt-2 w-full">
+                    <x-icon name="whatsapp" class="h-5 w-5" />
+                    Commander sur WhatsApp
+                </x-ui.button>
 
                 {{-- Partage (petit geste qui fait circuler le produit) --}}
                 <p class="mt-2 text-center text-xs">
@@ -317,7 +287,7 @@
                 'url' => route('product.show', $product),
                 'priceCurrency' => 'XOF',
                 'price' => $product->price,
-                'availability' => $outOfStock ? 'https://schema.org/OutOfStock' : 'https://schema.org/InStock',
+                'availability' => 'https://schema.org/InStock',
                 'itemCondition' => 'https://schema.org/NewCondition',
                 'seller' => ['@type' => 'Store', 'name' => $store['name']],
             ],

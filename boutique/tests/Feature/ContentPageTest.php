@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Models\Category;
+use App\Models\Page;
 use App\Models\Setting;
+use App\Models\Zone;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -83,6 +86,96 @@ class ContentPageTest extends TestCase
             ->assertSee(route('contact'), false);
     }
 
+    public function test_contact_page_shows_hours_and_a_short_faq(): void
+    {
+        $this->get(route('contact'))
+            ->assertOk()
+            ->assertSee('id="contact-hours"', false)
+            ->assertSee('Ouvert 08h - 21h')
+            ->assertSee('id="contact-faq"', false)
+            ->assertSee('Faut-il un compte pour commander ?')
+            ->assertSee('La livraison est-elle offerte ?')
+            ->assertSee('Comment suivre ma commande ?')
+            ->assertSee('Comment se passe un retour ou un article endommagé ?')
+            ->assertSee('<details', false)
+            ->assertDontSee('PayPal');
+    }
+
+    public function test_contact_page_hides_the_short_faq_when_the_faq_has_no_answers(): void
+    {
+        Page::query()->where('slug', 'faq')->update(['content' => '']);
+
+        $this->get(route('contact'))
+            ->assertOk()
+            ->assertSee('id="contact-hours"', false)
+            ->assertDontSee('id="contact-faq"', false)
+            ->assertDontSee('Faut-il un compte pour commander ?');
+    }
+
+    public function test_about_page_shows_univers_delivery_and_shop_button(): void
+    {
+        $response = $this->get(route('pages.show', 'a-propos'));
+
+        $response->assertOk();
+        $response->assertSee('id="about-univers"', false);
+        foreach (['Beauté', 'Maison', 'Cuisine', 'Électro', 'Kids', 'Mode'] as $name) {
+            $response->assertSee($name);
+        }
+        $response->assertSee('id="about-livraison"', false);
+        $response->assertSee('Livraison Porto-Novo');
+        $response->assertSee('1 000 FCFA');
+        $response->assertSee('Retrait en magasin');
+        $response->assertSee('Gratuit');
+        $response->assertSee('Découvrir la boutique');
+        $response->assertSee(route('shop.index'), false);
+    }
+
+    public function test_about_page_hides_sections_without_real_content(): void
+    {
+        Category::query()->update(['is_visible' => false]);
+        Zone::query()->update(['is_active' => false]);
+
+        $this->get(route('pages.show', 'a-propos'))
+            ->assertOk()
+            ->assertSee('Mille envies, une seule adresse.')
+            ->assertSee('Découvrir la boutique')
+            ->assertDontSee('id="about-univers"', false)
+            ->assertDontSee('id="about-livraison"', false);
+    }
+
+    public function test_faq_page_groups_questions_by_theme_in_collapsible_panels(): void
+    {
+        $response = $this->get(route('pages.show', 'faq'));
+
+        $response->assertOk();
+        $response->assertSee('faq-theme-0', false);
+        $response->assertSee('>Commander</h2>', false);
+        $response->assertSee('>Paiement</h2>', false);
+        $response->assertSee('>Livraison</h2>', false);
+        $response->assertSee('>Suivi</h2>', false);
+        $response->assertSee('>Retours</h2>', false);
+        $response->assertSee('<details', false);
+        $response->assertSee('<summary', false);
+        $response->assertSeeInOrder([
+            'Faut-il un compte pour commander ?',
+            'Quels moyens acceptez-vous ?',
+            'La livraison est-elle offerte ?',
+            'Comment suivre ma commande ?',
+            'Comment se passe un retour ou un article endommagé ?',
+        ]);
+    }
+
+    public function test_faq_page_hides_collapsible_sections_when_there_are_no_answered_questions(): void
+    {
+        Page::query()->where('slug', 'faq')->update(['content' => '[À compléter : questions à valider avec la cliente.]']);
+
+        $this->get(route('pages.show', 'faq'))
+            ->assertOk()
+            ->assertSee('Questions fréquentes')
+            ->assertDontSee('<details', false)
+            ->assertDontSee('[À compléter', false);
+    }
+
     public function test_faq_and_about_pages_render_their_content(): void
     {
         $this->get(route('pages.show', 'faq'))
@@ -109,6 +202,71 @@ class ContentPageTest extends TestCase
         $response->assertSee('Retours et remboursements');
         $response->assertSee(route('pages.show', 'cgv'), false);
         $response->assertSee(route('pages.show', 'politique-confidentialite'), false);
+    }
+
+    public function test_unfilled_placeholders_and_working_notes_are_hidden(): void
+    {
+        // À propos : le paragraphe de travail disparaît, le texte réel reste.
+        $this->get(route('pages.show', 'a-propos'))
+            ->assertOk()
+            ->assertSee('Mille envies, une seule adresse.')
+            ->assertDontSee('[À compléter', false);
+
+        // FAQ : la question dont la réponse manque n'est pas affichée.
+        $this->get(route('pages.show', 'faq'))
+            ->assertOk()
+            ->assertSee('Faut-il un compte pour commander ?')
+            ->assertDontSee('Quel est le délai de livraison ?')
+            ->assertDontSee('[À compléter', false);
+
+        // Mentions légales : les champs vides et leurs titres de section sont masqués.
+        $this->get(route('pages.show', 'mentions-legales'))
+            ->assertOk()
+            ->assertSee('ÉDITEUR DU SITE')
+            ->assertSee('Email : contact@mixora.bj.')
+            ->assertDontSee('Téléphone :')
+            ->assertDontSee('IDENTIFICATION')
+            ->assertDontSee('RCCM')
+            ->assertDontSee('IFU')
+            ->assertDontSee('HÉBERGEMENT')
+            ->assertDontSee('[À compléter', false)
+            ->assertDontSee('Ce document doit être relu', false);
+
+        // CGV : la clause non rédigée et la phrase de travail sont masquées.
+        $this->get(route('pages.show', 'cgv'))
+            ->assertOk()
+            ->assertSee('1. OBJET')
+            ->assertDontSee('7. DROIT APPLICABLE')
+            ->assertDontSee('[À compléter', false)
+            ->assertDontSee('Ce document est un projet à relire', false);
+
+        // Confidentialité : la phrase de travail est masquée.
+        $this->get(route('pages.show', 'politique-confidentialite'))
+            ->assertOk()
+            ->assertSee('DONNÉES COLLECTÉES')
+            ->assertDontSee('Ce document doit être relu', false);
+
+        // Retours : sections vides masquées, l'email de contact reste affiché.
+        $this->get(route('pages.show', 'retours-remboursements'))
+            ->assertOk()
+            ->assertSee('ARTICLE DÉFECTUEUX')
+            ->assertSee('Email : contact@mixora.bj.')
+            ->assertDontSee('RÉTRACTATION ET ÉCHANGES')
+            ->assertDontSee('REMBOURSEMENT')
+            ->assertDontSee('WhatsApp / téléphone')
+            ->assertDontSee('[À compléter', false);
+    }
+
+    public function test_work_notice_is_hidden_in_production(): void
+    {
+        $this->app['env'] = 'production';
+
+        foreach (['mentions-legales', 'cgv', 'politique-confidentialite', 'retours-remboursements'] as $slug) {
+            $this->get(route('pages.show', $slug))
+                ->assertOk()
+                ->assertDontSee('Document de travail')
+                ->assertDontSee('[À compléter', false);
+        }
     }
 
     public function test_404_page_is_customized(): void

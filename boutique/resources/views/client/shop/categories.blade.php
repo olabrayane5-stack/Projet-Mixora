@@ -73,19 +73,55 @@
             </div>
         @endif
 
-        <section class="mt-8 rounded-card border border-[#cfe6dd] bg-[#e2f3ec] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
-            <div class="flex items-start gap-3">
-                <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-emerald-brand text-white">
-                    <x-icon name="whatsapp" class="h-5 w-5" />
-                </span>
-                <div>
-                    <h2 class="font-serif text-lg text-emerald-deep">Vous ne trouvez pas ce que vous cherchez ?</h2>
-                    <p class="mt-0.5 text-sm text-emerald-brand">Demandez-nous sur WhatsApp : nous vérifions la disponibilité en magasin.</p>
+        {{-- Nouveautés (masquées s'il n'y en a pas) --}}
+        @if ($newProducts->isNotEmpty())
+            <section class="mt-8" aria-labelledby="rayons-new-title">
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 id="rayons-new-title" class="font-serif text-xl text-ink sm:text-2xl">Nouveautés</h2>
+                    <a href="{{ route('shop.index') }}" class="link-emerald text-xs">Tout voir</a>
                 </div>
-            </div>
-            <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="mt-4 w-full sm:mt-0 sm:w-auto sm:flex-none">
-                Écrire sur WhatsApp
-            </x-ui.button>
-        </section>
+                <p class="mt-0.5 text-sm text-muted">Les derniers articles arrivés dans les rayons.</p>
+
+                <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    @foreach ($newProducts as $product)
+                        <x-product-card :product="$product" :href="route('product.show', $product)" :quick-add="false" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        {{-- Promotions (masquées s'il n'y en a pas) --}}
+        @if ($promoProducts->isNotEmpty())
+            <section class="mt-8" aria-labelledby="rayons-promo-title">
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 id="rayons-promo-title" class="font-serif text-xl text-ink sm:text-2xl">Promotions</h2>
+                    <a href="{{ route('shop.index', ['promo' => 1]) }}" class="link-emerald text-xs">Tout voir</a>
+                </div>
+                <p class="mt-0.5 text-sm text-muted">Les articles à prix réduit du moment, tant qu'il y en a.</p>
+
+                <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+                    @foreach ($promoProducts as $product)
+                        <x-product-card :product="$product" :href="route('product.show', $product)" :quick-add="false" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
+
+        @if ($store['whatsapp'] !== '')
+            <section class="mt-8 mb-6 rounded-card border border-[#cfe6dd] bg-[#e2f3ec] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+                <div class="flex items-start gap-3">
+                    <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-emerald-brand text-white">
+                        <x-icon name="whatsapp" class="h-5 w-5" />
+                    </span>
+                    <div>
+                        <h2 class="font-serif text-lg text-emerald-deep">Vous ne trouvez pas ce que vous cherchez ?</h2>
+                        <p class="mt-0.5 text-sm text-emerald-brand">Demandez-nous sur WhatsApp : nous vérifions la disponibilité en magasin.</p>
+                    </div>
+                </div>
+                <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="mt-4 w-full sm:mt-0 sm:w-auto sm:flex-none">
+                    Écrire sur WhatsApp
+                </x-ui.button>
+            </section>
+        @endif
     </div>
 @endsection

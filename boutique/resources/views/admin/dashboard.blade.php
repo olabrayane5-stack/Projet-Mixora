@@ -28,7 +28,7 @@
 
         $secondaryKpis = [
             ['label' => 'Panier moyen', 'value' => $fcfa($averageBasket), 'hint' => 'Sur le mois en cours'],
-            ['label' => 'Produits en ligne', 'value' => $visibleProductsCount.' / '.$productsCount, 'hint' => 'Visibles sur la boutique'],
+            ['label' => 'Produits en ligne', 'value' => $visibleProductsCount.' / '.$productsCount, 'hint' => 'Visibles et en stock sur la boutique'],
             ['label' => 'Stock faible', 'value' => $lowStockProducts->count() > 0 ? (string) $lowStockProducts->count() : '0', 'hint' => 'Seuil : '.$lowStockThreshold.' unités ou moins'],
             ['label' => 'Ruptures de stock', 'value' => (string) $outOfStockCount, 'hint' => 'Produits à réapprovisionner'],
         ];
@@ -138,7 +138,7 @@
                         @if ($outOfStockCount > 0)
                             <li class="flex items-center justify-between gap-3 py-2.5">
                                 <p class="text-sm font-semibold text-ink">Produits en rupture</p>
-                                <x-ui.badge color="red">{{ $outOfStockCount }} épuisé{{ $outOfStockCount > 1 ? 's' : '' }}</x-ui.badge>
+                                <x-ui.badge color="red">{{ $outOfStockCount }} en rupture</x-ui.badge>
                             </li>
                         @endif
                     </ul>

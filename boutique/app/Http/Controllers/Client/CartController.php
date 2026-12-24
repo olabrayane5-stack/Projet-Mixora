@@ -48,10 +48,9 @@ class CartController extends Controller
             $inCart = array_map(fn (array $line) => $line['product']->id, $lines);
 
             $suggestions = Product::query()
-                ->visible()
+                ->available()
                 ->whereHas('category', fn (Builder $query) => $query->visible())
                 ->whereNotIn('id', $inCart)
-                ->where('stock', '>', 0)
                 ->with(['category', 'images'])
                 // Les promotions d'abord, puis les nouveautés.
                 ->orderByRaw('CASE WHEN old_price IS NOT NULL AND old_price > price THEN 0 ELSE 1 END')

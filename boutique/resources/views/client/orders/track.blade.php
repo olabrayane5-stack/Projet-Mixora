@@ -116,6 +116,11 @@
                 {{-- Frise des statuts --}}
                 <x-order-timeline :order="$order" class="mt-5" />
 
+                <p class="mt-3 rounded-[10px] bg-cream px-3 py-2 text-xs leading-relaxed text-muted">
+                    <span class="font-semibold text-ink">{{ $order->status->label() }} :</span>
+                    {{ $order->status->explanation() }}
+                </p>
+
                 <dl class="mt-2 space-y-1.5 border-t border-dashed border-line pt-3 text-sm">
                     <div class="flex items-center justify-between gap-3">
                         <dt class="text-muted">Paiement</dt>
@@ -128,10 +133,12 @@
                 </dl>
             </section>
 
-            <x-ui.button href="{{ $orderWhatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" class="mt-4 w-full">
-                <x-icon name="whatsapp" class="h-5 w-5" />
-                Contacter le magasin
-            </x-ui.button>
+            @if ($store['whatsapp'] !== '')
+                <x-ui.button href="{{ $orderWhatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" class="mt-4 w-full">
+                    <x-icon name="whatsapp" class="h-5 w-5" />
+                    Contacter le magasin
+                </x-ui.button>
+            @endif
 
             <p class="mt-3 text-center text-xs">
                 <a href="{{ $receiptUrl }}" class="link-emerald inline-flex items-center gap-1.5">
@@ -141,7 +148,11 @@
             </p>
 
             <p class="mt-4 mb-6 text-center text-xs text-muted">
-                Une question ? Écrivez-nous sur WhatsApp au {{ $store['phone'] }} — ouvert {{ $store['hours'] }}.
+                Une question ?
+                @if ($store['whatsapp'] !== '')
+                    Écrivez-nous sur WhatsApp{{ $store['phone'] !== '' ? ' au '.$store['phone'] : '' }} —
+                @endif
+                ouvert {{ $store['hours'] }}.
             </p>
         @else
             <div class="mt-4 grid gap-3 sm:grid-cols-2">
@@ -174,10 +185,12 @@
                         {{ $store['name'] }}, {{ $store['address'] }} - ouvert {{ $store['hours'] }}.
                     </p>
                     <div class="mt-2 space-y-1.5">
-                        <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="sm" class="w-full">
-                            <x-icon name="whatsapp" class="h-4 w-4" />
-                            Écrire sur WhatsApp
-                        </x-ui.button>
+                        @if ($store['whatsapp'] !== '')
+                            <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="sm" class="w-full">
+                                <x-icon name="whatsapp" class="h-4 w-4" />
+                                Écrire sur WhatsApp
+                            </x-ui.button>
+                        @endif
                         <x-ui.button href="{{ route('contact') }}" variant="ghost" size="sm" class="w-full">
                             <x-icon name="pin" class="h-4 w-4" />
                             Contact et horaires
@@ -187,7 +200,8 @@
             </div>
 
             {{-- Comment ça marche --}}
-            <ol class="mt-3 grid gap-2 sm:grid-cols-3" aria-label="Comment suivre votre commande">
+            <h2 class="mt-5 font-serif text-lg text-ink">Comment suivre votre commande</h2>
+            <ol class="mt-2 grid gap-2 sm:grid-cols-3" aria-label="Comment suivre votre commande">
                 <li class="rounded-card border border-line bg-white p-3">
                     <p class="text-xs font-semibold text-ink">1. Gardez votre référence</p>
                     <p class="mt-0.5 text-[11px] text-muted">Reçue à la commande.</p>
@@ -201,6 +215,21 @@
                     <p class="mt-0.5 text-[11px] text-muted">Chaque étape se met à jour.</p>
                 </li>
             </ol>
+
+            {{-- Explication des statuts --}}
+            <section class="mt-4 mb-6 rounded-card border border-line bg-white p-4" aria-labelledby="track-statuses">
+                <h2 id="track-statuses" class="font-serif text-lg text-ink">Que veut dire chaque statut ?</h2>
+                <ul class="mt-2.5 space-y-2.5">
+                    @foreach (\App\Enums\OrderStatus::cases() as $status)
+                        <li class="flex flex-wrap items-start gap-x-2.5 gap-y-1">
+                            <span class="inline-flex flex-none rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $status->badgeClass() }}">
+                                {{ $status->label() }}
+                            </span>
+                            <span class="min-w-0 flex-1 basis-48 text-xs leading-relaxed text-muted">{{ $status->explanation() }}</span>
+                        </li>
+                    @endforeach
+                </ul>
+            </section>
         @endif
     </div>
 @endsection

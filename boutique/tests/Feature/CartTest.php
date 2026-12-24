@@ -175,14 +175,15 @@ class CartTest extends TestCase
 
     public function test_product_cards_link_to_the_product_page_and_shop_cards_offer_quick_add(): void
     {
-        // Maquette 02 : la grille boutique propose « Ajouter » (ou « Épuisé ») et mène à la fiche.
+        // Maquette 02 : la grille boutique propose « Ajouter » et mène à la fiche (les produits en rupture sont masqués).
         $shop = $this->get(route('shop.index'));
 
         $shop->assertOk();
         $shop->assertSee(route('product.show', 'creme-eclat-visage'), false);
         $shop->assertSee(route('cart.add'), false);
         $shop->assertSee('Ajouter Crème éclat visage au panier');
-        $shop->assertDontSee('Ajouter Baume à lèvres au panier');
+        $shop->assertDontSee('Baume à lèvres');
+        $shop->assertDontSee('Épuisé');
 
         // Maquette 01 : sur l'accueil, les cartes « Nouveautés » n'ont pas de bouton « Ajouter ».
         $home = $this->get(route('home'));

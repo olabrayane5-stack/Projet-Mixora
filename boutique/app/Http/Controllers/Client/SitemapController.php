@@ -32,7 +32,7 @@ class SitemapController extends Controller
             ];
         }
 
-        foreach (Product::query()->visible()->whereHas('category', fn ($query) => $query->visible())->orderByDesc('updated_at')->get() as $product) {
+        foreach (Product::query()->available()->whereHas('category', fn ($query) => $query->visible())->orderByDesc('updated_at')->get() as $product) {
             $urls[] = [
                 'loc' => route('product.show', $product),
                 'lastmod' => $product->updated_at?->toAtomString(),

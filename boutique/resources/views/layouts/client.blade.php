@@ -1,8 +1,8 @@
 @php
     $cartCount = (int) ($cartCount ?? 0);
     $navLink = fn (bool $active) => $active
-        ? 'font-semibold text-emerald-brand'
-        : 'text-muted hover:text-emerald-brand';
+        ? 'font-semibold text-emerald-brand border-b-2 border-gold pb-1'
+        : 'text-ink hover:text-emerald-brand border-b-2 border-transparent pb-1';
 
     // Données structurées schema.org du magasin (SEO).
     $storeSchema = array_filter([
@@ -47,6 +47,8 @@
     @endif
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0f6b5c">
+    <script>document.documentElement.classList.add('js');</script>
+    <noscript><style>[data-reveal]{opacity:1 !important;transform:none !important;}</style></noscript>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b5c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23f3e8c6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
     <script type="application/ld+json">{!! json_encode($storeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @stack('structured_data')
@@ -84,7 +86,7 @@
                 {{ $store['name'] }}
             </a>
 
-            <nav class="hidden flex-1 items-center justify-center gap-6 text-[13px] md:flex" aria-label="Navigation principale">
+            <nav class="hidden flex-1 items-center justify-center gap-6 text-[14px] md:flex" aria-label="Navigation principale">
                 <a href="{{ route('home') }}" class="{{ $navLink(request()->routeIs('home')) }}">Accueil</a>
                 <a href="{{ route('shop.index') }}" class="{{ $navLink(request()->routeIs('shop.*')) }}">Boutique</a>
                 <a href="{{ route('shop.categories') }}" class="{{ $navLink(request()->routeIs('shop.categories')) }}">Nos rayons</a>
@@ -108,6 +110,14 @@
                     title="Rechercher"
                 >
                     <x-icon name="search" class="h-4 w-4" />
+                </a>
+                <a
+                    href="{{ route('account.index') }}"
+                    class="hidden h-10 w-10 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:inline-flex"
+                    aria-label="Mon compte"
+                    title="Mon compte"
+                >
+                    <x-icon name="user" class="h-4 w-4" />
                 </a>
                 <a
                     href="{{ route('cart.index') }}"

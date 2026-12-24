@@ -12,26 +12,136 @@
 
         <h1 class="mt-3 font-serif text-2xl text-ink sm:text-3xl">{{ $page->title }}</h1>
 
-        @if ($isLegal)
+        @if ($isLegal && ! app()->environment('production'))
             <p class="mt-3 flex items-start gap-2 rounded-[10px] border border-[#e6d39a] bg-gold-soft px-3 py-2 text-xs text-[#7a6114]">
                 <x-icon name="clock" class="mt-0.5 h-4 w-4 flex-none" />
-                <span>Document de travail : ce texte doit être relu et validé par la cliente avant la mise en ligne (les mentions « [À compléter] » seront remplacées).</span>
+                <span>Document de travail : ce texte doit être relu et validé par la cliente avant la mise en ligne (les informations non renseignées sont masquées).</span>
             </p>
         @endif
 
-        <article class="mt-4 rounded-card border border-line bg-white p-5 text-sm leading-relaxed text-ink sm:p-7">
-            <div class="space-y-4 whitespace-pre-line">{{ $page->content }}</div>
-        </article>
+        @if ($page->slug === 'faq' && $faqSections !== [])
+            {{-- FAQ : questions repliables, regroupées par thème --}}
+            <div class="mt-4 space-y-4">
+                @foreach ($faqSections as $section)
+                    @php
+                        $lower = mb_strtolower($section['title'], 'UTF-8');
+                        $theme = mb_strtoupper(mb_substr($lower, 0, 1, 'UTF-8'), 'UTF-8').mb_substr($lower, 1, null, 'UTF-8');
+                    @endphp
+                    <section class="rounded-card border border-line bg-white p-4 sm:p-5" aria-labelledby="faq-theme-{{ $loop->index }}">
+                        <h2 id="faq-theme-{{ $loop->index }}" class="font-serif text-lg text-ink">{{ $theme }}</h2>
+                        <div class="mt-1.5 divide-y divide-line">
+                            @foreach ($section['items'] as $item)
+                                <details class="group py-3">
+                                    <summary class="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-semibold text-ink">
+                                        <span>{{ $item['question'] }}</span>
+                                        <x-icon name="chevron-right" class="mt-0.5 h-4 w-4 flex-none text-muted transition-transform group-open:rotate-90" />
+                                    </summary>
+                                    <p class="mt-2 text-sm leading-relaxed text-muted">{{ $item['answer'] }}</p>
+                                </details>
+                            @endforeach
+                        </div>
+                    </section>
+                @endforeach
+            </div>
+        @elseif ($page->slug === 'a-propos')
+            {{-- À propos : texte réel + les six univers + livraison/retrait + bouton boutique --}}
+            @if ($content !== '')
+                <article class="mt-4 rounded-card border border-line bg-white p-5 text-sm leading-relaxed text-ink sm:p-7">
+                    <div class="space-y-4 whitespace-pre-line">{{ $content }}</div>
+                </article>
+            @endif
 
-        <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-[#cfe6dd] bg-[#e2f3ec] p-4">
-            <p class="text-sm text-emerald-deep">
-                Une question à propos de cette page ?
-            </p>
-            <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" size="sm">
-                <x-icon name="whatsapp" class="h-4 w-4" />
-                Écrire sur WhatsApp
-            </x-ui.button>
-        </div>
+            @if ($categories->isNotEmpty())
+                <section class="mt-6" aria-labelledby="about-univers">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <h2 id="about-univers" class="font-serif text-xl text-ink sm:text-2xl">Nos six univers</h2>
+                        <a href="{{ route('shop.categories') }}" class="link-emerald text-xs">Tous les rayons</a>
+                    </div>
+                    <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        @foreach ($categories as $category)
+                            <a
+                                href="{{ route('shop.category', $category) }}"
+                                class="group flex items-center gap-3 rounded-card border border-line bg-white p-3 transition hover:border-emerald-brand/50 hover:shadow-soft"
+                            >
+                                @if ($category->image)
+                                    <img
+                                        src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($category->image) }}"
+                                        alt=""
+                                        loading="lazy"
+                                        class="h-11 w-11 flex-none rounded-full border border-line object-cover"
+                                    >
+                                @else
+                                    <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-gold-soft font-serif text-base font-bold text-emerald-brand" aria-hidden="true">
+                                        {{ $category->monogram }}
+                                    </span>
+                                @endif
+                                <span class="min-w-0 flex-1">
+                                    <span class="block truncate font-serif text-base text-ink group-hover:text-emerald-brand">{{ $category->name }}</span>
+                                    <span class="block text-[11px] text-muted">
+                                        {{ $category->products_count }} produit{{ $category->products_count > 1 ? 's' : '' }}
+                                    </span>
+                                </span>
+                            </a>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            @if ($zones->isNotEmpty())
+                <section class="mt-6 rounded-card border border-line bg-white p-4 sm:p-5" aria-labelledby="about-livraison">
+                    <h2 id="about-livraison" class="flex items-center gap-2 font-serif text-xl text-ink sm:text-2xl">
+                        <x-icon name="truck" class="h-5 w-5 text-emerald-brand" />
+                        Livraison et retrait
+                    </h2>
+                    <ul class="mt-2 space-y-1.5 text-sm text-muted">
+                        @foreach ($zones as $zone)
+                            <li class="flex items-baseline justify-between gap-3">
+                                <span>Livraison {{ $zone->name }}</span>
+                                <span class="flex-none font-semibold text-ink">{{ \App\Support\Format::fcfa($zone->fee) }}</span>
+                            </li>
+                        @endforeach
+                        <li class="flex items-baseline justify-between gap-3">
+                            <span>Retrait en magasin</span>
+                            <span class="flex-none font-semibold text-emerald-brand">Gratuit</span>
+                        </li>
+                    </ul>
+                    <p class="mt-2 rounded-[10px] bg-gold-soft px-3 py-2 text-xs font-semibold text-[#5c4d18]">
+                        Livraison offerte dès {{ \App\Support\Format::fcfa($store['free_shipping_threshold']) }} d'achat · Ouvert {{ $store['hours'] }}
+                    </p>
+                </section>
+            @endif
+
+            <div class="mt-6 flex flex-col gap-2 sm:flex-row">
+                <x-ui.button href="{{ route('shop.index') }}" class="w-full sm:w-auto">
+                    <x-icon name="shop" class="h-4 w-4" />
+                    Découvrir la boutique
+                </x-ui.button>
+                @if ($store['whatsapp'] !== '')
+                    <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" class="w-full sm:w-auto">
+                        <x-icon name="whatsapp" class="h-4 w-4" />
+                        Écrire sur WhatsApp
+                    </x-ui.button>
+                @endif
+            </div>
+        @else
+            @if ($content !== '')
+                <article class="mt-4 rounded-card border border-line bg-white p-5 text-sm leading-relaxed text-ink sm:p-7">
+                    <div class="space-y-4 whitespace-pre-line">{{ $content }}</div>
+                </article>
+            @endif
+        @endif
+
+        @if ($page->slug !== 'a-propos' && $store['whatsapp'] !== '')
+            <div class="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-card border border-[#cfe6dd] bg-[#e2f3ec] p-4">
+                <p class="text-sm text-emerald-deep">
+                    Une question à propos de cette page ?
+                </p>
+                <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" size="sm">
+                    <x-icon name="whatsapp" class="h-4 w-4" />
+                    Écrire sur WhatsApp
+                </x-ui.button>
+            </div>
+        @endif
 
         @if ($isLegal)
             <nav class="mt-6 flex flex-wrap gap-2 text-xs" aria-label="Autres informations légales">

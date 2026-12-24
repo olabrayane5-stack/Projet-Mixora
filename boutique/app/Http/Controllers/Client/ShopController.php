@@ -51,18 +51,40 @@ class ShopController extends Controller
     }
 
     /**
-     * Tous les rayons (/rayons) : les six univers de la boutique.
+     * Tous les rayons (/rayons) : les six univers de la boutique, suivis des
+     * nouveautés et des promotions (masqués lorsqu'il n'y en a pas).
      */
     public function categories(): View
     {
         $categories = Category::query()
             ->visible()
             ->ordered()
-            ->withCount(['products' => fn (Builder $query) => $query->visible()])
+            ->withCount(['products' => fn (Builder $query) => $query->available()])
+            ->get();
+
+        $newProducts = Product::query()
+            ->available()
+            ->new()
+            ->whereHas('category', fn (Builder $query) => $query->visible())
+            ->with(['category', 'images'])
+            ->latest()
+            ->take(4)
+            ->get();
+
+        $promoProducts = Product::query()
+            ->available()
+            ->whereNotNull('old_price')
+            ->whereColumn('old_price', '>', 'price')
+            ->whereHas('category', fn (Builder $query) => $query->visible())
+            ->with(['category', 'images'])
+            ->latest()
+            ->take(4)
             ->get();
 
         return view('client.shop.categories', [
             'categories' => $categories,
+            'newProducts' => $newProducts,
+            'promoProducts' => $promoProducts,
         ]);
     }
 
@@ -76,13 +98,13 @@ class ShopController extends Controller
             $tri = 'nouveautes';
         }
 
-        $inStock = $request->boolean('stock');
         $promo = $request->boolean('promo');
         $minPrice = $this->price((string) $request->query('prix_min', ''));
         $maxPrice = $this->price((string) $request->query('prix_max', ''));
 
+        // Seuls les produits en ligne et en stock sont listés : un produit en rupture est masqué.
         $query = Product::query()
-            ->visible()
+            ->available()
             ->whereHas('category', fn (Builder $sub) => $sub->visible())
             ->with(['category', 'images']);
 
@@ -95,10 +117,6 @@ class ShopController extends Controller
                 $sub->where('name', 'like', '%'.$q.'%')
                     ->orWhere('description', 'like', '%'.$q.'%');
             });
-        }
-
-        if ($inStock) {
-            $query->where('stock', '>', 0);
         }
 
         if ($promo) {
@@ -131,20 +149,30 @@ class ShopController extends Controller
         $categories = Category::query()
             ->visible()
             ->ordered()
+            ->withCount(['products' => fn (Builder $query) => $query->available()])
             ->get();
+
+        // Nombre d'articles en promotion (dans le rayon courant le cas échéant).
+        $promoCount = Product::query()
+            ->available()
+            ->whereNotNull('old_price')
+            ->whereColumn('old_price', '>', 'price')
+            ->whereHas('category', fn (Builder $sub) => $sub->visible())
+            ->when($category !== null, fn (Builder $sub) => $sub->where('category_id', $category->id))
+            ->count();
 
         return view('client.shop.index', [
             'category' => $category,
             'categories' => $categories,
             'products' => $products,
+            'promoCount' => $promoCount,
             'q' => $q,
             'tri' => $tri,
             'sortOptions' => self::SORTS,
-            'inStock' => $inStock,
             'promo' => $promo,
             'minPrice' => $minPrice,
             'maxPrice' => $maxPrice,
-            'hasActiveFilters' => $q !== '' || $inStock || $promo || $minPrice !== null || $maxPrice !== null || $tri !== 'nouveautes',
+            'hasActiveFilters' => $q !== '' || $promo || $minPrice !== null || $maxPrice !== null || $tri !== 'nouveautes',
         ]);
     }
 

@@ -21,18 +21,17 @@ class ProductController extends Controller
     {
         $product->load(['category', 'images']);
 
-        // Un produit masqué, ou dont le rayon est masqué, est introuvable côté cliente.
-        abort_unless($product->is_visible && $product->category !== null && $product->category->is_visible, 404);
+        // Un produit masqué, en rupture (stock 0), ou dont le rayon est masqué est introuvable côté cliente.
+        abort_unless($product->is_visible && ! $product->isOutOfStock() && $product->category !== null && $product->category->is_visible, 404);
 
         // Mémoire de navigation (section « Vus récemment »).
         RecentlyViewed::push($product);
 
         $similarProducts = Product::query()
-            ->visible()
+            ->available()
             ->where('category_id', $product->category_id)
             ->where('id', '!=', $product->id)
             ->whereHas('category', fn ($query) => $query->visible())
-            ->where('stock', '>', 0)
             ->with(['category', 'images'])
             ->orderByDesc('is_new')
             ->orderByDesc('created_at')

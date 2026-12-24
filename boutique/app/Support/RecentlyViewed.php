@@ -51,7 +51,7 @@ final class RecentlyViewed
         }
 
         $products = Product::query()
-            ->visible()
+            ->available()
             ->whereHas('category', fn ($query) => $query->visible())
             ->whereIn('id', $ids)
             ->with(['category', 'images'])

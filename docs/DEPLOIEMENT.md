@@ -17,8 +17,9 @@ Guide de déploiement de la boutique sur un hébergement mutualisé classique (A
 ## 2. Avant d'envoyer (avec la cliente)
 
 - [ ] Contenus réels saisis : produits, WhatsApp, adresse, horaires, zones et frais, textes légaux.
+- [ ] `APP_ENV=production` et `APP_DEBUG=false` vérifiés dans `.env` (aucune trace d'erreur ne doit s'afficher en ligne).
 - [ ] Comptes de démonstration remplacés : nouveaux emails + mots de passe forts pour les admins, suppression/desactivation des comptes inutiles.
-- [ ] `Mixora2026!` changé partout.
+- [ ] `ADMIN_DEMO_PASSWORD` dans `.env` : mot de passe fort (ou retiré après création des comptes) ; le seeder refuse un mot de passe vide et refuse l'ancien mot de passe de démonstration en production.
 - [ ] Accès SMTP fournis (host, port, utilisateur, mot de passe, chiffrement) et testés.
 - [ ] Décision PayPal : activer dans Réglages seulement si la cliente peut vraiment l'utiliser.
 - [ ] Nom de domaine et certificat HTTPS prêts.
@@ -55,9 +56,15 @@ MAIL_PASSWORD=...
 MAIL_SCHEME=null         # STARTTLS automatique en 587 ; "smtps" pour le port 465
 MAIL_FROM_ADDRESS="contact@mixora.bj"
 MAIL_FROM_NAME="${APP_NAME}"
+
+# Uniquement si des seeders sont lancés en production : mot de passe fort des
+# comptes admins de démonstration (un mot de passe vide ou l'ancien mot de passe
+# de démonstration est refusé par AdminUserSeeder en production).
+ADMIN_DEMO_PASSWORD=...
 ```
 
 > `APP_DEBUG=false` est indispensable en ligne ; `APP_URL` doit être l'adresse HTTPS exacte (les liens des emails et des reçus signés en dépendent).
+> Vérification rapide : avec `APP_ENV=production` et `APP_DEBUG=false`, une URL inexistante affiche la page 404 personnalisée, jamais une trace d'erreur Laravel.
 
 ## 4. Envoi et installation
 
@@ -108,8 +115,8 @@ Pas de file d'attente à faire tourner : les emails partent immédiatement (choi
 ## 7. Sécurité finale
 
 - [ ] HTTPS forcé (redirection http → https).
-- [ ] `APP_DEBUG=false`, `.env` non accessible en ligne.
-- [ ] Comptes de démo supprimés ou mots de passe changés.
+- [ ] `APP_ENV=production` et `APP_DEBUG=false` vérifiés (`.env`), `.env` non accessible en ligne.
+- [ ] Comptes de démo supprimés ou mots de passe changés ; `AdminUserSeeder` refuse l'ancien mot de passe de démonstration en production.
 - [ ] `storage/` et `boutique/` non accessibles depuis le web (document root = `public`).
 - [ ] Sauvegardes testées (restauration comprise).
 - [ ] Accès admin/BDD transmis à la cliente de façon sûre (gestionnaire de mots de passe).

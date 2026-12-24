@@ -47,7 +47,8 @@ class ProductController extends Controller
                 fn ($sub) => $sub->where('name', 'like', '%'.$search.'%')->orWhere('slug', 'like', '%'.$search.'%')
             ))
             ->when($categoryId > 0, fn ($query) => $query->where('category_id', $categoryId))
-            ->when($status === 'visible', fn ($query) => $query->where('is_visible', true))
+            // « Visible » = réellement affiché dans la boutique (en ligne et en stock).
+            ->when($status === 'visible', fn ($query) => $query->where('is_visible', true)->where('stock', '>', 0))
             ->when($status === 'masque', fn ($query) => $query->where('is_visible', false))
             ->when($status === 'rupture', fn ($query) => $query->where('stock', 0))
             ->when($status === 'stock_faible', fn ($query) => $query->where('stock', '>', 0)->where('stock', '<=', $lowStock))
@@ -164,11 +165,15 @@ class ProductController extends Controller
     {
         $product->update(['is_visible' => ! $product->is_visible]);
 
+        if (! $product->is_visible) {
+            return back()->with('success', "« {$product->name} » a été masqué (toujours présent dans l'administration).");
+        }
+
         return back()->with(
             'success',
-            $product->is_visible
+            $product->stock > 0
                 ? "« {$product->name} » est maintenant visible sur la boutique."
-                : "« {$product->name} » a été masqué (toujours présent dans l'administration)."
+                : "« {$product->name} » est publié : il apparaîtra dans la boutique dès qu'il sera réapprovisionné (stock à 0)."
         );
     }
 

@@ -18,9 +18,10 @@ cd C:\xampp\htdocs\Projet_Mixora\boutique
 :: 1. Dépendances PHP
 C:\xampp\php\php.exe C:\xampp\php\composer.phar install
 
-:: 2. Fichier d'environnement (renseigner DB_*, MAIL_*, APP_URL)
+:: 2. Fichier d'environnement (renseigner DB_*, MAIL_*, APP_URL et ADMIN_DEMO_PASSWORD)
 copy .env.example .env
 C:\xampp\php\php.exe artisan key:generate
+:: Définir ADMIN_DEMO_PASSWORD dans .env (mot de passe des comptes admin de démonstration)
 
 :: 3. Base de données (créer la base `mixora` dans MySQL)
 C:\xampp\php\php.exe artisan migrate:fresh --seed
@@ -40,14 +41,16 @@ npm run build        :: ou `npm run dev` en développement
 | Site cliente | `http://localhost/Projet_Mixora/boutique/public` |
 | Administration | `http://localhost/Projet_Mixora/boutique/public/admin` |
 
-Comptes créés par le seeder (à changer avant toute mise en ligne) :
+Comptes créés par le seeder (mot de passe lu dans `ADMIN_DEMO_PASSWORD` du fichier `.env` local ; à changer avant toute mise en ligne) :
 
 | Rôle | Email | Mot de passe |
 | --- | --- | --- |
-| Propriétaire | `irene@mixora.bj` | `Mixora2026!` |
-| Gestionnaire boutique | `gestion@mixora.bj` | `Mixora2026!` |
+| Propriétaire | `irene@mixora.bj` | défini par `ADMIN_DEMO_PASSWORD` dans `.env` |
+| Gestionnaire boutique | `gestion@mixora.bj` | défini par `ADMIN_DEMO_PASSWORD` dans `.env` |
 
-> Le mot de passe oublié n'est pas encore automatisé : contacter le prestataire ou un compte propriétaire.
+> En production, `AdminUserSeeder` refuse un `ADMIN_DEMO_PASSWORD` vide ou égal à l'ancien mot de passe de démonstration (voir `docs/DEPLOIEMENT.md`).
+
+> Mot de passe oublié : un lien de réinitialisation est envoyé par email (en local `MAIL_MAILER=log` : lien écrit dans `storage/logs/laravel.log`).
 
 ## Rôles et permissions
 
@@ -76,7 +79,7 @@ Implémentation : colonne `users.role` (enum `App\Enums\UserRole`), middleware `
 - `resources/views/pdf/receipt.blade.php` : reçu de commande A4 en PDF (dompdf).
 - `app/Services/CreateOrder.php` : enregistrement transactionnel d'une commande (stock verrouillé, référence du jour, lignes à prix figés, mouvements de stock).
 - `resources/css/app.css` : design system Tailwind v4 (`@theme` : couleurs, polices, ombre, rayon).
-- `database/seeders/` : réglages, 6 rayons, 3 zones, pages légales, 2 admins, 14 produits de démonstration.
+- `database/seeders/` : réglages, 6 rayons, 3 zones, pages légales, 2 admins, 14 produits de démonstration + leurs visuels illustrés (`database/seeders/visuels/*.webp`, copiés dans `storage/app/public/products/demo-*.webp` ; générateur `generer_visuels_demo.php`, voir `visuels/README.md`).
 - `tests/Feature/` : accueil, authentification admin, permissions, rayons, produits admin (photos, validation, duplication, suppression, import/export CSV), commandes admin (filtres, statuts + email, annulation stock, note interne, export, reçu), zones admin, mot de passe admin, clientes admin, administrateurs (invitation, rôles, garde-fous), réglages, boutique/rayon (recherche, tri, filtres, pagination), fiche produit, panier (session, page, quantités, annulation), tunnel de commande (validation, zones, paiements actifs), enregistrement des commandes (stock, prix figés, référence, emails), suivi de commande, reçu PDF (URL signée), boutique fermée, comptes clientes (inscription, connexion email/téléphone, mot de passe oublié, rattachement des commandes invitées) et espace compte (commandes, adresses, informations).
 
 ## Commandes courantes
@@ -113,5 +116,5 @@ livraison, réglages complets (dont boutique ouverte/fermée effective), changem
 clientes et administrateurs avec garde-fous, comptes clientes avec connexion email/téléphone,
 mot de passe oublié, espace Mon compte, adresses et historique des commandes,
 page contact, contenus/FAQ et 404 personnalisée, emails complets et statut de paiement manuel,
-journal d'activité admin et scripts de sauvegarde, recette interne documentée) ;
+journal d'activité admin et scripts de sauvegarde, visuels illustrés de démonstration pour les 14 produits, recette interne documentée) ;
 les contenus réels et la recette cliente restent à faire avec la cliente (voir ../docs/RECETTE_INTERNE.md).

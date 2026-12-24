@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\OrderStatus;
 use App\Models\Order;
+use App\Models\Setting;
 use App\Models\Zone;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -158,5 +159,40 @@ class OrderTrackingTest extends TestCase
             ->assertOk()
             ->assertSee('Commande annulée')
             ->assertSee('Annulée');
+    }
+
+    public function test_tracking_page_explains_each_status(): void
+    {
+        $this->get(route('orders.track'))
+            ->assertOk()
+            ->assertSee('Que veut dire chaque statut ?')
+            ->assertSee('Votre commande est enregistrée ; le magasin la vérifie avant de la confirmer.')
+            ->assertSee("Commande prête : elle est en cours d'acheminement ou vous attend au magasin pour le retrait.")
+            ->assertSee('Commande annulée. Contactez le magasin sur WhatsApp pour toute question.');
+    }
+
+    public function test_found_order_shows_the_explanation_of_its_status(): void
+    {
+        $order = $this->makeOrder(
+            ['status' => OrderStatus::Preparation->value],
+            [OrderStatus::Nouvelle, OrderStatus::Confirmee, OrderStatus::Preparation]
+        );
+
+        $this->post(route('orders.track.search'), [
+            'reference' => $order->reference,
+            'phone' => $order->phone,
+        ])
+            ->assertOk()
+            ->assertSee('Vos articles sont en cours de préparation.');
+    }
+
+    public function test_tracking_page_hides_whatsapp_help_when_number_is_missing(): void
+    {
+        Setting::set('store_whatsapp', '');
+
+        $this->get(route('orders.track'))
+            ->assertOk()
+            ->assertDontSee('Écrire sur WhatsApp')
+            ->assertDontSee('wa.me/22990000000', false);
     }
 }

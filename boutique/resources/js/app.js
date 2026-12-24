@@ -211,4 +211,44 @@ Alpine.data('counterSale', (products) => ({
     },
 }));
 
+/**
+ * Apparition progressive des blocs marqués « data-reveal » au défilement.
+ * Sans JavaScript (ou si les animations sont réduites), les blocs restent visibles.
+ */
+function initReveal() {
+    const items = document.querySelectorAll('[data-reveal]');
+
+    if (!items.length) {
+        return;
+    }
+
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (reduceMotion || !('IntersectionObserver' in window)) {
+        items.forEach((item) => item.classList.add('is-visible'));
+
+        return;
+    }
+
+    const observer = new IntersectionObserver(
+        (entries, obs) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    obs.unobserve(entry.target);
+                }
+            });
+        },
+        { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
+    );
+
+    items.forEach((item) => observer.observe(item));
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initReveal);
+} else {
+    initReveal();
+}
+
 Alpine.start();
