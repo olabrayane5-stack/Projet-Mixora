@@ -50,7 +50,7 @@
                 {{-- Moyens de paiement --}}
                 <section class="rounded-card border border-line bg-white p-4 sm:p-5" aria-labelledby="checkout-payment-title">
                     <h2 id="checkout-payment-title" class="font-serif text-lg text-ink">Moyen de paiement</h2>
-                    <p class="mt-0.5 text-xs text-muted">Aucun paiement n'est débité automatiquement : le magasin confirme chaque règlement avec vous.</p>
+                    <p class="mt-0.5 text-xs text-muted">Sur cette page, aucun argent n'est prélevé. Vous réglez ensuite avec le magasin selon le moyen choisi ci-dessous — le magasin marque votre paiement « Reçu » dès réception.</p>
 
                     <div class="mt-4 space-y-2.5" role="radiogroup" aria-label="Moyen de paiement">
                         @foreach ($methods as $method)
@@ -95,7 +95,7 @@
 
                     {{-- Note maquette 06 --}}
                     <div class="mt-4 rounded-[10px] border border-dashed border-line bg-cream/70 px-3.5 py-2.5 text-xs text-muted">
-                        Après validation, un bouton WhatsApp permet de confirmer le paiement avec le magasin.
+                        Après « Valider la commande », la page de confirmation affiche un bouton WhatsApp : le message (référence et total) est déjà prêt, il ne reste qu'à l'envoyer pour convenir du paiement avec le magasin.
                     </div>
                 </section>
 

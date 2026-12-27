@@ -254,7 +254,7 @@ class CheckoutTest extends TestCase
         $response->assertDontSee('PayPal');
         $response->assertDontSee('Paiement en magasin');
         // Note maquette 06 + récap 15 500 + 1 000 = 16 500.
-        $response->assertSee('Après validation, un bouton WhatsApp permet de confirmer le paiement avec le magasin.');
+        $response->assertSee('Après « Valider la commande », la page de confirmation affiche un bouton WhatsApp : le message (référence et total) est déjà prêt');
         $response->assertSee('Livraison — Porto-Novo');
         $response->assertSee('1 000 FCFA');
         $response->assertSee('16 500 FCFA');

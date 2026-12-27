@@ -24,10 +24,10 @@ enum PaymentMethod: string
     public function hint(): string
     {
         return match ($this) {
-            self::MtnMomo, self::CeltisMoney => 'Le paiement est confirmé avec le magasin sur WhatsApp après la commande.',
-            self::Paypal => 'Paiement PayPal : le magasin vous indique la marche à suivre sur WhatsApp.',
+            self::MtnMomo, self::CeltisMoney => 'Après la commande, confirmez sur WhatsApp : le magasin vous donne son numéro pour payer, puis marque votre paiement « Reçu ».',
+            self::Paypal => 'Après la commande, le magasin vous explique sur WhatsApp comment payer par PayPal, puis marque votre paiement « Reçu ».',
             self::CashOnDelivery => 'Vous réglez en espèces à la réception du colis.',
-            self::InStore => 'Vous réglez directement au magasin lors du retrait.',
+            self::InStore => 'Vous réglez au magasin quand vous venez chercher votre colis.',
         };
     }
 

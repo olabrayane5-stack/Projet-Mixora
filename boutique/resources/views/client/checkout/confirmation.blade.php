@@ -18,7 +18,7 @@
             </div>
             <p class="mt-3 text-xs font-bold tracking-[1.5px] text-[#7a6114] uppercase">Confirmation</p>
             <h1 class="mt-1 font-serif text-2xl text-ink sm:text-3xl">Merci {{ $firstName }} ! Commande enregistrée</h1>
-            <p class="mt-1 text-sm text-muted">Nous vous contactons sur WhatsApp pour confirmer le paiement.</p>
+            <p class="mt-1 text-sm text-muted">Votre commande est enregistrée. Le magasin marque votre paiement « Reçu » dès qu'il l'a reçu — pour un paiement à distance, confirmez-le sur WhatsApp avec le bouton ci-dessous.</p>
         </div>
 
         {{-- Référence de suivi --}}
