@@ -30,6 +30,12 @@
         \App\Enums\PaymentMethod::cases(),
         fn (\App\Enums\PaymentMethod $method) => in_array($method->value, $store['payment_methods'], true)
     ));
+
+    // Arrière-plan fixe des pages publiques : une vraie photo déposée en
+    // public/images/boutique-fond.webp prend le dessus sur le motif SVG pagne.
+    $shopBackground = file_exists(public_path('images/boutique-fond.webp'))
+        ? asset('images/boutique-fond.webp')
+        : asset('images/boutique-fond.svg');
 @endphp
 <!DOCTYPE html>
 <html lang="fr">
@@ -58,6 +64,12 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="flex min-h-screen flex-col bg-cream text-ink antialiased" x-data="{ drawer: false, cookies: false }" x-init="cookies = ! localStorage.getItem('mixora_cookies')" :class="{ 'overflow-hidden': drawer }" x-on:keydown.escape.window="drawer = false">
+    {{-- Fond fixe boutique : image d'ambiance sous voile crème, derrière tout le site public --}}
+    <div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
+        <img src="{{ $shopBackground }}" alt="" class="h-full w-full object-cover">
+        <div class="absolute inset-0" style="background-color: rgba(246, 245, 240, 0.75)"></div>
+    </div>
+
     <a href="#contenu" class="sr-only z-50 rounded-[10px] bg-emerald-brand px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Aller au contenu
     </a>

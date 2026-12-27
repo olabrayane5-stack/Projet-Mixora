@@ -138,7 +138,7 @@
         @if ($promoProducts->isNotEmpty())
             <section
                 id="promotions"
-                class="mt-8 scroll-mt-24 rounded-[20px] border border-[#e6d39a] bg-gradient-to-br from-gold-soft/70 via-white to-white p-4 sm:mt-10 sm:p-6"
+                class="mt-10 scroll-mt-24 rounded-[20px] border border-[#e6d39a] bg-gradient-to-br from-gold-soft/90 via-white to-white p-4 sm:mt-24 sm:p-6"
                 aria-labelledby="home-promo-title"
                 data-reveal
             >
@@ -173,7 +173,7 @@
         @endif
 
         {{-- Rayons --}}
-        <section id="rayons" class="mt-10 scroll-mt-24" data-reveal>
+        <section id="rayons" class="mt-10 scroll-mt-24 sm:mt-24" data-reveal>
             <div class="flex items-baseline justify-between gap-3">
                 <h2 class="font-serif text-xl text-ink sm:text-2xl">Nos rayons</h2>
                 <a href="{{ route('shop.categories') }}" class="link-emerald text-xs">Tous les rayons</a>
@@ -226,7 +226,7 @@
 
         {{-- Zoom sur un rayon : masquée si aucun rayon visible n'a au moins 2 produits disponibles. --}}
         @if ($featuredCategory)
-            <section id="zoom-rayon" class="mt-10 scroll-mt-24 rounded-[20px] border border-line bg-white p-4 sm:mt-12 sm:p-6" aria-labelledby="zoom-rayon-title" data-reveal>
+            <section id="zoom-rayon" class="mt-10 scroll-mt-24 rounded-[20px] border border-line bg-white p-4 sm:mt-24 sm:p-6" aria-labelledby="zoom-rayon-title" data-reveal>
                 <div class="grid gap-4 sm:grid-cols-2 sm:items-center">
                     <div class="relative aspect-[16/10] overflow-hidden rounded-card bg-cream sm:aspect-[16/5]">
                         @if ($featuredCategory['category']->coverThumbUrl())
@@ -287,7 +287,7 @@
         @endif
 
         {{-- Nouveautés --}}
-        <section id="nouveautes" class="mt-10 scroll-mt-24" data-reveal>
+        <section id="nouveautes" class="mt-10 scroll-mt-24 sm:mt-24" data-reveal>
             <div class="flex items-baseline justify-between gap-3">
                 <h2 class="font-serif text-xl text-ink sm:text-2xl">Nouveautés</h2>
                 <a href="{{ route('shop.index', ['tri' => 'nouveautes']) }}" class="link-emerald text-xs">Tout voir</a>
@@ -319,7 +319,7 @@
 
         {{-- Idées cadeaux à petit prix : masquée si aucun produit en stock sous 10 000 FCFA. --}}
         @if ($giftProducts->isNotEmpty())
-            <section id="idees-cadeaux" class="mt-10 scroll-mt-24" data-reveal>
+            <section id="idees-cadeaux" class="mt-10 scroll-mt-24 sm:mt-24" data-reveal>
                 <div class="flex items-baseline justify-between gap-3">
                     <h2 class="font-serif text-xl text-ink sm:text-2xl">Idées cadeaux à petit prix</h2>
                     <a href="{{ route('shop.index', ['prix_max' => 9999]) }}" class="link-emerald text-xs">Tout voir</a>
@@ -341,10 +341,10 @@
         @endif
 
         {{-- Vus récemment --}}
-        <x-recently-viewed :products="$recentProducts" class="mt-10" />
+        <x-recently-viewed :products="$recentProducts" class="mt-10 sm:mt-24" />
 
         {{-- Comment commander --}}
-        <section class="mt-10" aria-label="Comment commander" data-reveal>
+        <section class="mt-10 sm:mt-24" aria-label="Comment commander" data-reveal>
             <h2 class="font-serif text-xl text-ink sm:text-2xl">Comment commander ?</h2>
             <p class="mt-0.5 text-sm text-muted">Trois étapes, sans compte obligatoire.</p>
 
@@ -369,7 +369,7 @@
 
         {{-- Paiement et suivi : moyens actifs des réglages (PayPal seulement s'il est activé) --}}
         @if (! empty($store['payment_methods']))
-            <section class="mt-10" aria-labelledby="home-payment-title" data-reveal>
+            <section class="mt-10 sm:mt-24" aria-labelledby="home-payment-title" data-reveal>
                 <div class="flex flex-wrap items-end justify-between gap-2">
                     <div>
                         <h2 id="home-payment-title" class="font-serif text-xl text-ink sm:text-2xl">Paiement simple, suivi facile</h2>
@@ -448,7 +448,7 @@
 
         {{-- Commande WhatsApp --}}
         @if ($store['whatsapp'] !== '')
-            <section class="mt-10 rounded-card border border-[#cfe6dd] bg-[#e2f3ec] p-5 sm:flex sm:items-center sm:justify-between sm:gap-6" data-reveal>
+            <section class="mt-10 rounded-card border border-[#cfe6dd] bg-[#e2f3ec] p-5 sm:mt-24 sm:flex sm:items-center sm:justify-between sm:gap-6" data-reveal>
                 <div class="flex items-start gap-3">
                     <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-emerald-brand text-white">
                         <x-icon name="whatsapp" class="h-5 w-5" />

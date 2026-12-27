@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Motif pagne vert et or">
+  <defs>
+    <pattern id="soleils" width="240" height="240" patternUnits="userSpaceOnUse">
+      <circle cx="120" cy="120" r="72" fill="none" stroke="#C99A2E" stroke-width="7"/>
+      <circle cx="120" cy="120" r="46" fill="none" stroke="#F3E8C6" stroke-width="3"/>
+      <circle cx="120" cy="120" r="20" fill="#C99A2E"/>
+      <polygon points="120,8 132,26 120,44 108,26" fill="#F3E8C6"/>
+      <polygon points="120,196 132,214 120,232 108,214" fill="#F3E8C6"/>
+      <polygon points="8,120 26,108 44,120 26,132" fill="#F3E8C6"/>
+      <polygon points="196,120 214,108 232,120 214,132" fill="#F3E8C6"/>
+    </pattern>
+    <pattern id="losanges" width="160" height="120" patternUnits="userSpaceOnUse">
+      <polygon points="80,14 118,60 80,106 42,60" fill="none" stroke="#C99A2E" stroke-width="5"/>
+      <polygon points="80,34 100,60 80,86 60,60" fill="#F3E8C6" opacity="0.85"/>
+      <circle cx="0" cy="0" r="7" fill="#C99A2E"/>
+      <circle cx="160" cy="0" r="7" fill="#C99A2E"/>
+      <circle cx="0" cy="120" r="7" fill="#C99A2E"/>
+      <circle cx="160" cy="120" r="7" fill="#C99A2E"/>
+    </pattern>
+    <pattern id="rayures" width="48" height="48" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="48" height="48" fill="#0B4F43"/>
+      <rect width="14" height="48" fill="#C99A2E" opacity="0.75"/>
+      <rect x="26" width="5" height="48" fill="#F3E8C6" opacity="0.8"/>
+    </pattern>
+  </defs>
+
+  <rect width="1600" height="900" fill="#0F6B5C"/>
+  <rect width="1600" height="360" fill="url(#soleils)" opacity="0.55"/>
+  <rect y="360" width="1600" height="26" fill="#C99A2E"/>
+  <rect y="386" width="1600" height="240" fill="url(#rayures)" opacity="0.9"/>
+  <rect y="626" width="1600" height="18" fill="#F3E8C6"/>
+  <rect y="644" width="1600" height="256" fill="url(#losanges)" opacity="0.6"/>
+</svg>
