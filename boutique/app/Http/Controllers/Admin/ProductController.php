@@ -13,7 +13,6 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\StreamedResponse;
@@ -127,7 +126,7 @@ class ProductController extends Controller
         $product->update($data);
 
         foreach ($product->images->whereIn('id', $removeIds) as $image) {
-            Storage::disk('public')->delete($image->path);
+            ImageUpload::delete($image->path);
             $image->delete();
         }
 
@@ -147,7 +146,7 @@ class ProductController extends Controller
         }
 
         foreach ($product->images as $image) {
-            Storage::disk('public')->delete($image->path);
+            ImageUpload::delete($image->path);
         }
 
         $name = $product->name;
@@ -195,7 +194,7 @@ class ProductController extends Controller
             $extension = pathinfo($image->path, PATHINFO_EXTENSION) ?: 'jpg';
             $newPath = 'products/'.Str::uuid().'.'.$extension;
 
-            if (Storage::disk('public')->copy($image->path, $newPath)) {
+            if (ImageUpload::copy($image->path, $newPath)) {
                 $copy->images()->create([
                     'path' => $newPath,
                     'sort_order' => $image->sort_order,

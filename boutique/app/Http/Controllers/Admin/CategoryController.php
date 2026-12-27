@@ -9,7 +9,6 @@ use App\Support\ImageUpload;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 class CategoryController extends Controller
@@ -62,7 +61,7 @@ class CategoryController extends Controller
 
         if ($request->hasFile('image')) {
             if ($category->image) {
-                Storage::disk('public')->delete($category->image);
+                ImageUpload::delete($category->image);
             }
 
             $data['image'] = ImageUpload::store($request->file('image'), 'categories');
@@ -84,7 +83,7 @@ class CategoryController extends Controller
         }
 
         if ($category->image) {
-            Storage::disk('public')->delete($category->image);
+            ImageUpload::delete($category->image);
         }
 
         $name = $category->name;

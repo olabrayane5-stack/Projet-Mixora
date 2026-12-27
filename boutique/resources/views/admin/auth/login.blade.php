@@ -22,7 +22,7 @@
             <div class="w-full max-w-sm">
                 <div class="mb-6 text-center text-white">
                     <p class="font-serif text-3xl font-bold tracking-[6px]">{{ $brand }}</p>
-                    <p class="mt-1.5 text-[11px] font-semibold tracking-[2.5px] text-gold-soft uppercase">Administration</p>
+                    <p class="mt-1.5 text-xs font-semibold tracking-[2.5px] text-gold-soft uppercase">Administration</p>
                 </div>
 
                 <div class="rounded-card border border-line bg-white p-6 shadow-soft">
@@ -60,8 +60,8 @@
                                 autocomplete="current-password"
                                 required
                             />
-                            <label class="mt-2 inline-flex items-center gap-2 text-xs text-muted">
-                                <input type="checkbox" name="remember" value="1" class="h-4 w-4 rounded border-line accent-emerald-brand" @checked(old('remember'))>
+                            <label class="mt-2 inline-flex min-h-[44px] items-center gap-2 text-xs text-muted">
+                                <input type="checkbox" name="remember" value="1" class="h-6 w-6 rounded border-line accent-emerald-brand" @checked(old('remember'))>
                                 Se souvenir de moi sur cet appareil
                             </label>
                         </div>
@@ -71,18 +71,18 @@
                         </x-ui.button>
                     </form>
 
-                    <p class="mt-4 text-center text-[11px] leading-relaxed text-muted">
+                    <p class="mt-4 text-center text-xs leading-relaxed text-muted">
                         Mot de passe oublié ? Contactez le prestataire ou un compte propriétaire.
                     </p>
                 </div>
 
                 <p class="mt-5 text-center text-xs text-muted">
-                    <a href="{{ route('home') }}" class="hover:text-emerald-brand">← Retour à la boutique</a>
+                    <a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand">← Retour à la boutique</a>
                 </p>
             </div>
         </main>
 
-        <footer class="relative px-4 pb-5 text-center text-[11px] text-muted">
+        <footer class="relative px-4 pb-5 text-center text-xs text-muted">
             {{ $brand }} Admin — v1.0 · Accès réservé à l'équipe du magasin
         </footer>
     </div>

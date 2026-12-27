@@ -18,10 +18,10 @@ use App\Http\Controllers\Client\CartController;
 use App\Http\Controllers\Client\CheckoutController;
 use App\Http\Controllers\Client\ContactController;
 use App\Http\Controllers\Client\HomeController;
-use App\Http\Controllers\Client\PasswordResetController;
 use App\Http\Controllers\Client\OrderReceiptController;
 use App\Http\Controllers\Client\OrderTrackingController;
 use App\Http\Controllers\Client\PageController;
+use App\Http\Controllers\Client\PasswordResetController;
 use App\Http\Controllers\Client\ProductController;
 use App\Http\Controllers\Client\ShopController;
 use App\Http\Controllers\Client\SitemapController;
@@ -55,10 +55,12 @@ Route::patch('/panier/{product}', [CartController::class, 'update'])->whereNumbe
 Route::delete('/panier/{product}', [CartController::class, 'destroy'])->whereNumber('product')->name('cart.remove');
 
 // Commande (J5-J6) : infos, paiement, enregistrement réel et confirmation.
+// block() sérialise les requêtes d'une même session : un double clic sur
+// « Valider » attend la première requête puis trouve le panier déjà vidé.
 Route::get('/commander', [CheckoutController::class, 'index'])->name('checkout.index');
-Route::post('/commander/infos', [CheckoutController::class, 'storeInfo'])->name('checkout.info');
+Route::post('/commander/infos', [CheckoutController::class, 'storeInfo'])->block(10, 10)->name('checkout.info');
 Route::get('/commander/paiement', [CheckoutController::class, 'payment'])->name('checkout.payment');
-Route::post('/commander/paiement', [CheckoutController::class, 'confirm'])->name('checkout.confirm');
+Route::post('/commander/paiement', [CheckoutController::class, 'confirm'])->block(10, 10)->name('checkout.confirm');
 Route::get('/commander/confirmation', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 
 // Suivi de commande sans compte (J6) : référence + téléphone.

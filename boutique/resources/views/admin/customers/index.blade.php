@@ -56,7 +56,7 @@
             <div class="hidden overflow-x-auto md:block">
                 <table class="w-full text-left text-sm">
                     <thead>
-                        <tr class="border-b border-line bg-[#efece3] text-[10px] font-bold tracking-[1px] text-muted uppercase">
+                        <tr class="border-b border-line bg-[#efece3] text-xs font-bold tracking-[1px] text-muted uppercase">
                             <th class="px-4 py-3">Cliente</th>
                             <th class="px-4 py-3">Téléphone</th>
                             <th class="px-4 py-3">Commandes</th>
@@ -75,7 +75,7 @@
                                         </span>
                                         <div class="min-w-0">
                                             <p class="font-semibold text-ink">{{ $customer->name }}</p>
-                                            <p class="text-[11px] text-muted">{{ $customer->email }}</p>
+                                            <p class="text-xs text-muted">{{ $customer->email }}</p>
                                         </div>
                                     </div>
                                 </td>
@@ -107,7 +107,7 @@
                             </span>
                             <div class="min-w-0 flex-1">
                                 <p class="truncate font-semibold text-ink">{{ $customer->name }}</p>
-                                <p class="text-[11px] text-muted">
+                                <p class="text-xs text-muted">
                                     {{ $customer->orders_count }} commande{{ $customer->orders_count > 1 ? 's' : '' }} · {{ $fcfa((int) ($customer->orders_total ?? 0)) }}
                                 </p>
                             </div>

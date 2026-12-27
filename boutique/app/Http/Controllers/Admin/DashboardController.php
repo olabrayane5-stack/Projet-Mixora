@@ -39,6 +39,7 @@ class DashboardController extends Controller
         $visibleProductsCount = Product::query()->available()->count();
 
         $lowStockProducts = Product::query()
+            ->with('images')
             ->where('stock', '>', 0)
             ->where('stock', '<=', $lowStockThreshold)
             ->orderBy('stock')
@@ -50,11 +51,37 @@ class DashboardController extends Controller
         $recentOrders = Order::query()->latest()->take(5)->get();
 
         $topProducts = OrderItem::query()
-            ->selectRaw('product_name, SUM(qty) as sold_qty, SUM(line_total) as revenue')
+            ->selectRaw('product_name, MIN(product_id) as product_id, SUM(qty) as sold_qty, SUM(line_total) as revenue')
             ->groupBy('product_name')
             ->orderByDesc('sold_qty')
             ->take(5)
             ->get();
+
+        // Miniature de chaque produit du classement (produit supprimé = repli).
+        $topProductImages = Product::query()
+            ->with('images')
+            ->whereIn('id', $topProducts->pluck('product_id')->filter())
+            ->get()
+            ->keyBy('id');
+
+        foreach ($topProducts as $row) {
+            $row->setRelation('product', $topProductImages->get($row->product_id));
+        }
+
+        // Ventes des 7 derniers jours (même définition que le CA du jour :
+        // total des commandes hors annulées, par jour de création).
+        $salesLast7Days = collect(range(6, 0))->map(function (int $daysAgo) use ($cancelled) {
+            $day = today()->subDays($daysAgo);
+
+            return [
+                'label' => $day->locale('fr')->translatedFormat('D d'),
+                'total' => (int) Order::query()
+                    ->whereBetween('created_at', [$day->copy()->startOfDay(), $day->copy()->endOfDay()])
+                    ->where('status', '!=', $cancelled)
+                    ->sum('total'),
+                'isToday' => $daysAgo === 0,
+            ];
+        });
 
         return view('admin.dashboard', [
             'newOrdersCount' => $newOrdersCount,
@@ -69,6 +96,8 @@ class DashboardController extends Controller
             'outOfStockCount' => $outOfStockCount,
             'recentOrders' => $recentOrders,
             'topProducts' => $topProducts,
+            'salesLast7Days' => $salesLast7Days,
+            'salesLast7DaysTotal' => (int) $salesLast7Days->sum('total'),
         ]);
     }
 }

@@ -66,7 +66,7 @@
                     <p class="mt-0.5 text-xs text-muted">Décoché, le rayon est masqué côté cliente sans être supprimé.</p>
                 </div>
 
-                <label class="inline-flex flex-none cursor-pointer items-center gap-2">
+                <label class="inline-flex min-h-[44px] flex-none cursor-pointer items-center gap-2">
                     <input type="hidden" name="is_visible" value="0">
                     <input
                         type="checkbox"
@@ -109,7 +109,7 @@
                             type="file"
                             name="image"
                             accept="image/jpeg,image/png,image/webp"
-                            class="block w-full text-xs text-muted file:mr-3 file:rounded-[9px] file:border file:border-line file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-ink hover:file:bg-cream"
+                            class="block min-h-[44px] w-full text-xs text-muted file:mr-3 file:rounded-[9px] file:border file:border-line file:bg-white file:px-3 file:py-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-cream"
                             x-on:change="
                                 const file = $event.target.files[0];
                                 preview = file ? URL.createObjectURL(file) : null;
@@ -127,7 +127,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <x-ui.button type="submit">
+            <x-ui.button type="submit" class="w-full sm:w-auto">
                 <x-icon name="check" class="h-4 w-4" />
                 {{ $isEdit ? 'Enregistrer les modifications' : 'Créer le rayon' }}
             </x-ui.button>

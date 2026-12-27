@@ -33,7 +33,7 @@
             <div class="hidden overflow-x-auto md:block">
                 <table class="w-full text-left text-sm">
                     <thead>
-                        <tr class="border-b border-line bg-[#efece3] text-[10px] font-bold tracking-[1px] text-muted uppercase">
+                        <tr class="border-b border-line bg-[#efece3] text-xs font-bold tracking-[1px] text-muted uppercase">
                             <th class="px-4 py-3">Rayon</th>
                             <th class="px-4 py-3">Ordre</th>
                             <th class="px-4 py-3">Produits</th>
@@ -59,7 +59,7 @@
                                         @endif
                                         <div class="min-w-0">
                                             <p class="font-semibold text-ink">{{ $category->name }}</p>
-                                            <p class="text-[11px] text-muted">{{ $category->slug }}</p>
+                                            <p class="text-xs text-muted">{{ $category->slug }}</p>
                                         </div>
                                     </div>
                                 </td>
@@ -117,7 +117,7 @@
                                         {{ $category->is_visible ? 'Visible' : 'Masqué' }}
                                     </x-ui.badge>
                                 </div>
-                                <p class="mt-0.5 text-[11px] text-muted">
+                                <p class="mt-0.5 text-xs text-muted">
                                     Ordre {{ $category->sort_order }} · {{ $category->products_count }} produit{{ $category->products_count > 1 ? 's' : '' }}
                                 </p>
 

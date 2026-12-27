@@ -36,7 +36,7 @@
         <div class="hidden overflow-x-auto md:block">
             <table class="w-full text-left text-sm">
                 <thead>
-                    <tr class="border-b border-line bg-[#efece3] text-[10px] font-bold tracking-[1px] text-muted uppercase">
+                    <tr class="border-b border-line bg-[#efece3] text-xs font-bold tracking-[1px] text-muted uppercase">
                         <th class="px-4 py-3">Administrateur</th>
                         <th class="px-4 py-3">Rôle</th>
                         <th class="px-4 py-3">Statut</th>
@@ -58,7 +58,7 @@
                                                 <x-ui.badge color="emerald">Vous</x-ui.badge>
                                             @endif
                                         </p>
-                                        <p class="text-[11px] text-muted">{{ $admin->email }}</p>
+                                        <p class="text-xs text-muted">{{ $admin->email }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -112,8 +112,8 @@
                                     {{ $admin->is_active ? 'Actif' : 'Désactivé' }}
                                 </x-ui.badge>
                             </div>
-                            <p class="mt-0.5 text-[11px] text-muted">{{ $admin->email }}</p>
-                            <p class="mt-0.5 text-[11px] text-muted">{{ $admin->role->label() }}</p>
+                            <p class="mt-0.5 text-xs text-muted">{{ $admin->email }}</p>
+                            <p class="mt-0.5 text-xs text-muted">{{ $admin->role->label() }}</p>
                         </div>
                     </div>
 

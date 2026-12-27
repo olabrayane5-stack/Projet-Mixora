@@ -91,7 +91,7 @@
                     <p class="mt-0.5 text-xs text-muted">Décoché, le compte ne peut plus se connecter à l'administration.</p>
                 </div>
 
-                <label class="inline-flex flex-none cursor-pointer items-center gap-2">
+                <label class="inline-flex min-h-[44px] flex-none cursor-pointer items-center gap-2">
                     <input type="hidden" name="is_active" value="0">
                     <input type="checkbox" name="is_active" value="1" class="peer sr-only" @checked(old('is_active', $isEdit ? $adminUser->is_active : true))>
                     <span class="relative h-6 w-11 rounded-full bg-[#cfd6d3] transition-colors after:absolute after:top-1 after:left-1 after:h-4 after:w-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:bg-emerald-brand peer-checked:after:translate-x-5 peer-focus-visible:ring-2 peer-focus-visible:ring-emerald-brand/40"></span>
@@ -129,7 +129,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <x-ui.button type="submit">
+            <x-ui.button type="submit" class="w-full sm:w-auto">
                 <x-icon name="check" class="h-4 w-4" />
                 {{ $isEdit ? 'Enregistrer les modifications' : 'Créer le compte' }}
             </x-ui.button>

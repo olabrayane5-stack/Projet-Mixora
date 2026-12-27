@@ -53,7 +53,7 @@
 
             <div>
                 <label for="product-category" class="sr-only">Rayon</label>
-                <select id="product-category" name="rayon" class="form-input h-[42px] py-0">
+                <select id="product-category" name="rayon" class="form-input h-11 py-0">
                     <option value="">Tous les rayons</option>
                     @foreach ($categories as $category)
                         <option value="{{ $category->id }}" @selected($categoryId === $category->id)>{{ $category->name }}</option>
@@ -63,7 +63,7 @@
 
             <div>
                 <label for="product-status" class="sr-only">Statut</label>
-                <select id="product-status" name="statut" class="form-input h-[42px] py-0">
+                <select id="product-status" name="statut" class="form-input h-11 py-0">
                     <option value="">Tous les statuts</option>
                     <option value="visible" @selected($status === 'visible')>Visible</option>
                     <option value="masque" @selected($status === 'masque')>Masqué</option>
@@ -114,7 +114,7 @@
             <div class="hidden overflow-x-auto md:block">
                 <table class="w-full text-left text-sm">
                     <thead>
-                        <tr class="border-b border-line bg-[#efece3] text-[10px] font-bold tracking-[1px] text-muted uppercase">
+                        <tr class="border-b border-line bg-[#efece3] text-xs font-bold tracking-[1px] text-muted uppercase">
                             <th class="px-4 py-3">Produit</th>
                             <th class="px-4 py-3">Rayon</th>
                             <th class="px-4 py-3">Prix</th>
@@ -133,7 +133,7 @@
                                 <td class="px-4 py-3">
                                     <div class="flex items-center gap-3">
                                         @if ($image)
-                                            <img src="{{ $image->url() }}" alt="" class="h-10 w-10 flex-none rounded-[9px] border border-line object-cover">
+                                            <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-10 w-10 flex-none rounded-[9px] border border-line object-cover">
                                         @else
                                             <span class="flex h-10 w-10 flex-none items-center justify-center rounded-[9px] bg-gold-soft text-emerald-brand">
                                                 <x-icon name="box" class="h-5 w-5" />
@@ -146,7 +146,7 @@
                                                     <x-ui.badge color="gold">Nouveau</x-ui.badge>
                                                 @endif
                                             </p>
-                                            <p class="text-[11px] text-muted">{{ $product->slug }}</p>
+                                            <p class="text-xs text-muted">{{ $product->slug }}</p>
                                         </div>
                                     </div>
                                 </td>
@@ -154,7 +154,7 @@
                                 <td class="px-4 py-3 whitespace-nowrap">
                                     <span class="font-semibold text-ink">{{ \App\Support\Format::fcfa($product->price) }}</span>
                                     @if ($product->hasPromotion())
-                                        <span class="block text-[11px] text-muted line-through">{{ \App\Support\Format::fcfa($product->old_price) }}</span>
+                                        <span class="block text-xs text-muted line-through">{{ \App\Support\Format::fcfa($product->old_price) }}</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
@@ -215,7 +215,7 @@
                     <li class="p-4">
                         <div class="flex items-start gap-3">
                             @if ($image)
-                                <img src="{{ $image->url() }}" alt="" class="h-14 w-14 flex-none rounded-[9px] border border-line object-cover">
+                                <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-14 w-14 flex-none rounded-[9px] border border-line object-cover">
                             @else
                                 <span class="flex h-14 w-14 flex-none items-center justify-center rounded-[9px] bg-gold-soft text-emerald-brand">
                                     <x-icon name="box" class="h-6 w-6" />
@@ -230,10 +230,10 @@
                                         <x-ui.badge color="gold">Nouveau</x-ui.badge>
                                     @endif
                                 </div>
-                                <p class="mt-0.5 text-[11px] text-muted">
+                                <p class="mt-0.5 text-xs text-muted">
                                     {{ $product->category?->name ?? 'Sans rayon' }} · {{ \App\Support\Format::fcfa($product->price) }}
                                 </p>
-                                <p class="mt-1 text-[11px] font-semibold {{ $product->is_visible ? 'text-emerald-brand' : 'text-muted' }}">
+                                <p class="mt-1 text-xs font-semibold {{ $product->is_visible ? 'text-emerald-brand' : 'text-muted' }}">
                                     {{ $product->is_visible ? 'Visible' : 'Masqué' }}
                                 </p>
                             </div>
@@ -255,7 +255,7 @@
 
                             <form method="POST" action="{{ route('admin.products.duplicate', $product) }}">
                                 @csrf
-                                <x-ui.button type="submit" variant="ghost" size="sm" title="Dupliquer ce produit">
+                                <x-ui.button type="submit" variant="ghost" size="sm" class="w-11 px-0" title="Dupliquer ce produit" aria-label="Dupliquer {{ $product->name }}">
                                     <x-icon name="box" class="h-3.5 w-3.5" />
                                 </x-ui.button>
                             </form>
@@ -264,8 +264,10 @@
                                 type="button"
                                 variant="danger"
                                 size="sm"
+                                class="w-11 px-0"
                                 x-on:click="$dispatch('open-modal', 'delete-product-{{ $product->id }}')"
                                 title="Supprimer ce produit"
+                                aria-label="Supprimer {{ $product->name }}"
                             >
                                 <x-icon name="trash" class="h-3.5 w-3.5" />
                             </x-ui.button>
@@ -282,7 +284,7 @@
             <h2 class="font-serif text-lg text-ink">Importer des produits (CSV)</h2>
             <p class="mt-0.5 text-xs text-muted">
                 Utilisez le modèle fourni : colonnes
-                <code class="rounded bg-cream px-1 py-0.5">{{ implode(',', \App\Http\Controllers\Admin\ProductController::IMPORT_HEADERS) }}</code>.
+                <code class="rounded bg-cream px-1 py-0.5 break-all">{{ implode(',', \App\Http\Controllers\Admin\ProductController::IMPORT_HEADERS) }}</code>.
                 Le rayon est reconnu par son nom ou son slug ; les produits dont le slug existe déjà sont ignorés.
             </p>
 
@@ -293,7 +295,7 @@
                     name="file"
                     accept=".csv,.txt,text/csv,text/plain"
                     required
-                    class="block w-full min-w-0 flex-1 text-xs text-muted file:mr-3 file:rounded-[9px] file:border file:border-line file:bg-white file:px-3 file:py-2 file:text-xs file:font-semibold file:text-ink hover:file:bg-cream"
+                    class="block min-h-[44px] w-full min-w-0 flex-1 text-xs text-muted file:mr-3 file:rounded-[9px] file:border file:border-line file:bg-white file:px-3 file:py-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-cream"
                     aria-label="Fichier CSV des produits"
                 >
                 <div class="flex flex-none gap-2">

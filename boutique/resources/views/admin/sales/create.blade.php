@@ -74,7 +74,7 @@
                     <div class="mt-4 overflow-x-auto">
                         <table class="w-full text-sm" x-show="lines.length > 0" x-cloak>
                             <thead>
-                                <tr class="border-b border-line text-[10px] font-bold tracking-[1px] text-muted uppercase">
+                                <tr class="border-b border-line text-xs font-bold tracking-[1px] text-muted uppercase">
                                     <th class="py-2 pr-3 text-left">Désignation</th>
                                     <th class="py-2 pr-3 text-left">Qté</th>
                                     <th class="py-2 text-right">Total</th>
@@ -86,7 +86,7 @@
                                     <tr class="border-b border-line last:border-0">
                                         <td class="py-2 pr-3">
                                             <span class="font-semibold text-ink" x-text="line.name"></span>
-                                            <span class="block text-[11px] text-muted" x-text="format(line.price) + ' / ' + line.unit"></span>
+                                            <span class="block text-xs text-muted" x-text="format(line.price) + ' / ' + line.unit"></span>
                                             <input type="hidden" :name="'items[' + index + '][product_id]'" :value="line.id">
                                             <input type="hidden" :name="'items[' + index + '][qty]'" :value="line.qty">
                                         </td>

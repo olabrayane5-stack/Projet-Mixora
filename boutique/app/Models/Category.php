@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Support\ImageUpload;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -69,6 +70,26 @@ class Category extends Model
         }
 
         return $this->coverProduct?->images->first()?->url();
+    }
+
+    /**
+     * Vignette de l'image propre du rayon (upload admin), repli sur l'image d'origine.
+     */
+    public function imageThumbUrl(int $width = ImageUpload::THUMB_WIDTH): ?string
+    {
+        return $this->image ? ImageUpload::variantUrl($this->image, $width) : null;
+    }
+
+    /**
+     * Même logique que coverImageUrl(), en privilégiant la vignette légère.
+     */
+    public function coverThumbUrl(int $width = ImageUpload::THUMB_WIDTH): ?string
+    {
+        if ($this->image) {
+            return ImageUpload::variantUrl($this->image, $width);
+        }
+
+        return $this->coverProduct?->images->first()?->thumbUrl($width);
     }
 
     /**

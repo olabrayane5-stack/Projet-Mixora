@@ -23,6 +23,17 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Les URLs des photos stockées suivent l'hôte réellement utilisé par la requête
+        // (localhost sur PC, IP locale depuis un mobile, domaine en production) au lieu de l'APP_URL fixe.
+        if (! $this->app->runningInConsole() && $this->app->bound('request')) {
+            $request = $this->app->make('request');
+            $baseUrl = rtrim($request->getSchemeAndHttpHost().$request->getBaseUrl(), '/');
+
+            if ($baseUrl !== '') {
+                config(['filesystems.disks.public.url' => $baseUrl.'/storage']);
+            }
+        }
+
         // Les informations du magasin sont disponibles dans les layouts et les vues client/admin.
         View::composer(['layouts.client', 'layouts.admin', 'client.*', 'admin.*'], function ($view): void {
             $store = Store::info();

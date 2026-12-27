@@ -97,7 +97,7 @@
             <div class="hidden overflow-x-auto md:block">
                 <table class="w-full text-left text-sm">
                     <thead>
-                        <tr class="border-b border-line bg-[#efece3] text-[10px] font-bold tracking-[1px] text-muted uppercase">
+                        <tr class="border-b border-line bg-[#efece3] text-xs font-bold tracking-[1px] text-muted uppercase">
                             <th class="px-4 py-3">Commande</th>
                             <th class="px-4 py-3">Cliente</th>
                             <th class="px-4 py-3">Mode</th>
@@ -111,33 +111,33 @@
                         @foreach ($orders as $order)
                             <tr class="border-b border-line last:border-0 hover:bg-[#fbfaf6]">
                                 <td class="px-4 py-3">
-                                    <a href="{{ route('admin.orders.show', $order) }}" class="font-semibold text-emerald-brand hover:underline">
+                                    <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex min-h-[44px] items-center font-semibold text-emerald-brand hover:underline">
                                         {{ $order->reference }}
                                     </a>
-                                    <p class="text-[11px] text-muted">
+                                    <p class="text-xs text-muted">
                                         {{ $order->created_at->format('d/m/Y H:i') }}
                                         @if ($order->channel === 'counter') · Comptoir @endif
                                     </p>
                                 </td>
                                 <td class="px-4 py-3">
                                     <p class="font-semibold text-ink">{{ $order->customer_name }}</p>
-                                    <p class="text-[11px] text-muted">{{ \App\Support\Format::phoneDisplay($order->phone) }}</p>
+                                    <p class="text-xs text-muted">{{ \App\Support\Format::phoneDisplay($order->phone) }}</p>
                                 </td>
                                 <td class="px-4 py-3 text-muted">
                                     {{ $order->mode->label() }}
                                     @if ($order->zone)
-                                        <span class="block text-[11px]">{{ $order->zone->name }}</span>
+                                        <span class="block text-xs">{{ $order->zone->name }}</span>
                                     @endif
                                 </td>
                                 <td class="px-4 py-3">
                                     <p class="text-xs">{{ $order->payment_method->label() }}</p>
-                                    <span class="mt-1 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold {{ $order->payment_status->badgeClass() }}">
+                                    <span class="mt-1 inline-flex rounded-full px-2 py-0.5 text-xs font-bold {{ $order->payment_status->badgeClass() }}">
                                         {{ $order->payment_status->label() }}
                                     </span>
                                 </td>
                                 <td class="px-4 py-3 font-semibold whitespace-nowrap text-ink">{{ $fcfa($order->total) }}</td>
                                 <td class="px-4 py-3">
-                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->status->badgeClass() }}">
+                                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->status->badgeClass() }}">
                                         {{ $order->status->label() }}
                                     </span>
                                 </td>
@@ -158,18 +158,18 @@
                 @foreach ($orders as $order)
                     <li class="p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <a href="{{ route('admin.orders.show', $order) }}" class="font-semibold text-emerald-brand">
+                            <a href="{{ route('admin.orders.show', $order) }}" class="inline-flex min-h-[44px] items-center font-semibold text-emerald-brand">
                                 {{ $order->reference }}
                             </a>
-                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->status->badgeClass() }}">
+                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->status->badgeClass() }}">
                                 {{ $order->status->label() }}
                             </span>
                         </div>
-                        <p class="mt-1 text-[11px] text-muted">
+                        <p class="mt-1 text-xs text-muted">
                             {{ $order->created_at->format('d/m H:i') }} · {{ $order->customer_name }} · {{ $fcfa($order->total) }}
                             @if ($order->channel === 'counter') · Vente en magasin @endif
                         </p>
-                        <p class="mt-0.5 text-[11px] text-muted">
+                        <p class="mt-0.5 text-xs text-muted">
                             {{ $order->mode->label() }}@if ($order->zone) - {{ $order->zone->name }}@endif · {{ $order->payment_method->label() }}
                             <span class="font-semibold {{ $order->payment_status->value === 'recu' ? 'text-emerald-brand' : 'text-[#7a6114]' }}">
                                 ({{ $order->payment_status->label() }})

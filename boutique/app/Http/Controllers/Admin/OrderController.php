@@ -10,6 +10,8 @@ use App\Mail\OrderStatusMail;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\StockMove;
+use App\Support\Format;
+use App\Support\SafeMail;
 use App\Support\Store;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Contracts\View\View;
@@ -19,7 +21,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -50,7 +51,7 @@ class OrderController extends Controller
             'order' => $order,
             'transitions' => $transitions,
             'canCancel' => $order->status->canTransitionTo(OrderStatus::Annulee),
-            'whatsappUrl' => \App\Support\Format::whatsapp(
+            'whatsappUrl' => Format::whatsapp(
                 $order->phone,
                 'Bonjour '.$order->customer_name.', c\'est MIXORA au sujet de votre commande '.$order->reference.'.'
             ),
@@ -79,18 +80,36 @@ class OrderController extends Controller
             'note' => 'note',
         ]);
 
-        $from = $order->status;
         $to = OrderStatus::from($validated['status']);
         $note = filled($validated['note'] ?? null) ? trim((string) $validated['note']) : null;
+        $from = null;
 
-        $order->update(['status' => $to->value]);
-        $order->statusHistories()->create([
-            'user_id' => $request->user()?->id,
-            'from_status' => $from->value,
-            'to_status' => $to->value,
-            'note' => $note,
-        ]);
+        // Le statut est relu et la transition revérifiée sous verrou : deux
+        // changements concurrents ne peuvent pas s'appliquer tous les deux.
+        $updated = DB::transaction(function () use ($order, $request, $to, $note, &$from): bool {
+            $locked = Order::query()->whereKey($order->getKey())->lockForUpdate()->first();
 
+            if ($locked === null || ! $locked->status->canTransitionTo($to)) {
+                return false;
+            }
+
+            $from = $locked->status;
+            $locked->update(['status' => $to->value]);
+            $locked->statusHistories()->create([
+                'user_id' => $request->user()?->id,
+                'from_status' => $from->value,
+                'to_status' => $to->value,
+                'note' => $note,
+            ]);
+
+            return true;
+        });
+
+        if (! $updated || $from === null) {
+            return back()->with('error', 'Ce changement de statut n\'est plus autorisé : rechargez la page.');
+        }
+
+        $order->refresh();
         $this->sendStatusMail($order, $from, $to, $note);
 
         $redirect = back()->with('success', 'Statut mis à jour : '.$to->label().'.');
@@ -122,13 +141,22 @@ class OrderController extends Controller
             'reason' => 'motif',
         ]);
 
-        $from = $order->status;
         $reason = trim($validated['reason']);
+        $from = null;
 
-        DB::transaction(function () use ($order, $request, $reason, $from): void {
-            $order->load('items');
+        // Verrou + revérification du statut : deux annulations simultanées
+        // (double clic) ne peuvent pas remettre le stock deux fois.
+        $cancelled = DB::transaction(function () use ($order, $request, $reason, &$from): bool {
+            $locked = Order::query()->whereKey($order->getKey())->lockForUpdate()->first();
 
-            foreach ($order->items as $item) {
+            if ($locked === null || ! $locked->status->canTransitionTo(OrderStatus::Annulee)) {
+                return false;
+            }
+
+            $from = $locked->status;
+            $locked->load('items');
+
+            foreach ($locked->items as $item) {
                 if ($item->product_id === null) {
                     continue;
                 }
@@ -145,19 +173,25 @@ class OrderController extends Controller
                     'product_id' => $product->id,
                     'qty' => $item->qty,
                     'type' => StockMoveType::Annulation->value,
-                    'ref_order_id' => $order->id,
-                    'note' => 'Annulation '.$order->reference,
+                    'ref_order_id' => $locked->id,
+                    'note' => 'Annulation '.$locked->reference,
                 ]);
             }
 
-            $order->update(['status' => OrderStatus::Annulee->value]);
-            $order->statusHistories()->create([
+            $locked->update(['status' => OrderStatus::Annulee->value]);
+            $locked->statusHistories()->create([
                 'user_id' => $request->user()?->id,
                 'from_status' => $from->value,
                 'to_status' => OrderStatus::Annulee->value,
                 'note' => $reason,
             ]);
+
+            return true;
         });
+
+        if (! $cancelled || $from === null) {
+            return back()->with('error', 'Cette commande ne peut plus être annulée : rechargez la page.');
+        }
 
         $order->refresh();
         $this->sendStatusMail($order, $from, OrderStatus::Annulee, $reason);
@@ -316,12 +350,16 @@ class OrderController extends Controller
         return Carbon::createFromFormat('Y-m-d', $value)->toDateString();
     }
 
-    private function sendStatusMail(Order $order, OrderStatus $from, OrderStatus $to, ?string $note): void
+    private function sendStatusMail(Order $order, OrderStatus $from, OrderStatus $to, ?string $note): bool
     {
         if (! $order->email) {
-            return;
+            return false;
         }
 
-        Mail::to($order->email)->send(new OrderStatusMail($order, $from, $to, $note));
+        return SafeMail::send(
+            $order->email,
+            new OrderStatusMail($order, $from, $to, $note),
+            'changement de statut '.$order->reference
+        );
     }
 }

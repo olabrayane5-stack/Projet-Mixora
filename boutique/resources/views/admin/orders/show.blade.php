@@ -23,16 +23,16 @@
 
 @section('content')
     <div class="flex flex-wrap items-center gap-2">
-        <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->status->badgeClass() }}">
+        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->status->badgeClass() }}">
             {{ $order->status->label() }}
         </span>
-        <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->payment_status->badgeClass() }}">
+        <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->payment_status->badgeClass() }}">
             Paiement : {{ $order->payment_status->label() }}
         </span>
         @if ($order->channel === 'counter')
-            <span class="inline-flex rounded-full bg-gold-soft px-2.5 py-0.5 text-[11px] font-bold text-[#7a6114]">Vente en magasin</span>
+            <span class="inline-flex rounded-full bg-gold-soft px-2.5 py-0.5 text-xs font-bold text-[#7a6114]">Vente en magasin</span>
         @endif
-        <span class="text-[11px] text-muted">{{ $order->created_at->format('d/m/Y H:i') }}</span>
+        <span class="text-xs text-muted">{{ $order->created_at->format('d/m/Y H:i') }}</span>
     </div>
 
     @if ($isPickup && $order->status === \App\Enums\OrderStatus::Pret)
@@ -51,10 +51,10 @@
                 <div class="mt-2 space-y-1 text-sm">
                     <p class="font-semibold text-ink">{{ $order->customer_name }}</p>
                     <p class="flex flex-wrap items-center gap-x-2 gap-y-1 text-muted">
-                        <a href="tel:{{ $order->phone }}" class="hover:text-emerald-brand">{{ \App\Support\Format::phoneDisplay($order->phone) }}</a>
+                        <a href="tel:{{ $order->phone }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand">{{ \App\Support\Format::phoneDisplay($order->phone) }}</a>
                         @if ($order->email)
                             <span aria-hidden="true">·</span>
-                            <a href="mailto:{{ $order->email }}" class="break-all hover:text-emerald-brand">{{ $order->email }}</a>
+                            <a href="mailto:{{ $order->email }}" class="inline-flex min-h-[44px] items-center break-all hover:text-emerald-brand">{{ $order->email }}</a>
                         @endif
                     </p>
                     @if ($order->user)
@@ -88,7 +88,7 @@
                         <li class="flex items-start justify-between gap-3 py-2.5">
                             <div>
                                 <p class="text-ink"><span class="font-semibold">{{ $item->qty }} ×</span> {{ $item->product_name }}</p>
-                                <p class="text-[11px] text-muted">{{ $fcfa($item->unit_price) }} l'unité</p>
+                                <p class="text-xs text-muted">{{ $fcfa($item->unit_price) }} l'unité</p>
                             </div>
                             <p class="flex-none font-semibold text-ink">{{ $fcfa($item->line_total) }}</p>
                         </li>
@@ -122,7 +122,7 @@
                         <p class="font-semibold text-ink">{{ $order->payment_method->label() }}</p>
                         <p class="text-xs text-muted">Confirmé hors ligne avec la cliente sur WhatsApp.</p>
                     </div>
-                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->payment_status->badgeClass() }}">
+                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->payment_status->badgeClass() }}">
                         {{ $order->payment_status->label() }}
                     </span>
                 </div>

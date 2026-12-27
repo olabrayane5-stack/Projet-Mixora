@@ -116,7 +116,7 @@
                             <p class="mt-0.5 text-xs text-muted">Décoché, un bandeau « Boutique fermée » s'affiche côté cliente.</p>
                         </div>
 
-                        <label class="inline-flex flex-none cursor-pointer items-center gap-2">
+                        <label class="inline-flex min-h-[44px] flex-none cursor-pointer items-center gap-2">
                             <input type="hidden" name="shop_is_open" value="0">
                             <input
                                 type="checkbox"
@@ -171,19 +171,19 @@
 
                 <div class="mt-4 grid gap-3 sm:grid-cols-2">
                     @foreach ($paymentMethods as $method)
-                        <label class="flex cursor-pointer items-start gap-3 rounded-[10px] border border-line bg-white px-4 py-3 transition hover:border-emerald-brand/50 has-[:checked]:border-emerald-brand has-[:checked]:bg-[#f3faf7]">
+                        <label class="flex min-h-[44px] cursor-pointer items-start gap-3 rounded-[10px] border border-line bg-white px-4 py-3 transition hover:border-emerald-brand/50 has-[:checked]:border-emerald-brand has-[:checked]:bg-[#f3faf7]">
                             <input
                                 type="checkbox"
                                 name="payment_methods[]"
                                 value="{{ $method->value }}"
-                                class="mt-0.5 h-4 w-4 flex-none rounded border-line accent-emerald-brand"
+                                class="mt-0.5 h-5 w-5 flex-none rounded border-line accent-emerald-brand"
                                 @checked(in_array($method->value, $selectedPayments, true))
                             >
                             <span class="min-w-0">
                                 <span class="block text-sm font-semibold text-ink">{{ $method->label() }}</span>
                                 <span class="mt-0.5 block text-xs text-muted">{{ $method->hint() }}</span>
                                 @if ($method === \App\Enums\PaymentMethod::Paypal)
-                                    <span class="mt-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-semibold text-[#7a6114]">
+                                    <span class="mt-1.5 inline-block rounded-full bg-gold-soft px-2 py-0.5 text-xs font-semibold text-[#7a6114]">
                                         À n'activer qu'après confirmation de la cliente
                                     </span>
                                 @endif
@@ -229,7 +229,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-            <x-ui.button type="submit">
+            <x-ui.button type="submit" class="w-full sm:w-auto">
                 <x-icon name="check" class="h-4 w-4" />
                 Enregistrer les réglages
             </x-ui.button>

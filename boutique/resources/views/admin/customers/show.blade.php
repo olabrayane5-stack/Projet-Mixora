@@ -29,15 +29,15 @@
     {{-- Indicateurs --}}
     <section class="grid grid-cols-3 gap-3" aria-label="Indicateurs de la cliente">
         <div class="rounded-card border border-line bg-white p-4">
-            <p class="text-[10px] font-bold tracking-[1.2px] text-muted uppercase">Commandes</p>
+            <p class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Commandes</p>
             <p class="mt-1 font-serif text-xl text-ink">{{ $activeOrdersCount }}</p>
         </div>
         <div class="rounded-card border border-line bg-white p-4">
-            <p class="text-[10px] font-bold tracking-[1.2px] text-muted uppercase">Total dépensé</p>
+            <p class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Total dépensé</p>
             <p class="mt-1 font-serif text-xl text-emerald-brand">{{ $fcfa($totalSpent) }}</p>
         </div>
         <div class="rounded-card border border-line bg-white p-4">
-            <p class="text-[10px] font-bold tracking-[1.2px] text-muted uppercase">Panier moyen</p>
+            <p class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Panier moyen</p>
             <p class="mt-1 font-serif text-xl text-ink">{{ $fcfa($averageBasket) }}</p>
         </div>
     </section>
@@ -62,13 +62,13 @@
                                 <a href="{{ route('admin.orders.show', $order) }}" class="font-semibold text-emerald-brand hover:underline">
                                     {{ $order->reference }}
                                 </a>
-                                <p class="text-[11px] text-muted">
+                                <p class="text-xs text-muted">
                                     {{ $order->created_at->format('d/m/Y H:i') }} · {{ $order->items_count }} article{{ $order->items_count > 1 ? 's' : '' }} ·
                                     {{ $order->mode->label() }}@if ($order->zone) - {{ $order->zone->name }}@endif
                                 </p>
                             </div>
                             <div class="flex flex-none items-center gap-2">
-                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->status->badgeClass() }}">
+                                <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->status->badgeClass() }}">
                                     {{ $order->status->label() }}
                                 </span>
                                 <span class="font-semibold whitespace-nowrap text-ink">{{ $fcfa($order->total) }}</span>
@@ -76,7 +76,7 @@
                         </li>
                     @endforeach
                 </ul>
-                <p class="mt-2 text-[11px] text-muted">Les commandes annulées sont affichées mais exclues du total dépensé.</p>
+                <p class="mt-2 text-xs text-muted">Les commandes annulées sont affichées mais exclues du total dépensé.</p>
             @endif
         </section>
 
@@ -87,21 +87,21 @@
 
                 <dl class="mt-2 space-y-2 text-sm">
                     <div>
-                        <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Nom</dt>
+                        <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Nom</dt>
                         <dd class="text-ink">{{ $customer->name }}</dd>
                     </div>
                     <div>
-                        <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Email</dt>
+                        <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Email</dt>
                         <dd><a href="mailto:{{ $customer->email }}" class="break-all text-emerald-brand hover:underline">{{ $customer->email }}</a></dd>
                     </div>
                     @if ($customer->phone)
                         <div>
-                            <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Téléphone</dt>
+                            <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Téléphone</dt>
                             <dd><a href="tel:{{ $customer->phone }}" class="text-emerald-brand hover:underline">{{ \App\Support\Format::phoneDisplay($customer->phone) }}</a></dd>
                         </div>
                     @endif
                     <div>
-                        <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Inscrite le</dt>
+                        <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Inscrite le</dt>
                         <dd class="text-ink">{{ $customer->created_at->format('d/m/Y') }}</dd>
                     </div>
                 </dl>
