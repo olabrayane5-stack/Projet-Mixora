@@ -22,7 +22,7 @@ Si l'ancien dossier n'est plus a `C:\xampp\htdocs\mixora`, ouvrir `_initialiser.
 
 - Application : `boutique/` (Laravel 12 + Tailwind CSS v4 + Alpine.js). Voir `boutique/README.md` pour l'installation detaillee.
 - URL locale XAMPP : `http://localhost/Projet_Mixora/boutique/public` (ou vhost pointant sur `boutique/public`).
-- Administration : `http://localhost/Projet_Mixora/boutique/public/admin`.
+- Administration : `http://localhost/Projet_Mixora/boutique/public/bureau-mixora-7k9x` (chemin discret, `ADMIN_PATH` dans `boutique/.env`).
 - Base de donnees : MySQL via XAMPP, base `mixora`, configuration dans `boutique/.env`.
 - Comptes de demonstration (a changer avant mise en ligne) :
   - proprietaire : `irene@mixora.bj`

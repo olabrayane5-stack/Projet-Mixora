@@ -23,7 +23,7 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Invités : connexion admin pour l'administration, connexion cliente pour « Mon compte ».
         $middleware->redirectGuestsTo(fn (Request $request) => match (true) {
-            $request->is('admin', 'admin/*') => route('admin.login'),
+            $request->is(config('mixora.admin_path', 'admin'), config('mixora.admin_path', 'admin').'/*') => route('admin.login'),
             $request->is('compte', 'compte/*') => route('account.login'),
             default => route('home'),
         });

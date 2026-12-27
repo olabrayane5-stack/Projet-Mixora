@@ -1,11 +1,11 @@
 # MIXORA - Guide d'utilisation de l'administration
 
 Pour la cliente : tout ce dont vous avez besoin au quotidien, sans jargon.
-Adresse de l'administration : `http://localhost/Projet_Mixora/boutique/public/admin` (en ligne : `https://votredomaine/admin`).
+Adresse de l'administration : `http://localhost/Projet_Mixora/boutique/public/bureau-mixora-7k9x` (en ligne : `https://votredomaine/bureau-mixora-7k9x`). Gardez cette adresse pour vous : ajoutez-la à vos favoris, ne la partagez pas publiquement.
 
 ## 1. Se connecter
 
-- Ouvrez `/admin` et saisissez votre email + mot de passe.
+- Ouvrez l'adresse ci-dessus (votre favori) et saisissez votre email + mot de passe.
 - Après 5 mauvais mots de passe, la connexion est bloquée 1 minute.
 - Pour changer votre mot de passe : cliquez sur votre nom en bas du menu de gauche → « Changer mon mot de passe ».
 

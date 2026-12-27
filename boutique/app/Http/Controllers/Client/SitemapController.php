@@ -59,7 +59,7 @@ class SitemapController extends Controller
     {
         $content = implode("\n", [
             'User-agent: *',
-            'Disallow: /admin',
+            'Disallow: /'.config('mixora.admin_path', 'admin'),
             'Disallow: /compte',
             'Disallow: /panier',
             'Disallow: /commander',

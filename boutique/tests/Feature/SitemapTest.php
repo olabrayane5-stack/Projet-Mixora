@@ -74,7 +74,7 @@ class SitemapTest extends TestCase
         $response->assertOk();
         $response->assertHeader('content-type', 'text/plain; charset=UTF-8');
         $response->assertSee('User-agent: *', false);
-        $response->assertSee('Disallow: /admin', false);
+        $response->assertSee('Disallow: /'.config('mixora.admin_path', 'admin'), false);
         $response->assertSee('Sitemap: '.url('/sitemap.xml'), false);
     }
 }
