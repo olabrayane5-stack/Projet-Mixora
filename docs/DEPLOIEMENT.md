@@ -7,7 +7,7 @@ Guide de déploiement de la boutique sur un hébergement mutualisé classique (A
 
 - PHP **8.2+** avec : `pdo_mysql`, `mbstring`, `openssl`, `gd` (avec WebP), `intl`, `zip`, `fileinfo`, `curl`.
 - MySQL / MariaDB (base `mixora`, utf8mb4).
-- Apache avec `mod_rewrite`, HTTPS (certificat SSL).
+- Apache avec `mod_rewrite`, `mod_deflate`, `mod_headers` (compression et cache configurés dans `public/.htaccess`), HTTPS (certificat SSL).
 - Le **document root du site doit pointer sur `boutique/public`** (jamais sur la racine de `boutique/`).
   Si l'hébergeur ne le permet pas : mettre `boutique/` hors du dossier public et envoyer le contenu de
   `boutique/public` dans `public_html`, en ajustant le chemin dans `public/index.php` (non recommandé - demander à l'hébergeur).
@@ -79,6 +79,9 @@ php artisan migrate --force
 # 4. Lien des images uploadées
 php artisan storage:link
 
+# 4 bis. Vignettes WebP 480/960 px des images déjà en ligne (sans effet sur celles déjà générées)
+php artisan images:variants
+
 # 5. Permissions (Linux)
 chmod -R ug+rwx storage bootstrap/cache
 
@@ -103,6 +106,7 @@ Pas de file d'attente à faire tourner : les emails partent immédiatement (choi
 ## 6. Tests après déploiement
 
 - [ ] Page d'accueil en HTTPS, images et styles chargés.
+- [ ] Compression et cache actifs : `curl -I -H "Accept-Encoding: gzip" https://votredomaine.com/build/assets/<fichier>.css` doit renvoyer `Content-Encoding: gzip` et `Cache-Control: public, max-age=31536000, immutable` (sinon activer `mod_deflate`/`mod_headers` chez l'hébergeur).
 - [ ] Commande test réelle (produit de test ou vraie petite commande) : confirmation + référence.
 - [ ] Email reçu par la cliente ET par le magasin (sinon vérifier SMTP).
 - [ ] Reçu PDF téléchargeable depuis la confirmation et le suivi.

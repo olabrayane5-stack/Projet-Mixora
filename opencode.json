@@ -1,22 +1,4 @@
 {
-  "$schema": "https://opencode.ai",
-  "model": "openrouter/openrouter/free",
-  "small_model": "openrouter/openrouter/free",
-  "disabled_providers": ["opencode"],
-  "provider": {
-    "openrouter": {
-      "models": {
-        "openrouter/free": {
-          "name": "OpenRouter Free Router",
-          "limit": {
-            "context": 32768,
-            "output": 4096
-          },
-          "options": {
-            "maxTokens": 4096
-          }
-        }
-      }
-    }
-  }
+    "$schema": "https://opencode.ai/config.json",
+    "shell": "C:\\Windows\\System32\\cmd.exe"
 }
