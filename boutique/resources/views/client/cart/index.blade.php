@@ -130,7 +130,7 @@
                                     aria-hidden="true"
                                 >
                                     @if ($image)
-                                        <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover {{ $available ? '' : 'opacity-60 grayscale-[35%]' }}">
+                                        <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-contain {{ $available ? '' : 'opacity-60 grayscale-[35%]' }}">
                                     @else
                                         <x-icon name="box" class="h-6 w-6 text-[#b9b2a0]" />
                                     @endif
@@ -138,7 +138,7 @@
                             @else
                                 <span class="{{ $thumbClass }}" aria-hidden="true">
                                     @if ($image)
-                                        <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover opacity-60 grayscale-[35%]">
+                                        <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-contain opacity-60 grayscale-[35%]">
                                     @else
                                         <x-icon name="box" class="h-6 w-6 text-[#b9b2a0]" />
                                     @endif

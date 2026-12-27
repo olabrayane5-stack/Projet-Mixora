@@ -67,7 +67,7 @@
                                 @if ($index > 0) x-cloak @endif
                                 loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
                                 decoding="async"
-                                class="absolute inset-0 h-full w-full object-cover"
+                                class="absolute inset-0 h-full w-full object-contain"
                             >
                         @endforeach
                     @endif
@@ -93,7 +93,7 @@
                                 :aria-pressed="active === {{ $index }} ? 'true' : 'false'"
                                 aria-label="Afficher la photo {{ $index + 1 }}"
                             >
-                                <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover">
+                                <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-contain">
                             </button>
                         @endforeach
                     </div>

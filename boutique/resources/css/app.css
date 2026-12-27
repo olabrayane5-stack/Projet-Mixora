@@ -49,6 +49,12 @@
         -webkit-font-smoothing: antialiased;
     }
 
+    /* Titres uniformes sur toutes les pages (serif de la charte). */
+    h1,
+    h2 {
+        font-family: var(--font-serif);
+    }
+
     [x-cloak] {
         display: none !important;
     }

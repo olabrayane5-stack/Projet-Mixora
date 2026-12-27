@@ -20,7 +20,7 @@
     $pastelClass = $pastelByCategory[$product->category?->slug] ?? 'bg-[#efe9da]';
 @endphp
 
-<article {{ $attributes->merge(['class' => 'group relative flex flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_2px_10px_rgba(30,42,38,0.05)] transition duration-300 motion-safe:hover:-translate-y-1 hover:border-emerald-brand/40 hover:shadow-soft motion-reduce:transition-none']) }}>
+<article {{ $attributes->merge(['class' => 'group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_2px_10px_rgba(30,42,38,0.05)] transition duration-300 motion-safe:hover:-translate-y-1 hover:border-emerald-brand/40 hover:shadow-soft motion-reduce:transition-none']) }}>
     <div class="relative aspect-[4/3] overflow-hidden {{ $pastelClass }}">
         @if ($image)
             @php $srcset = $image->srcset(); @endphp
@@ -35,7 +35,7 @@
                 height="600"
                 loading="lazy"
                 decoding="async"
-                class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03] motion-reduce:transition-none"
+                class="h-full w-full object-contain"
             >
         @else
             <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#a79f8b]" aria-hidden="true">

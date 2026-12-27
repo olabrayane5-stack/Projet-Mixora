@@ -68,7 +68,7 @@
                                         src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($category->image) }}"
                                         alt=""
                                         loading="lazy"
-                                        class="h-11 w-11 flex-none rounded-full border border-line object-cover"
+                                        class="h-11 w-11 flex-none rounded-full border border-line bg-cream object-contain"
                                     >
                                 @else
                                     <span class="flex h-11 w-11 flex-none items-center justify-center rounded-full bg-gold-soft font-serif text-base font-bold text-emerald-brand" aria-hidden="true">

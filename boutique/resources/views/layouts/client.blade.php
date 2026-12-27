@@ -67,7 +67,7 @@
     {{-- Fond fixe boutique : image d'ambiance sous voile crème, derrière tout le site public --}}
     <div class="pointer-events-none fixed inset-0 -z-10" aria-hidden="true">
         <img src="{{ $shopBackground }}" alt="" class="h-full w-full object-cover">
-        <div class="absolute inset-0" style="background-color: rgba(246, 245, 240, 0.75)"></div>
+        <div class="absolute inset-0" style="background-color: rgba(246, 245, 240, 0.92)"></div>
     </div>
 
     <a href="#contenu" class="sr-only z-50 rounded-[10px] bg-emerald-brand px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">

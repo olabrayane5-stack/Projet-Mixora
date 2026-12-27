@@ -44,7 +44,7 @@
                     <img
                         src="{{ $category->imageThumbUrl() }}"
                         alt=""
-                        class="h-12 w-12 flex-none rounded-full object-cover"
+                        class="h-12 w-12 flex-none rounded-full bg-cream object-contain"
                     >
                 @else
                     <span class="flex h-12 w-12 flex-none items-center justify-center rounded-full bg-gold-soft font-serif text-lg font-bold text-emerald-brand" aria-hidden="true">
@@ -86,7 +86,7 @@
                                     alt=""
                                     loading="lazy"
                                     decoding="async"
-                                    class="h-11 w-11 rounded-full border border-line bg-cream object-cover"
+                                    class="h-11 w-11 rounded-full border border-line bg-cream object-contain"
                                 >
                             @else
                                 <span class="flex h-11 w-11 items-center justify-center rounded-full bg-gold-soft font-serif text-base font-bold text-emerald-brand" aria-hidden="true">

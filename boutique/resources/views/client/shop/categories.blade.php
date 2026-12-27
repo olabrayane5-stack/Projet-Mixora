@@ -48,7 +48,7 @@
                                 src="{{ $category->imageThumbUrl() }}"
                                 alt=""
                                 loading="lazy"
-                                class="h-14 w-14 flex-none rounded-full border border-line object-cover"
+                                class="h-14 w-14 flex-none rounded-full border border-line bg-cream object-contain"
                             >
                         @else
                             <span class="flex h-14 w-14 flex-none items-center justify-center rounded-full bg-gold-soft font-serif text-xl font-bold text-emerald-brand" aria-hidden="true">
