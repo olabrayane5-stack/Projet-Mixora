@@ -12,18 +12,25 @@
         >
             <img
                 src="{{ asset('images/accueil-banniere.webp') }}"
+                srcset="{{ asset('images/accueil-banniere-800.webp') }} 800w, {{ asset('images/accueil-banniere.webp') }} 1600w"
+                sizes="(min-width: 1152px) 1152px, 100vw"
                 alt=""
                 aria-hidden="true"
                 fetchpriority="high"
+                decoding="async"
                 class="absolute inset-0 h-full w-full object-cover object-[74%_center]"
             >
             <div
-                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-deep via-emerald-deep/80 to-emerald-deep/25 sm:bg-gradient-to-r sm:from-emerald-deep sm:via-emerald-deep/85 sm:to-emerald-deep/5"
+                class="pointer-events-none absolute inset-0 bg-emerald-deep/70 sm:hidden"
+                aria-hidden="true"
+            ></div>
+            <div
+                class="pointer-events-none absolute inset-0 bg-gradient-to-t from-emerald-deep via-emerald-deep/85 to-emerald-deep/35 sm:bg-gradient-to-r sm:from-emerald-deep sm:via-emerald-deep/90 sm:to-emerald-deep/65 lg:to-emerald-deep/10"
                 aria-hidden="true"
             ></div>
 
-            <div class="relative flex min-h-[520px] flex-col justify-end p-5 sm:min-h-[480px] sm:max-w-xl sm:justify-center sm:p-9 lg:min-h-[520px] lg:p-12">
-                <p class="inline-flex w-fit items-center gap-2 rounded-full border border-gold/50 bg-white/10 px-3 py-1 text-[10px] font-semibold tracking-[1.8px] text-gold-soft uppercase backdrop-blur-sm sm:text-[11px]">
+            <div class="relative flex min-h-[430px] flex-col justify-end p-4 sm:min-h-[480px] sm:max-w-xl sm:justify-center sm:p-9 lg:min-h-[520px] lg:p-12">
+                <p class="inline-flex w-fit items-center gap-2 rounded-full border border-gold/60 bg-emerald-deep/50 px-3 py-1 text-xs font-semibold tracking-[1.8px] text-gold-soft uppercase backdrop-blur-sm">
                     <span class="h-1.5 w-1.5 rounded-full bg-gold" aria-hidden="true"></span>
                     Porto-Novo · Livraison Bénin
                 </p>
@@ -31,17 +38,17 @@
                 <h1 id="home-hero-title" class="mt-3 font-serif text-[30px] leading-[1.08] text-white sm:text-4xl lg:text-5xl">
                     {{ $store['tagline'] }}
                 </h1>
-                <p class="mt-3 max-w-md text-sm leading-relaxed text-white/90 sm:text-[15px]">
+                <p class="mt-3 max-w-md text-sm leading-relaxed text-white/95 sm:text-[15px]">
                     Beauté, maison, cuisine, électro, kids et mode : tout ce qu'il vous faut, au même endroit.
                 </p>
 
-                <div class="mt-5 flex flex-col gap-2 sm:flex-row sm:items-center">
+                <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
                     <x-ui.button href="{{ route('shop.index') }}" variant="gold" size="lg" class="w-full shadow-soft hover:-translate-y-0.5 sm:w-auto">
                         Découvrir la boutique
                         <x-icon name="chevron-right" class="h-4 w-4" />
                     </x-ui.button>
                     @if ($store['whatsapp'] !== '')
-                        <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="white-outline" size="lg" class="w-full hover:-translate-y-0.5 sm:w-auto">
+                        <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="white" size="lg" class="w-full shadow-soft hover:-translate-y-0.5 sm:w-auto">
                             <x-icon name="whatsapp" class="h-4 w-4" />
                             Commander sur WhatsApp
                         </x-ui.button>
@@ -49,7 +56,7 @@
                 </div>
 
                 {{-- Recherche intégrée à la bannière --}}
-                <form action="{{ route('shop.index') }}" method="GET" class="relative mt-5 w-full max-w-md" role="search">
+                <form action="{{ route('shop.index') }}" method="GET" class="relative mt-4 w-full max-w-md" role="search">
                     <label for="home-search" class="sr-only">Rechercher un produit, un rayon...</label>
                     <div class="flex items-center gap-2 rounded-[12px] border border-white/25 bg-white/95 px-3 py-2.5 shadow-soft focus-within:border-gold focus-within:ring-2 focus-within:ring-gold/40">
                         <x-icon name="search" class="h-4 w-4 flex-none text-emerald-brand" />
@@ -58,13 +65,13 @@
                             type="search"
                             name="q"
                             placeholder="Rechercher un produit, un rayon..."
-                            class="w-full bg-transparent text-sm text-ink placeholder:text-muted/80 focus:outline-none"
+                            class="w-full min-w-0 bg-transparent text-base text-ink placeholder:text-muted/80 focus:outline-none sm:text-sm"
                         >
                     </div>
                 </form>
 
                 {{-- Repères de confiance --}}
-                <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-[11px] text-white/90">
+                <ul class="mt-4 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-white/90">
                     <li class="inline-flex items-center gap-1.5">
                         <x-icon name="truck" class="h-3.5 w-3.5 text-gold-soft" />
                         Livraison Bénin
@@ -137,7 +144,7 @@
             >
                 <div class="flex flex-wrap items-end justify-between gap-2">
                     <div>
-                        <p class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[1.6px] text-gold uppercase">
+                        <p class="inline-flex items-center gap-1.5 text-xs font-bold tracking-[1.6px] text-[#7a6114] uppercase">
                             <x-icon name="star" class="h-3.5 w-3.5" />
                             Prix réduits
                         </p>
@@ -187,7 +194,7 @@
                             class="group flex flex-col overflow-hidden rounded-card border border-line bg-white text-center transition duration-300 hover:-translate-y-1 hover:border-emerald-brand/50 hover:shadow-soft"
                         >
                             @php
-                                $coverUrl = $category->coverImageUrl();
+                                $coverUrl = $category->coverThumbUrl();
                             @endphp
                             <span class="block aspect-[4/3] w-full flex-none overflow-hidden bg-cream">
                                 @if ($coverUrl)
@@ -195,6 +202,7 @@
                                         src="{{ $coverUrl }}"
                                         alt="{{ $category->name }}"
                                         loading="lazy"
+                                        decoding="async"
                                         class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
                                     >
                                 @else
@@ -205,9 +213,9 @@
                                 @endif
                             </span>
                             <span class="flex flex-1 flex-col items-center gap-0.5 px-1.5 py-2 sm:px-2 sm:py-2.5">
-                                <span class="text-[11px] leading-tight font-semibold text-ink group-hover:text-emerald-brand sm:text-xs">{{ $category->name }}</span>
+                                <span class="text-xs leading-tight font-semibold text-ink group-hover:text-emerald-brand">{{ $category->name }}</span>
                                 @if ($category->products_count > 0)
-                                    <span class="text-[9px] text-muted sm:text-[10px]">{{ $category->products_count }} produit{{ $category->products_count > 1 ? 's' : '' }}</span>
+                                    <span class="text-xs text-muted">{{ $category->products_count }} produit{{ $category->products_count > 1 ? 's' : '' }}</span>
                                 @endif
                             </span>
                         </a>
@@ -221,24 +229,25 @@
             <section id="zoom-rayon" class="mt-10 scroll-mt-24 rounded-[20px] border border-line bg-white p-4 sm:mt-12 sm:p-6" aria-labelledby="zoom-rayon-title" data-reveal>
                 <div class="grid gap-4 sm:grid-cols-2 sm:items-center">
                     <div class="relative aspect-[16/10] overflow-hidden rounded-card bg-cream sm:aspect-[16/5]">
-                        @if ($featuredCategory['category']->coverImageUrl())
+                        @if ($featuredCategory['category']->coverThumbUrl())
                             <img
-                                src="{{ $featuredCategory['category']->coverImageUrl() }}"
+                                src="{{ $featuredCategory['category']->coverThumbUrl() }}"
                                 alt="{{ $featuredCategory['category']->name }}"
                                 loading="lazy"
+                                decoding="async"
                                 class="h-full w-full object-cover"
                             >
                         @else
                             <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#a79f8b]" aria-hidden="true">
                                 <x-icon name="box" class="h-12 w-12" />
-                                <span class="text-[10px] font-semibold tracking-[1.5px] uppercase">Photo à venir</span>
+                                <span class="text-xs font-semibold tracking-[1.5px] uppercase">Photo à venir</span>
                             </div>
                             <span class="sr-only">Photo à venir</span>
                         @endif
                     </div>
 
                     <div class="min-w-0">
-                        <p class="inline-flex items-center gap-1.5 text-[10px] font-bold tracking-[1.6px] text-emerald-deep uppercase">
+                        <p class="inline-flex items-center gap-1.5 text-xs font-bold tracking-[1.6px] text-emerald-deep uppercase">
                             <x-icon name="star" class="h-3.5 w-3.5" />
                             Zoom sur un rayon
                         </p>
@@ -263,7 +272,8 @@
 
                 <div class="mt-4 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     @foreach ($featuredCategory['products'] as $product)
-                        <div data-reveal style="--reveal-delay: {{ ($loop->index % 4) * 60 }}ms">
+                        {{-- Sur mobile, seuls les 2 premiers produits du zoom sont affichés (page plus courte). --}}
+                        <div data-reveal class="{{ $loop->index >= 2 ? 'hidden sm:block' : '' }}" style="--reveal-delay: {{ ($loop->index % 4) * 60 }}ms">
                             <x-product-card
                                 :product="$product"
                                 :href="route('product.show', $product)"
@@ -384,13 +394,13 @@
                             @foreach ($store['payment_methods'] as $method)
                                 @php $paymentMethod = \App\Enums\PaymentMethod::tryFrom((string) $method); @endphp
                                 @if ($paymentMethod)
-                                    <li class="rounded-full border border-line bg-cream px-2.5 py-1 text-[11px] font-semibold text-ink">
+                                    <li class="rounded-full border border-line bg-cream px-2.5 py-1 text-xs font-semibold text-ink">
                                         {{ $paymentMethod->label() }}
                                     </li>
                                 @endif
                             @endforeach
                         </ul>
-                        <p class="mt-2 text-[11px] leading-relaxed text-muted">
+                        <p class="mt-2 text-xs leading-relaxed text-muted">
                             Après la commande, le magasin vous confirme le paiement sur WhatsApp.
                         </p>
                     </div>
@@ -419,7 +429,7 @@
                         href="{{ route('pages.show', 'faq') }}"
                         class="group flex items-start gap-3 rounded-card border border-line bg-white p-4 transition duration-300 hover:-translate-y-1 hover:border-emerald-brand/50 hover:shadow-soft"
                     >
-                        <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gold-soft text-emerald-brand transition duration-300 group-hover:bg-gold group-hover:text-white">
+                        <span class="flex h-10 w-10 flex-none items-center justify-center rounded-full bg-gold-soft text-emerald-brand transition duration-300 group-hover:bg-gold group-hover:text-[#2b2408]">
                             <x-icon name="star" class="h-5 w-5" />
                         </span>
                         <span class="min-w-0">

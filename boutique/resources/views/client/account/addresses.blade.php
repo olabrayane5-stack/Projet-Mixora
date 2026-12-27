@@ -18,27 +18,14 @@
         <h1 class="mt-3 font-serif text-2xl text-ink sm:text-3xl">Mes adresses</h1>
         <p class="mt-0.5 text-sm text-muted">Vos adresses de livraison habituelles, à réutiliser lors de vos commandes.</p>
 
-        {{-- Nouvelle adresse --}}
-        <form method="POST" action="{{ route('account.addresses.store') }}" class="mt-4 space-y-4 rounded-card border border-line bg-white p-4 sm:p-5" novalidate>
-            @csrf
-            <h2 class="font-serif text-lg text-ink">Ajouter une adresse</h2>
-
-            @include('client.account._address-fields', ['address' => null])
-
-            <x-ui.button type="submit">
-                <x-icon name="plus" class="h-4 w-4" />
-                Enregistrer l'adresse
-            </x-ui.button>
-        </form>
-
         {{-- Liste --}}
-        <h2 class="mt-5 text-[11px] font-bold tracking-[1.2px] text-muted uppercase">
+        <h2 class="mt-4 text-xs font-bold tracking-[1.2px] text-muted uppercase">
             Mes adresses ({{ $addresses->count() }})
         </h2>
 
         @if ($addresses->isEmpty())
             <div class="mt-2 rounded-[10px] border border-dashed border-line bg-white px-4 py-3 text-sm text-muted">
-                Aucune adresse enregistrée pour le moment.
+                Aucune adresse enregistrée pour le moment. Ajoutez-en une ci-dessous pour gagner du temps à votre prochaine commande.
             </div>
         @else
             <ul class="mt-2 space-y-3">
@@ -70,7 +57,7 @@
                             </div>
 
                             <div class="flex flex-none gap-1.5">
-                                <x-ui.button href="{{ route('account.addresses.edit', $address) }}" variant="ghost" size="sm">
+                                <x-ui.button href="{{ route('account.addresses.edit', $address) }}" variant="ghost" size="sm" class="h-11">
                                     <x-icon name="edit" class="h-3.5 w-3.5" />
                                     Modifier
                                 </x-ui.button>
@@ -78,7 +65,7 @@
                                 <form method="POST" action="{{ route('account.addresses.destroy', $address) }}">
                                     @csrf
                                     @method('DELETE')
-                                    <x-ui.button type="submit" variant="danger" size="sm" aria-label="Supprimer l'adresse {{ $address->label }}">
+                                    <x-ui.button type="submit" variant="danger" size="md" aria-label="Supprimer l'adresse {{ $address->label }}">
                                         <x-icon name="trash" class="h-3.5 w-3.5" />
                                     </x-ui.button>
                                 </form>
@@ -88,5 +75,18 @@
                 @endforeach
             </ul>
         @endif
+
+        {{-- Nouvelle adresse --}}
+        <form method="POST" action="{{ route('account.addresses.store') }}" class="mt-5 space-y-4 rounded-card border border-line bg-white p-4 sm:p-5" novalidate>
+            @csrf
+            <h2 class="font-serif text-lg text-ink">Ajouter une adresse</h2>
+
+            @include('client.account._address-fields', ['address' => null])
+
+            <x-ui.button type="submit">
+                <x-icon name="plus" class="h-4 w-4" />
+                Enregistrer l'adresse
+            </x-ui.button>
+        </form>
     </div>
 @endsection

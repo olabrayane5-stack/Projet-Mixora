@@ -7,8 +7,8 @@
 @source '../**/*.js';
 
 @theme {
-    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-serif: Georgia, 'Times New Roman', serif;
+    --font-sans: system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+    --font-serif: Georgia, 'Times New Roman', 'Noto Serif', 'Droid Serif', serif;
 
     /* Charte graphique MIXORA */
     --color-emerald-brand: #0f6b5c;
@@ -16,7 +16,7 @@
     --color-gold: #c9a227;
     --color-gold-soft: #f3e8c6;
     --color-ink: #1e2a26;
-    --color-muted: #6b7b75;
+    --color-muted: #566660;
     --color-cream: #f7f5ef;
     --color-line: #e4e0d6;
 
@@ -25,6 +25,21 @@
 }
 
 @layer base {
+    html {
+        /* Empêche Android/iOS de regonfler les textes et supprime le flash bleu au toucher. */
+        -webkit-text-size-adjust: 100%;
+        text-size-adjust: 100%;
+    }
+
+    a,
+    button,
+    summary,
+    label,
+    select {
+        touch-action: manipulation;
+        -webkit-tap-highlight-color: transparent;
+    }
+
     body {
         background-color: var(--color-cream);
         color: var(--color-ink);
@@ -68,7 +83,7 @@
     }
 
     .form-input {
-        @apply w-full rounded-[10px] border border-line bg-white px-3 py-2.5 text-sm text-ink placeholder:text-[#9aa39f] focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/20 focus:outline-none;
+        @apply w-full rounded-[10px] border border-line bg-white px-3 py-2.5 text-base text-ink placeholder:text-muted/80 focus:border-emerald-brand focus:ring-2 focus:ring-emerald-brand/20 focus:outline-none sm:text-sm;
     }
 
     .form-error {
@@ -77,5 +92,17 @@
 
     .link-emerald {
         @apply font-semibold text-emerald-brand hover:text-emerald-deep hover:underline;
+    }
+
+    /* Sélecteurs de quantité (+/- fournis autour) : masque les petites flèches natives du champ nombre. */
+    .qty-input {
+        appearance: textfield;
+        -moz-appearance: textfield;
+    }
+
+    .qty-input::-webkit-outer-spin-button,
+    .qty-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
     }
 }

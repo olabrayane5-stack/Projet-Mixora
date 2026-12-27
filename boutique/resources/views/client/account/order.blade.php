@@ -29,7 +29,7 @@
                 <h1 class="font-serif text-2xl text-ink sm:text-3xl">{{ $order->reference }}</h1>
                 <p class="mt-0.5 text-sm text-muted">Passée le {{ $order->created_at->format('d/m/Y à H:i') }}</p>
             </div>
-            <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->status->badgeClass() }}">
+            <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->status->badgeClass() }}">
                 {{ $order->status->label() }}
             </span>
         </div>
@@ -56,7 +56,7 @@
                     <li class="flex items-start justify-between gap-3 py-2.5">
                         <div>
                             <p class="text-ink"><span class="font-semibold">{{ $item->qty }} ×</span> {{ $item->product_name }}</p>
-                            <p class="text-[11px] text-muted">{{ $fcfa($item->unit_price) }} l'unité</p>
+                            <p class="text-xs text-muted">{{ $fcfa($item->unit_price) }} l'unité</p>
                         </div>
                         <p class="flex-none font-semibold text-ink">{{ $fcfa($item->line_total) }}</p>
                     </li>
@@ -87,21 +87,21 @@
 
             <dl class="mt-2 grid gap-x-4 gap-y-2.5 text-sm sm:grid-cols-2">
                 <div>
-                    <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Mode</dt>
+                    <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Mode</dt>
                     <dd class="text-ink">{{ $isPickup ? 'Retrait en magasin' : 'Livraison'.($order->zone ? ' - '.$order->zone->name : '') }}</dd>
                 </div>
                 <div>
-                    <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Paiement</dt>
+                    <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Paiement</dt>
                     <dd class="text-ink">{{ $order->payment_method->label() }} ({{ $order->payment_status->label() }})</dd>
                 </div>
                 @if ($isPickup)
                     <div class="sm:col-span-2">
-                        <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Retrait</dt>
+                        <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Retrait</dt>
                         <dd class="text-ink">{{ $store['name'] }}, {{ $store['address'] }} <span class="text-xs text-muted">({{ $store['hours'] }})</span></dd>
                     </div>
                 @else
                     <div class="sm:col-span-2">
-                        <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Adresse</dt>
+                        <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Adresse</dt>
                         <dd class="text-ink">
                             {{ $order->address }}
                             @if ($order->landmark)

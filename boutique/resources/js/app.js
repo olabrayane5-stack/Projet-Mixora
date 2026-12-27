@@ -1,6 +1,8 @@
-import './bootstrap';
-
 import Alpine from 'alpinejs';
+
+// Le masquage initial de [data-reveal] n'est activé que lorsque le script est
+// réellement chargé : si le bundle échoue ou tarde, tout le contenu reste visible.
+document.documentElement.classList.add('js');
 
 window.Alpine = Alpine;
 
@@ -212,37 +214,51 @@ Alpine.data('counterSale', (products) => ({
 }));
 
 /**
+ * Filet de sécurité : rend visibles tous les blocs encore masqués par [data-reveal].
+ */
+function revealAll() {
+    document.querySelectorAll('[data-reveal]:not(.is-visible)').forEach((item) => item.classList.add('is-visible'));
+}
+
+/**
  * Apparition progressive des blocs marqués « data-reveal » au défilement.
  * Sans JavaScript (ou si les animations sont réduites), les blocs restent visibles.
  */
 function initReveal() {
-    const items = document.querySelectorAll('[data-reveal]');
+    try {
+        const items = document.querySelectorAll('[data-reveal]');
 
-    if (!items.length) {
-        return;
+        if (!items.length) {
+            return;
+        }
+
+        const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (reduceMotion || !('IntersectionObserver' in window)) {
+            revealAll();
+
+            return;
+        }
+
+        const observer = new IntersectionObserver(
+            (entries, obs) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        obs.unobserve(entry.target);
+                    }
+                });
+            },
+            { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
+        );
+
+        items.forEach((item) => observer.observe(item));
+
+        // Filet de sécurité : si l'observateur ne s'est jamais déclenché, tout réapparaît.
+        window.setTimeout(revealAll, 6000);
+    } catch {
+        revealAll();
     }
-
-    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (reduceMotion || !('IntersectionObserver' in window)) {
-        items.forEach((item) => item.classList.add('is-visible'));
-
-        return;
-    }
-
-    const observer = new IntersectionObserver(
-        (entries, obs) => {
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    entry.target.classList.add('is-visible');
-                    obs.unobserve(entry.target);
-                }
-            });
-        },
-        { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
-    );
-
-    items.forEach((item) => observer.observe(item));
 }
 
 if (document.readyState === 'loading') {

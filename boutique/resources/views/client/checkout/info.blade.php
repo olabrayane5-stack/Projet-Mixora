@@ -22,7 +22,7 @@
         <div class="mt-3 flex items-center gap-3">
             <a
                 href="{{ route('cart.index') }}"
-                class="inline-flex h-10 w-10 flex-none items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream"
+                class="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream"
                 aria-label="Retour au panier"
             >
                 <x-icon name="arrow-left" class="h-4 w-4" />
@@ -98,7 +98,7 @@
                                     aria-describedby="checkout-phone-hint"
                                 >
                             </div>
-                            <p id="checkout-phone-hint" class="mt-1 text-[11px] text-muted">8 à 10 chiffres, sans l'indicatif +229.</p>
+                            <p id="checkout-phone-hint" class="mt-1 text-xs text-muted">8 à 10 chiffres, sans l'indicatif +229.</p>
                             @error('phone')
                                 <p class="form-error" x-show="!error('phone')">{{ $message }}</p>
                             @enderror
@@ -162,7 +162,7 @@
                                 id="checkout-zone"
                                 name="zone_id"
                                 x-model="zoneId"
-                                class="form-input h-11 py-0 text-sm"
+                                class="form-input h-11 py-0 text-base sm:text-sm"
                                 :class="error('zone_id') ? 'border-[#c65b45]' : ''"
                             >
                                 <option value="">Choisir ma zone…</option>
@@ -175,7 +175,7 @@
                             @if ($zones->isEmpty())
                                 <p class="mt-1 text-xs text-[#a4462f]">Aucune zone de livraison n'est disponible pour le moment. Choisissez le retrait en magasin ou contactez-nous sur WhatsApp.</p>
                             @else
-                                <p class="mt-1 text-[11px] text-muted">Frais offerts dès {{ $fcfa($summary['threshold']) }} d'achat.</p>
+                                <p class="mt-1 text-xs text-muted">Frais offerts dès {{ $fcfa($summary['threshold']) }} d'achat.</p>
                             @endif
                             @error('zone_id')
                                 <p class="form-error" x-show="!error('zone_id')">{{ $message }}</p>
@@ -298,7 +298,7 @@
                             <dd class="text-base font-bold text-emerald-brand" x-text="format(total)">{{ $fcfa($summary['total']) }}</dd>
                         </div>
                     </dl>
-                    <p class="mt-1.5 text-[11px] text-muted">Frais de livraison estimés ; le retrait en magasin est toujours gratuit.</p>
+                    <p class="mt-1.5 text-xs text-muted">Frais de livraison estimés ; le retrait en magasin est toujours gratuit.</p>
 
                     <div class="mt-4 space-y-2">
                         <x-ui.button type="submit" form="checkout-info-form" size="lg" class="w-full">
@@ -310,7 +310,7 @@
                         </x-ui.button>
                     </div>
 
-                    <p class="mt-3 flex items-start justify-center gap-1.5 text-center text-[11px] text-muted">
+                    <p class="mt-3 flex items-start justify-center gap-1.5 text-center text-xs text-muted">
                         <x-icon name="lock" class="mt-0.5 h-3.5 w-3.5 flex-none text-emerald-brand" />
                         Aucun paiement en ligne : la commande est confirmée avec le magasin sur WhatsApp.
                     </p>

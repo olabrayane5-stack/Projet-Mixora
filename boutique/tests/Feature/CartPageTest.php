@@ -84,11 +84,10 @@ class CartPageTest extends TestCase
         $response->assertSee('9 500 FCFA');
         $response->assertSee('role="progressbar"', false);
 
-        // Code promo : emplacement réservé, inactif (V2).
-        $response->assertSee('Code promo');
-        $response->assertSee('Bientôt disponible');
-        $response->assertSee('V2');
-        $response->assertSee('disabled', false);
+        // Aucun champ de code promo tant que l'offre n'est pas active (V2) :
+        // la cliente ne doit pas voir un encadré désactivé.
+        $response->assertDontSee('Code promo');
+        $response->assertDontSee('Bientôt disponible');
 
         // Actions
         $response->assertSee('Commander');

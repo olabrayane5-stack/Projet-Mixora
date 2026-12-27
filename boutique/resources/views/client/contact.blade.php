@@ -14,13 +14,13 @@
 
 @section('content')
     <div class="mx-auto max-w-2xl px-4">
-        <nav class="mt-4 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Fil d'Ariane">
-            <a href="{{ route('home') }}" class="hover:text-emerald-brand">Accueil</a>
+        <nav class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Fil d'Ariane">
+            <a href="{{ route('home') }}" class="-mx-1 inline-flex min-h-[44px] items-center px-1 hover:text-emerald-brand">Accueil</a>
             <x-icon name="chevron-right" class="h-3 w-3" />
             <span class="text-ink" aria-current="page">Contact</span>
         </nav>
 
-        <h1 class="mt-3 font-serif text-2xl text-ink sm:text-3xl">Nous contacter</h1>
+        <h1 class="mt-1 font-serif text-2xl text-ink sm:text-3xl">Nous contacter</h1>
         <p class="mt-0.5 text-sm text-muted">
             {{ $store['name'] }} vous répond sur WhatsApp ou au magasin, {{ $store['hours'] }}.
         </p>
@@ -77,7 +77,7 @@
                         Téléphone
                     </dt>
                     <dd class="text-right font-semibold">
-                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $store['phone']) }}" class="text-emerald-brand hover:underline">{{ $store['phone'] }}</a>
+                        <a href="tel:{{ preg_replace('/[^0-9+]/', '', $store['phone']) }}" class="inline-flex min-h-[44px] items-center -my-3 text-emerald-brand hover:underline">{{ $store['phone'] }}</a>
                     </dd>
                 </div>
             @endif
@@ -88,7 +88,7 @@
                         Email
                     </dt>
                     <dd class="text-right font-semibold">
-                        <a href="mailto:{{ $store['email'] }}" class="break-all text-emerald-brand hover:underline">{{ $store['email'] }}</a>
+                        <a href="mailto:{{ $store['email'] }}" class="inline-flex min-h-[44px] items-center -my-3 break-all text-emerald-brand hover:underline">{{ $store['email'] }}</a>
                     </dd>
                 </div>
             @endif
@@ -141,7 +141,7 @@
                             <span class="flex-none font-semibold text-emerald-brand">Gratuit</span>
                         </li>
                     </ul>
-                    <p class="mt-1.5 text-[11px] text-muted">Offerte dès {{ \App\Support\Format::fcfa($store['free_shipping_threshold']) }} d'achat.</p>
+                    <p class="mt-1.5 text-xs text-muted">Offerte dès {{ \App\Support\Format::fcfa($store['free_shipping_threshold']) }} d'achat.</p>
                 @endif
             </section>
 
@@ -155,10 +155,10 @@
                 @else
                     <ul class="mt-1.5 flex flex-wrap gap-1.5">
                         @foreach ($paymentMethods as $method)
-                            <li class="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-ink">{{ $method->label() }}</li>
+                            <li class="rounded-full bg-cream px-2.5 py-1 text-xs font-semibold text-ink">{{ $method->label() }}</li>
                         @endforeach
                     </ul>
-                    <p class="mt-1.5 text-[11px] text-muted">Paiement confirmé avec le magasin sur WhatsApp après la commande.</p>
+                    <p class="mt-1.5 text-xs text-muted">Paiement confirmé avec le magasin sur WhatsApp après la commande.</p>
                 @endif
             </section>
         </div>
@@ -168,34 +168,34 @@
             <section class="mt-4 rounded-card border border-line bg-white p-4" aria-labelledby="contact-faq">
                 <div class="flex items-baseline justify-between gap-3">
                     <h2 id="contact-faq" class="font-serif text-base text-ink">Questions fréquentes</h2>
-                    <a href="{{ route('pages.show', 'faq') }}" class="link-emerald text-xs">Tout voir</a>
+                    <a href="{{ route('pages.show', 'faq') }}" class="link-emerald inline-flex min-h-[44px] items-center text-xs">Tout voir</a>
                 </div>
-                <div class="mt-1 divide-y divide-line">
+                <div class="mt-0.5 divide-y divide-line">
                     @foreach ($shortFaq as $item)
-                        <details class="group py-2.5">
-                            <summary class="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-semibold text-ink">
+                        <details class="group">
+                            <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 py-2.5 text-sm font-semibold text-ink">
                                 <span>{{ $item['question'] }}</span>
-                                <x-icon name="chevron-right" class="mt-0.5 h-4 w-4 flex-none text-muted transition-transform group-open:rotate-90" />
+                                <x-icon name="chevron-right" class="h-4 w-4 flex-none text-muted transition-transform group-open:rotate-90" />
                             </summary>
-                            <p class="mt-1.5 text-xs leading-relaxed text-muted">{{ $item['answer'] }}</p>
+                            <p class="pb-2.5 text-xs leading-relaxed text-muted">{{ $item['answer'] }}</p>
                         </details>
                     @endforeach
                 </div>
-                <ul class="mt-3 grid gap-1 border-t border-dashed border-line pt-3 text-xs sm:grid-cols-2">
-                    <li><a href="{{ route('pages.show', 'faq') }}" class="link-emerald">Toutes les questions fréquentes</a></li>
-                    <li><a href="{{ route('orders.track') }}" class="link-emerald">Suivre ma commande</a></li>
-                    <li><a href="{{ route('pages.show', 'retours-remboursements') }}" class="link-emerald">Retours et remboursements</a></li>
-                    <li><a href="{{ route('pages.show', 'cgv') }}" class="link-emerald">Conditions générales de vente</a></li>
+                <ul class="mt-3 grid gap-0.5 border-t border-dashed border-line pt-3 text-xs sm:grid-cols-2">
+                    <li><a href="{{ route('pages.show', 'faq') }}" class="link-emerald inline-flex min-h-[44px] items-center">Toutes les questions fréquentes</a></li>
+                    <li><a href="{{ route('orders.track') }}" class="link-emerald inline-flex min-h-[44px] items-center">Suivre ma commande</a></li>
+                    <li><a href="{{ route('pages.show', 'retours-remboursements') }}" class="link-emerald inline-flex min-h-[44px] items-center">Retours et remboursements</a></li>
+                    <li><a href="{{ route('pages.show', 'cgv') }}" class="link-emerald inline-flex min-h-[44px] items-center">Conditions générales de vente</a></li>
                 </ul>
             </section>
         @endif
 
         {{-- Réseaux sociaux --}}
         @if ($socials !== [])
-            <h2 class="mt-5 text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Réseaux sociaux</h2>
+            <h2 class="mt-5 text-xs font-bold tracking-[1.2px] text-muted uppercase">Réseaux sociaux</h2>
             <div class="mt-3 grid grid-cols-3 gap-2">
                 @foreach ($socials as $label => $url)
-                    <x-ui.button href="{{ $url }}" target="_blank" rel="noopener" variant="ghost" size="sm">
+                    <x-ui.button href="{{ $url }}" target="_blank" rel="noopener" variant="ghost">
                         {{ $label }}
                     </x-ui.button>
                 @endforeach

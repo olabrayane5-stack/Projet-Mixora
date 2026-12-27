@@ -60,7 +60,7 @@
                         class="form-input"
                         placeholder="Ex. : 01 97 00 00 00"
                     >
-                    <p class="mt-1 text-[11px] text-muted">Le numéro WhatsApp indiqué lors de la commande (+229 accepté).</p>
+                    <p class="mt-1 text-xs text-muted">Le numéro WhatsApp indiqué lors de la commande (+229 accepté).</p>
                     @error('phone')
                         <p class="form-error">{{ $message }}</p>
                     @enderror
@@ -93,10 +93,10 @@
             <section class="mt-4 rounded-card border border-line bg-white p-4 sm:p-5" aria-label="Commande {{ $order->reference }}">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                        <p class="text-[11px] font-bold tracking-[1.2px] text-gold uppercase">Commande</p>
+                        <p class="text-xs font-bold tracking-[1.2px] text-[#7a6114] uppercase">Commande</p>
                         <p class="font-serif text-lg font-bold text-ink">{{ $order->reference }}</p>
                     </div>
-                    <span class="rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $order->status->badgeClass() }}">
+                    <span class="rounded-full px-2.5 py-1 text-xs font-semibold {{ $order->status->badgeClass() }}">
                         {{ $order->status->label() }}
                     </span>
                 </div>
@@ -141,7 +141,7 @@
             @endif
 
             <p class="mt-3 text-center text-xs">
-                <a href="{{ $receiptUrl }}" class="link-emerald inline-flex items-center gap-1.5">
+                <a href="{{ $receiptUrl }}" class="link-emerald inline-flex min-h-[44px] items-center justify-center gap-1.5">
                     <x-icon name="box" class="h-3.5 w-3.5" />
                     Télécharger le reçu (PDF)
                 </a>
@@ -173,7 +173,7 @@
                             <span>Le magasin peut vous la redonner sur WhatsApp.</span>
                         </li>
                     </ul>
-                    <p class="mt-2 text-[11px] text-muted">
+                    <p class="mt-2 text-xs text-muted">
                         Format : <span class="font-semibold text-ink">CMD-AAAAMMJJ-XXXX</span>
                     </p>
                 </section>
@@ -186,12 +186,12 @@
                     </p>
                     <div class="mt-2 space-y-1.5">
                         @if ($store['whatsapp'] !== '')
-                            <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="sm" class="w-full">
+                            <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="sm" class="h-11 w-full">
                                 <x-icon name="whatsapp" class="h-4 w-4" />
                                 Écrire sur WhatsApp
                             </x-ui.button>
                         @endif
-                        <x-ui.button href="{{ route('contact') }}" variant="ghost" size="sm" class="w-full">
+                        <x-ui.button href="{{ route('contact') }}" variant="ghost" size="sm" class="h-11 w-full">
                             <x-icon name="pin" class="h-4 w-4" />
                             Contact et horaires
                         </x-ui.button>
@@ -204,15 +204,15 @@
             <ol class="mt-2 grid gap-2 sm:grid-cols-3" aria-label="Comment suivre votre commande">
                 <li class="rounded-card border border-line bg-white p-3">
                     <p class="text-xs font-semibold text-ink">1. Gardez votre référence</p>
-                    <p class="mt-0.5 text-[11px] text-muted">Reçue à la commande.</p>
+                    <p class="mt-0.5 text-xs text-muted">Reçue à la commande.</p>
                 </li>
                 <li class="rounded-card border border-line bg-white p-3">
                     <p class="text-xs font-semibold text-ink">2. Saisissez référence + téléphone</p>
-                    <p class="mt-0.5 text-[11px] text-muted">Le même numéro qu'à la commande.</p>
+                    <p class="mt-0.5 text-xs text-muted">Le même numéro qu'à la commande.</p>
                 </li>
                 <li class="rounded-card border border-line bg-white p-3">
                     <p class="text-xs font-semibold text-ink">3. Suivez la frise</p>
-                    <p class="mt-0.5 text-[11px] text-muted">Chaque étape se met à jour.</p>
+                    <p class="mt-0.5 text-xs text-muted">Chaque étape se met à jour.</p>
                 </li>
             </ol>
 
@@ -222,7 +222,7 @@
                 <ul class="mt-2.5 space-y-2.5">
                     @foreach (\App\Enums\OrderStatus::cases() as $status)
                         <li class="flex flex-wrap items-start gap-x-2.5 gap-y-1">
-                            <span class="inline-flex flex-none rounded-full px-2.5 py-1 text-[11px] font-semibold {{ $status->badgeClass() }}">
+                            <span class="inline-flex flex-none rounded-full px-2.5 py-1 text-xs font-semibold {{ $status->badgeClass() }}">
                                 {{ $status->label() }}
                             </span>
                             <span class="min-w-0 flex-1 basis-48 text-xs leading-relaxed text-muted">{{ $status->explanation() }}</span>

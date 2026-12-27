@@ -17,7 +17,7 @@
 @section('content')
     <div class="mx-auto max-w-6xl px-4">
         <nav class="mt-4 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Fil d'Ariane">
-            <a href="{{ route('home') }}" class="hover:text-emerald-brand">Accueil</a>
+            <a href="{{ route('home') }}" class="-mx-1 inline-flex min-h-[44px] items-center px-1 hover:text-emerald-brand">Accueil</a>
             <x-icon name="chevron-right" class="h-3 w-3" />
             <span class="text-ink" aria-current="page">Nos rayons</span>
         </nav>
@@ -45,7 +45,7 @@
                     >
                         @if ($category->image)
                             <img
-                                src="{{ \Illuminate\Support\Facades\Storage::disk('public')->url($category->image) }}"
+                                src="{{ $category->imageThumbUrl() }}"
                                 alt=""
                                 loading="lazy"
                                 class="h-14 w-14 flex-none rounded-full border border-line object-cover"
@@ -64,7 +64,7 @@
                             <span class="mt-0.5 block text-xs text-muted">
                                 {{ $descriptions[$category->slug] ?? 'Découvrez les produits de cet univers.' }}
                             </span>
-                            <span class="mt-1.5 inline-flex rounded-full bg-cream px-2.5 py-0.5 text-[11px] font-semibold text-muted">
+                            <span class="mt-1.5 inline-flex rounded-full bg-cream px-2.5 py-0.5 text-xs font-semibold text-muted">
                                 {{ $category->products_count }} produit{{ $category->products_count > 1 ? 's' : '' }}
                             </span>
                         </span>
@@ -78,7 +78,7 @@
             <section class="mt-8" aria-labelledby="rayons-new-title">
                 <div class="flex items-baseline justify-between gap-3">
                     <h2 id="rayons-new-title" class="font-serif text-xl text-ink sm:text-2xl">Nouveautés</h2>
-                    <a href="{{ route('shop.index') }}" class="link-emerald text-xs">Tout voir</a>
+                    <a href="{{ route('shop.index') }}" class="link-emerald inline-flex min-h-[44px] items-center text-xs">Tout voir</a>
                 </div>
                 <p class="mt-0.5 text-sm text-muted">Les derniers articles arrivés dans les rayons.</p>
 
@@ -95,7 +95,7 @@
             <section class="mt-8" aria-labelledby="rayons-promo-title">
                 <div class="flex items-baseline justify-between gap-3">
                     <h2 id="rayons-promo-title" class="font-serif text-xl text-ink sm:text-2xl">Promotions</h2>
-                    <a href="{{ route('shop.index', ['promo' => 1]) }}" class="link-emerald text-xs">Tout voir</a>
+                    <a href="{{ route('shop.index', ['promo' => 1]) }}" class="link-emerald inline-flex min-h-[44px] items-center text-xs">Tout voir</a>
                 </div>
                 <p class="mt-0.5 text-sm text-muted">Les articles à prix réduit du moment, tant qu'il y en a.</p>
 

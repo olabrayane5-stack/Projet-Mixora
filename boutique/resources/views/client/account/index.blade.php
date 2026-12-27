@@ -27,7 +27,7 @@
                     Mes commandes
                 </span>
                 <span class="flex items-center gap-2 text-muted">
-                    <span class="rounded-full bg-cream px-2 py-0.5 text-[11px] font-semibold">{{ $ordersCount }}</span>
+                    <span class="rounded-full bg-cream px-2 py-0.5 text-xs font-semibold">{{ $ordersCount }}</span>
                     <x-icon name="chevron-right" class="h-4 w-4" />
                 </span>
             </a>
@@ -38,7 +38,7 @@
                     Mes adresses
                 </span>
                 <span class="flex items-center gap-2 text-muted">
-                    <span class="rounded-full bg-cream px-2 py-0.5 text-[11px] font-semibold">{{ $addressesCount }}</span>
+                    <span class="rounded-full bg-cream px-2 py-0.5 text-xs font-semibold">{{ $addressesCount }}</span>
                     <x-icon name="chevron-right" class="h-4 w-4" />
                 </span>
             </a>
@@ -65,18 +65,18 @@
 
         {{-- Dernière commande --}}
         @if ($lastOrder)
-            <h2 class="mt-5 text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Dernière commande</h2>
+            <h2 class="mt-5 text-xs font-bold tracking-[1.2px] text-muted uppercase">Dernière commande</h2>
             <div class="mt-2 rounded-card border border-line bg-white p-4">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <p class="font-semibold text-ink">{{ $lastOrder->reference }}</p>
-                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $lastOrder->status->badgeClass() }}">
+                    <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $lastOrder->status->badgeClass() }}">
                         {{ $lastOrder->status->label() }}
                     </span>
                 </div>
                 <p class="mt-1 text-xs text-muted">
                     {{ $lastOrder->created_at->format('d/m/Y') }} · {{ $fcfa($lastOrder->total) }} · {{ $lastOrder->payment_method->label() }}
                 </p>
-                <x-ui.button href="{{ route('account.orders.show', $lastOrder) }}" variant="outline" size="sm" class="mt-2">
+                <x-ui.button href="{{ route('account.orders.show', $lastOrder) }}" variant="outline" size="sm" class="mt-2 h-11">
                     Voir le détail
                 </x-ui.button>
             </div>

@@ -51,14 +51,13 @@
     @endif
     <meta name="twitter:card" content="summary_large_image">
     <meta name="theme-color" content="#0f6b5c">
-    <script>document.documentElement.classList.add('js');</script>
     <noscript><style>[data-reveal]{opacity:1 !important;transform:none !important;}</style></noscript>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f6b5c'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='34' font-weight='700' fill='%23f3e8c6' text-anchor='middle'%3EM%3C/text%3E%3C/svg%3E">
-    <script type="application/ld+json">{!! json_encode($storeSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($storeSchema, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
     @stack('structured_data')
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="flex min-h-screen flex-col bg-cream text-ink antialiased" x-data="{ drawer: false }" x-on:keydown.escape.window="drawer = false">
+<body class="flex min-h-screen flex-col bg-cream text-ink antialiased" x-data="{ drawer: false, cookies: false }" x-init="cookies = ! localStorage.getItem('mixora_cookies')" :class="{ 'overflow-hidden': drawer }" x-on:keydown.escape.window="drawer = false">
     <a href="#contenu" class="sr-only z-50 rounded-[10px] bg-emerald-brand px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3">
         Aller au contenu
     </a>
@@ -66,7 +65,7 @@
     {{-- Boutique fermée : on peut naviguer, pas commander --}}
     @if (! $store['is_open'])
         <div class="border-b border-gold-soft bg-gold-soft/70 text-[#7a6114]">
-            <div class="mx-auto max-w-6xl px-4 py-1.5 text-center text-[11px] sm:text-xs">
+            <div class="mx-auto max-w-6xl px-4 py-1.5 text-center text-xs">
                 Boutique fermée pour le moment : les commandes reprennent à l'ouverture ({{ $store['hours'] }}).
                 Vous pouvez continuer à parcourir le catalogue ou nous écrire sur WhatsApp.
             </div>
@@ -74,11 +73,11 @@
     @endif
 
     {{-- En-tête --}}
-    <header class="sticky top-0 z-30 border-b border-line bg-white/95 backdrop-blur">
+    <header class="sticky top-0 z-30 border-b border-line bg-white md:bg-white/95 md:backdrop-blur">
         <div class="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4">
             <button
                 type="button"
-                class="inline-flex h-10 w-10 flex-none items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:hidden"
+                class="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:hidden"
                 x-on:click="drawer = true"
                 aria-label="Ouvrir le menu"
                 aria-controls="menu-mobile"
@@ -101,7 +100,7 @@
             <div class="flex flex-none items-center gap-2">
                 <a
                     href="{{ route('shop.index') }}#recherche"
-                    class="inline-flex h-10 w-10 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:hidden"
+                    class="inline-flex h-11 w-11 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:hidden"
                     aria-label="Rechercher un produit"
                     title="Rechercher"
                 >
@@ -109,7 +108,7 @@
                 </a>
                 <a
                     href="{{ route('shop.index') }}#recherche"
-                    class="hidden h-10 w-10 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:inline-flex"
+                    class="hidden h-11 w-11 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:inline-flex"
                     aria-label="Rechercher un produit"
                     title="Rechercher"
                 >
@@ -117,7 +116,7 @@
                 </a>
                 <a
                     href="{{ route('account.index') }}"
-                    class="hidden h-10 w-10 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:inline-flex"
+                    class="hidden h-11 w-11 items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream md:inline-flex"
                     aria-label="Mon compte"
                     title="Mon compte"
                 >
@@ -125,13 +124,13 @@
                 </a>
                 <a
                     href="{{ route('cart.index') }}"
-                    class="relative inline-flex h-10 items-center gap-2 rounded-[9px] border border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-cream"
+                    class="relative inline-flex h-11 items-center gap-2 rounded-[9px] border border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-cream"
                     aria-label="Voir mon panier{{ $cartCount > 0 ? ' ('.$cartCount.' article'.($cartCount > 1 ? 's' : '').')' : '' }}"
                 >
                     <x-icon name="cart" class="h-4 w-4" />
                     <span class="hidden sm:inline">Panier</span>
                     @if ($cartCount > 0)
-                        <span class="absolute -top-1.5 -right-1.5 min-w-[18px] rounded-full bg-gold px-1.5 text-center text-[10px] leading-[18px] font-bold text-white">{{ $cartCount }}</span>
+                        <span class="absolute -top-1.5 -right-1.5 min-w-[18px] rounded-full bg-gold px-1.5 text-center text-xs leading-[18px] font-bold text-[#2b2408]">{{ $cartCount }}</span>
                     @endif
                 </a>
             </div>
@@ -166,7 +165,7 @@
                     </div>
                     <button
                         type="button"
-                        class="inline-flex h-9 w-9 flex-none items-center justify-center rounded-[9px] border border-white/30 text-white hover:bg-white/10"
+                        class="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] border border-white/30 text-white hover:bg-white/10"
                         x-on:click="drawer = false"
                         aria-label="Fermer le menu"
                     >
@@ -215,14 +214,14 @@
                 </a>
             </div>
 
-            <div class="mt-auto border-t border-line px-5 py-4 text-center text-[11px] leading-relaxed text-muted">
+            <div class="mt-auto border-t border-line px-5 py-4 text-center text-xs leading-relaxed text-muted">
                 <p>{{ $store['address'] }} — Ouvert {{ $store['hours'] }}</p>
-                <p class="mt-1.5 flex flex-wrap justify-center gap-x-2 gap-y-1">
-                    <a href="{{ route('pages.show', 'mentions-legales') }}" class="hover:text-emerald-brand">Mentions légales</a>
+                <p class="mt-2 flex flex-wrap items-center justify-center gap-x-1 text-xs">
+                    <a href="{{ route('pages.show', 'mentions-legales') }}" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 hover:text-emerald-brand">Mentions légales</a>
                     <span aria-hidden="true">·</span>
-                    <a href="{{ route('pages.show', 'cgv') }}" class="hover:text-emerald-brand">CGV</a>
+                    <a href="{{ route('pages.show', 'cgv') }}" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 hover:text-emerald-brand">CGV</a>
                     <span aria-hidden="true">·</span>
-                    <a href="{{ route('pages.show', 'politique-confidentialite') }}" class="hover:text-emerald-brand">Confidentialité</a>
+                    <a href="{{ route('pages.show', 'politique-confidentialite') }}" class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center px-1 hover:text-emerald-brand">Confidentialité</a>
                 </p>
             </div>
         </aside>
@@ -246,11 +245,11 @@
                                 <p>{{ session($flashType) }}</p>
                                 <button
                                     type="button"
-                                    class="flex-none opacity-70 transition-opacity hover:opacity-100"
+                                    class="-m-2 inline-flex h-11 w-11 flex-none items-center justify-center rounded-[8px] opacity-70 transition-opacity hover:opacity-100"
                                     x-on:click="show = false"
                                     aria-label="Fermer le message"
                                 >
-                                    <x-icon name="close" class="h-4 w-4" />
+                                    <x-icon name="close" class="h-5 w-5" />
                                 </button>
                             </div>
                         </x-ui.alert>
@@ -274,7 +273,7 @@
                     <span class="inline-flex min-w-0 items-center gap-2.5">
                         <span class="relative flex-none">
                             <x-icon name="cart" class="h-5 w-5" />
-                            <span class="absolute -top-2 -right-2.5 min-w-[18px] rounded-full bg-gold px-1 text-center text-[10px] leading-[18px] font-bold text-white">{{ $cartCount }}</span>
+                            <span class="absolute -top-2 -right-2.5 min-w-[18px] rounded-full bg-gold px-1 text-center text-xs leading-[18px] font-bold text-[#2b2408]">{{ $cartCount }}</span>
                         </span>
                         <span class="truncate text-sm font-semibold">Voir le panier</span>
                     </span>
@@ -284,90 +283,116 @@
         </div>
     @endif
 
-    {{-- Bouton WhatsApp flottant --}}
+    {{-- Bouton WhatsApp flottant : sur ordinateur uniquement (sur mobile, les boutons WhatsApp dédiés suffisent et rien ne recouvre le contenu). --}}
     <a
         href="{{ $whatsappUrl }}"
         target="_blank"
         rel="noopener"
-        class="fixed right-4 bottom-20 z-30 inline-flex h-12 w-12 items-center justify-center rounded-full bg-emerald-brand text-white shadow-soft ring-4 ring-white/70 transition-colors hover:bg-emerald-deep md:right-6 md:bottom-6"
+        x-cloak
+        x-show="!cookies"
+        class="fixed right-6 bottom-6 z-30 hidden h-12 w-12 items-center justify-center rounded-full bg-emerald-brand text-white shadow-soft ring-4 ring-white/70 transition-colors hover:bg-emerald-deep md:inline-flex"
         aria-label="Commander sur WhatsApp"
         title="Commander sur WhatsApp"
     >
         <x-icon name="whatsapp" class="h-6 w-6" />
     </a>
 
-    {{-- Pied de page --}}
+    {{-- Pied de page compact : marque + coordonnées, puis rubriques repliables sur mobile --}}
     <footer class="border-t border-line bg-white">
-        <div class="mx-auto grid max-w-6xl gap-8 px-4 py-10 sm:grid-cols-2 lg:grid-cols-4">
-            <div>
-                <p class="font-serif text-lg font-bold tracking-[4px] text-emerald-brand">{{ $store['name'] }}</p>
-                <p class="mt-1 text-sm text-muted">{{ $store['tagline'] }}</p>
-                <ul class="mt-4 space-y-2 text-sm text-muted">
-                    <li class="flex items-start gap-2">
-                        <x-icon name="pin" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                        <span>{{ $store['address'] }}</span>
-                    </li>
-                    <li class="flex items-start gap-2">
-                        <x-icon name="clock" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                        <span>Ouvert {{ $store['hours'] }}</span>
-                    </li>
-                    @if ($store['phone'])
-                        <li class="flex items-start gap-2">
-                            <x-icon name="phone" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                            <a href="tel:{{ preg_replace('/[^0-9+]/', '', $store['phone']) }}" class="hover:text-emerald-brand">{{ $store['phone'] }}</a>
+        <div class="mx-auto max-w-6xl px-4 pt-8 pb-24 sm:pt-10 md:pb-10">
+            <div class="grid gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-4">
+                <div class="flex flex-col items-center text-center sm:col-span-3 sm:items-start sm:text-left lg:col-span-1">
+                    <p class="font-serif text-lg font-bold tracking-[4px] text-emerald-brand">{{ $store['name'] }}</p>
+                    <p class="mt-1 text-xs text-muted sm:text-sm">{{ $store['tagline'] }}</p>
+                    <ul class="mt-3 space-y-1.5 text-xs text-muted sm:text-sm">
+                        <li class="flex items-start justify-center gap-2 sm:justify-start">
+                            <x-icon name="pin" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
+                            <span>{{ $store['address'] }}</span>
                         </li>
-                    @endif
-                    @if ($store['email'])
-                        <li class="flex items-start gap-2">
-                            <x-icon name="mail" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                            <a href="mailto:{{ $store['email'] }}" class="hover:text-emerald-brand">{{ $store['email'] }}</a>
+                        <li class="flex items-start justify-center gap-2 sm:justify-start">
+                            <x-icon name="clock" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
+                            <span>Ouvert {{ $store['hours'] }}</span>
                         </li>
-                    @endif
-                    @if ($activePaymentMethods !== [])
-                        <li class="flex flex-wrap items-center gap-1.5 pt-1">
-                            <x-icon name="lock" class="h-4 w-4 flex-none text-emerald-brand" />
-                            @foreach ($activePaymentMethods as $method)
-                                <span class="rounded-full bg-cream px-2 py-0.5 text-[10px] font-semibold text-muted">{{ $method->label() }}</span>
-                            @endforeach
-                        </li>
-                    @endif
-                </ul>
+                        @if ($store['phone'])
+                            <li class="flex items-start justify-center gap-2 sm:justify-start">
+                                <x-icon name="phone" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
+                                <a href="tel:{{ preg_replace('/[^0-9+]/', '', $store['phone']) }}" class="hover:text-emerald-brand">{{ $store['phone'] }}</a>
+                            </li>
+                        @endif
+                        @if ($store['email'])
+                            <li class="flex items-start justify-center gap-2 sm:justify-start">
+                                <x-icon name="mail" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
+                                <a href="mailto:{{ $store['email'] }}" class="break-all hover:text-emerald-brand">{{ $store['email'] }}</a>
+                            </li>
+                        @endif
+                        @if ($activePaymentMethods !== [])
+                            <li class="flex flex-wrap items-center justify-center gap-1.5 pt-1 sm:justify-start">
+                                <x-icon name="lock" class="h-4 w-4 flex-none text-emerald-brand" />
+                                @foreach ($activePaymentMethods as $method)
+                                    <span class="rounded-full bg-cream px-2 py-0.5 text-xs font-semibold text-muted">{{ $method->label() }}</span>
+                                @endforeach
+                            </li>
+                        @endif
+                    </ul>
+                </div>
+
+                <div x-data="{ open: window.matchMedia('(min-width: 640px)').matches }" class="border-t border-line pt-3 sm:border-0 sm:pt-0">
+                    <button
+                        type="button"
+                        class="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-xs font-bold tracking-[1.5px] text-ink uppercase sm:pointer-events-none sm:min-h-0"
+                        x-on:click="open = !open"
+                        x-bind:aria-expanded="open"
+                    >
+                        <span>La boutique</span>
+                        <x-icon name="chevron-right" class="h-4 w-4 flex-none text-muted transition-transform duration-200 sm:hidden" x-bind:class="open ? 'rotate-90' : ''" />
+                    </button>
+                    <ul class="mt-1 space-y-1 text-sm text-muted sm:mt-3 sm:space-y-2" x-show="open">
+                        <li><a href="{{ route('home') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Accueil</a></li>
+                        <li><a href="{{ route('shop.index') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Boutique</a></li>
+                        <li><a href="{{ route('shop.categories') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Nos rayons</a></li>
+                        <li><a href="{{ route('home') }}#nouveautes" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Nouveautés</a></li>
+                    </ul>
+                </div>
+
+                <div x-data="{ open: window.matchMedia('(min-width: 640px)').matches }" class="border-t border-line pt-3 sm:border-0 sm:pt-0">
+                    <button
+                        type="button"
+                        class="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-xs font-bold tracking-[1.5px] text-ink uppercase sm:pointer-events-none sm:min-h-0"
+                        x-on:click="open = !open"
+                        x-bind:aria-expanded="open"
+                    >
+                        <span>Aide</span>
+                        <x-icon name="chevron-right" class="h-4 w-4 flex-none text-muted transition-transform duration-200 sm:hidden" x-bind:class="open ? 'rotate-90' : ''" />
+                    </button>
+                    <ul class="mt-1 space-y-1 text-sm text-muted sm:mt-3 sm:space-y-2" x-show="open">
+                        <li><a href="{{ route('orders.track') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Suivre ma commande</a></li>
+                        <li><a href="{{ route('account.index') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Mon compte</a></li>
+                        <li><a href="{{ route('pages.show', 'faq') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Questions fréquentes</a></li>
+                        <li><a href="{{ route('contact') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Contact</a></li>
+                        <li><a href="{{ route('pages.show', 'a-propos') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">À propos</a></li>
+                    </ul>
+                </div>
+
+                <div x-data="{ open: window.matchMedia('(min-width: 640px)').matches }" class="border-t border-line pt-3 sm:border-0 sm:pt-0">
+                    <button
+                        type="button"
+                        class="flex min-h-[44px] w-full items-center justify-between gap-2 text-left text-xs font-bold tracking-[1.5px] text-ink uppercase sm:pointer-events-none sm:min-h-0"
+                        x-on:click="open = !open"
+                        x-bind:aria-expanded="open"
+                    >
+                        <span>Informations légales</span>
+                        <x-icon name="chevron-right" class="h-4 w-4 flex-none text-muted transition-transform duration-200 sm:hidden" x-bind:class="open ? 'rotate-90' : ''" />
+                    </button>
+                    <ul class="mt-1 space-y-1 text-sm text-muted sm:mt-3 sm:space-y-2" x-show="open">
+                        <li><a href="{{ route('pages.show', 'mentions-legales') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Mentions légales</a></li>
+                        <li><a href="{{ route('pages.show', 'cgv') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Conditions générales de vente</a></li>
+                        <li><a href="{{ route('pages.show', 'politique-confidentialite') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Politique de confidentialité</a></li>
+                        <li><a href="{{ route('pages.show', 'retours-remboursements') }}" class="inline-flex min-h-[44px] items-center hover:text-emerald-brand sm:min-h-0">Retours et remboursements</a></li>
+                    </ul>
+                </div>
             </div>
 
-            <div>
-                <p class="text-xs font-bold tracking-[1.5px] text-ink uppercase">La boutique</p>
-                <ul class="mt-3 space-y-2 text-sm text-muted">
-                    <li><a href="{{ route('home') }}" class="hover:text-emerald-brand">Accueil</a></li>
-                    <li><a href="{{ route('shop.index') }}" class="hover:text-emerald-brand">Boutique</a></li>
-                    <li><a href="{{ route('shop.categories') }}" class="hover:text-emerald-brand">Nos rayons</a></li>
-                    <li><a href="{{ route('home') }}#nouveautes" class="hover:text-emerald-brand">Nouveautés</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <p class="text-xs font-bold tracking-[1.5px] text-ink uppercase">Aide</p>
-                <ul class="mt-3 space-y-2 text-sm text-muted">
-                    <li><a href="{{ route('orders.track') }}" class="hover:text-emerald-brand">Suivre ma commande</a></li>
-                    <li><a href="{{ route('account.index') }}" class="hover:text-emerald-brand">Mon compte</a></li>
-                    <li><a href="{{ route('pages.show', 'faq') }}" class="hover:text-emerald-brand">Questions fréquentes</a></li>
-                    <li><a href="{{ route('contact') }}" class="hover:text-emerald-brand">Contact</a></li>
-                    <li><a href="{{ route('pages.show', 'a-propos') }}" class="hover:text-emerald-brand">À propos</a></li>
-                </ul>
-            </div>
-
-            <div>
-                <p class="text-xs font-bold tracking-[1.5px] text-ink uppercase">Informations légales</p>
-                <ul class="mt-3 space-y-2 text-sm text-muted">
-                    <li><a href="{{ route('pages.show', 'mentions-legales') }}" class="hover:text-emerald-brand">Mentions légales</a></li>
-                    <li><a href="{{ route('pages.show', 'cgv') }}" class="hover:text-emerald-brand">Conditions générales de vente</a></li>
-                    <li><a href="{{ route('pages.show', 'politique-confidentialite') }}" class="hover:text-emerald-brand">Politique de confidentialité</a></li>
-                    <li><a href="{{ route('pages.show', 'retours-remboursements') }}" class="hover:text-emerald-brand">Retours et remboursements</a></li>
-                </ul>
-            </div>
-        </div>
-
-        <div class="border-t border-line">
-            <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-1 px-4 py-4 text-center text-[11px] text-muted sm:flex-row sm:text-left">
+            <div class="mt-6 flex flex-col items-center gap-1 border-t border-line pt-4 text-center text-xs text-muted sm:flex-row sm:justify-between sm:text-left">
                 <p>© {{ date('Y') }} {{ $store['name'] }} — {{ $store['address'] }}</p>
                 <p>{{ $store['tagline'] }}</p>
             </div>
@@ -387,13 +412,13 @@
         @foreach ($bottomLinks as $link)
             <a
                 href="{{ $link['url'] }}"
-                class="relative flex flex-col items-center gap-1 py-2 text-[10px] tracking-[0.3px] {{ $link['active'] ? 'font-bold text-emerald-brand' : 'text-muted' }}"
+                class="relative flex flex-col items-center gap-1 py-2 text-xs tracking-[0.3px] {{ $link['active'] ? 'font-bold text-emerald-brand' : 'text-muted' }}"
                 @if ($link['active']) aria-current="page" @endif
             >
                 <span class="relative">
                     <x-icon :name="$link['icon']" class="h-5 w-5" />
                     @if ($link['label'] === 'Panier' && $cartCount > 0)
-                        <span class="absolute -top-1.5 -right-2.5 min-w-[16px] rounded-full bg-gold px-1 text-center text-[9px] leading-4 font-bold text-white">{{ $cartCount }}</span>
+                        <span class="absolute -top-1.5 -right-2.5 min-w-[16px] rounded-full bg-gold px-1 text-center text-xs leading-4 font-bold text-[#2b2408]">{{ $cartCount }}</span>
                     @endif
                 </span>
                 {{ $link['label'] }}
@@ -401,27 +426,25 @@
         @endforeach
     </nav>
 
-    {{-- Bandeau cookies --}}
+    {{-- Bandeau cookies : posé juste au-dessus de la navigation basse (et jamais au milieu de l'écran) --}}
     <div
-        x-data="{ show: false }"
-        x-init="$nextTick(() => { show = ! localStorage.getItem('mixora_cookies') })"
         x-cloak
-        x-show="show"
+        x-show="cookies"
         x-transition.opacity.duration.200ms
-        class="fixed inset-x-3 {{ $showCartBar ? 'bottom-[148px] md:bottom-24' : 'bottom-36 md:bottom-6' }} z-40 mx-auto max-w-lg"
+        class="fixed inset-x-3 {{ $showCartBar ? 'bottom-[140px] md:bottom-24' : 'bottom-[72px] md:bottom-6' }} z-40 mx-auto max-w-md"
         role="region"
         aria-label="Cookies"
     >
-        <div class="flex flex-col gap-3 rounded-card border border-line bg-white p-4 text-xs text-muted shadow-soft sm:flex-row sm:items-center">
+        <div class="flex flex-col gap-3 rounded-2xl border border-line bg-white p-3.5 text-xs leading-relaxed text-muted shadow-soft sm:flex-row sm:items-center">
             <p class="flex-1">
                 Nous utilisons des cookies nécessaires au panier et à votre session.
                 <a href="{{ route('pages.show', 'politique-confidentialite') }}" class="font-semibold text-emerald-brand underline">En savoir plus</a>
             </p>
             <div class="flex flex-none gap-2">
-                <button type="button" class="min-h-[36px] rounded-[9px] border border-line bg-white px-3 text-xs font-semibold text-ink hover:bg-cream" x-on:click="localStorage.setItem('mixora_cookies', 'refuse'); show = false">
+                <button type="button" class="min-h-[44px] flex-1 rounded-[9px] border border-line bg-white px-3.5 text-xs font-semibold text-ink hover:bg-cream sm:flex-none" x-on:click="localStorage.setItem('mixora_cookies', 'refuse'); cookies = false">
                     Refuser
                 </button>
-                <button type="button" class="min-h-[36px] rounded-[9px] bg-emerald-brand px-3 text-xs font-semibold text-white hover:bg-emerald-deep" x-on:click="localStorage.setItem('mixora_cookies', 'accepte'); show = false">
+                <button type="button" class="min-h-[44px] flex-1 rounded-[9px] bg-emerald-brand px-3.5 text-xs font-semibold text-white hover:bg-emerald-deep sm:flex-none" x-on:click="localStorage.setItem('mixora_cookies', 'accepte'); cookies = false">
                     Accepter
                 </button>
             </div>

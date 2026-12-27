@@ -11,8 +11,8 @@
         </div>
 
         <div class="mt-4 grid grid-cols-2 gap-1 rounded-[10px] border border-line bg-white p-1 text-center text-sm font-semibold">
-            <a href="{{ route('account.login') }}" class="rounded-[8px] px-3 py-2 text-muted hover:bg-cream hover:text-emerald-brand">Connexion</a>
-            <span class="rounded-[8px] bg-emerald-brand px-3 py-2 text-white" aria-current="page">Créer un compte</span>
+            <a href="{{ route('account.login') }}" class="inline-flex min-h-[44px] items-center justify-center rounded-[8px] px-3 text-muted hover:bg-cream hover:text-emerald-brand">Connexion</a>
+            <span class="inline-flex min-h-[44px] items-center justify-center rounded-[8px] bg-emerald-brand px-3 text-white" aria-current="page">Créer un compte</span>
         </div>
 
         <form method="POST" action="{{ route('account.register.submit') }}" class="mt-4 space-y-4 rounded-card border border-line bg-white p-5" novalidate>

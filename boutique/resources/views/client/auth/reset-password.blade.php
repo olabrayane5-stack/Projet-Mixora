@@ -25,7 +25,7 @@
         </form>
 
         <div class="mt-4 mb-6 text-center text-sm">
-            <a href="{{ route('account.login') }}" class="link-emerald inline-flex items-center gap-1.5">
+            <a href="{{ route('account.login') }}" class="link-emerald inline-flex min-h-[44px] items-center gap-1.5">
                 <x-icon name="arrow-left" class="h-3.5 w-3.5" />
                 Retour à la connexion
             </a>

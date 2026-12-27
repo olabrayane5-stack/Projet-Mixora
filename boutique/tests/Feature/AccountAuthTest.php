@@ -37,14 +37,14 @@ class AccountAuthTest extends TestCase
         ], $overrides));
     }
 
-    private function guestOrder(string $email): Order
+    private function guestOrder(string $email, string $reference = 'CMD-20261223-0001', string $phone = '0197000000'): Order
     {
         $zone = Zone::query()->where('name', 'Porto-Novo')->firstOrFail();
 
         return Order::query()->create([
-            'reference' => 'CMD-20261223-0001',
+            'reference' => $reference,
             'customer_name' => 'Adjoa Invitée',
-            'phone' => '0197000000',
+            'phone' => $phone,
             'email' => $email,
             'mode' => 'delivery',
             'zone_id' => $zone->id,
@@ -147,7 +147,14 @@ class AccountAuthTest extends TestCase
         $this->post(route('account.login.submit'), [
             'login' => 'adjoa@example.bj',
             'password' => 'MauvaisMotDePasse!',
-        ])->assertSessionHasErrors('login');
+        ])->assertSessionHasErrors(['login' => 'Mot de passe incorrect. Utilisez « Mot de passe oublié ? » pour le retrouver.']);
+
+        $this->assertGuest();
+
+        $this->post(route('account.login.submit'), [
+            'login' => 'inconnu@example.bj',
+            'password' => 'Mixora2026!',
+        ])->assertSessionHasErrors(['login' => 'Aucun compte ne correspond à cet email ou ce numéro. Vérifiez votre saisie ou créez un compte.']);
 
         $this->assertGuest();
 
@@ -156,7 +163,7 @@ class AccountAuthTest extends TestCase
         $this->post(route('account.login.submit'), [
             'login' => 'inactive@example.bj',
             'password' => 'Mixora2026!',
-        ])->assertSessionHasErrors('login');
+        ])->assertSessionHasErrors(['login' => 'Ce compte est désactivé. Contactez le magasin pour le réactiver.']);
 
         $this->assertGuest();
     }
@@ -168,35 +175,24 @@ class AccountAuthTest extends TestCase
             ->assertRedirect(route('account.index'));
     }
 
-    public function test_guest_orders_with_the_same_email_are_attached_on_registration_and_login(): void
+    public function test_guest_orders_with_the_same_email_and_phone_are_attached_on_registration_and_login(): void
     {
         $registrationOrder = $this->guestOrder('adjoa@example.bj');
 
         $this->post(route('account.register.submit'), [
             'name' => 'Adjoa Sossou',
             'email' => 'adjoa@example.bj',
+            'phone' => '+229 01 97 00 00 00',
             'password' => 'Mixora2026!',
             'password_confirmation' => 'Mixora2026!',
         ])->assertRedirect(route('account.index'));
 
         $this->assertSame(auth()->id(), $registrationOrder->refresh()->user_id);
 
-        // Nouvelle commande invitée, puis connexion avec le même email.
+        // Nouvelle commande invitée, puis connexion avec le même email et le même téléphone.
         $this->post(route('account.logout'));
 
-        $loginOrder = Order::query()->create([
-            'reference' => 'CMD-20261223-0002',
-            'customer_name' => 'Adjoa Invitée',
-            'phone' => '0197000000',
-            'email' => 'adjoa@example.bj',
-            'mode' => 'pickup',
-            'subtotal' => 3500,
-            'delivery_fee' => 0,
-            'total' => 3500,
-            'payment_method' => 'in_store',
-            'payment_status' => 'en_attente',
-            'status' => 'nouvelle',
-        ]);
+        $loginOrder = $this->guestOrder('adjoa@example.bj', 'CMD-20261223-0002');
 
         $this->post(route('account.login.submit'), [
             'login' => 'adjoa@example.bj',
@@ -204,6 +200,52 @@ class AccountAuthTest extends TestCase
         ]);
 
         $this->assertNotNull($loginOrder->refresh()->user_id);
+    }
+
+    public function test_guest_orders_without_matching_phone_are_not_attached(): void
+    {
+        // Même email mais téléphone d'une autre personne : la commande reste protégée.
+        $otherPhoneOrder = $this->guestOrder('adjoa@example.bj', 'CMD-20261223-0001', '0197554433');
+
+        $this->post(route('account.register.submit'), [
+            'name' => 'Adjoa Sossou',
+            'email' => 'adjoa@example.bj',
+            'phone' => '+229 01 97 00 00 00',
+            'password' => 'Mixora2026!',
+            'password_confirmation' => 'Mixora2026!',
+        ])->assertRedirect(route('account.index'));
+
+        $this->assertNull($otherPhoneOrder->refresh()->user_id);
+
+        // Compte sans téléphone : aucun rattachement possible.
+        $this->post(route('account.logout'));
+
+        $noPhoneOrder = $this->guestOrder('sans-telephone@example.bj', 'CMD-20261223-0002');
+        $noPhoneCustomer = $this->customer([
+            'name' => 'Sans Téléphone',
+            'email' => 'sans-telephone@example.bj',
+            'phone' => null,
+        ]);
+
+        $this->post(route('account.login.submit'), [
+            'login' => $noPhoneCustomer->email,
+            'password' => 'Mixora2026!',
+        ])->assertRedirect(route('account.index'));
+
+        $this->assertNull($noPhoneOrder->refresh()->user_id);
+    }
+
+    public function test_guest_orders_with_wrong_phone_are_not_attached_on_login(): void
+    {
+        $customer = $this->customer();
+        $order = $this->guestOrder('adjoa@example.bj', 'CMD-20261223-0003', '0197554433');
+
+        $this->post(route('account.login.submit'), [
+            'login' => $customer->email,
+            'password' => 'Mixora2026!',
+        ])->assertRedirect(route('account.index'));
+
+        $this->assertNull($order->refresh()->user_id);
     }
 
     public function test_password_reset_link_is_sent_and_password_can_be_reset(): void

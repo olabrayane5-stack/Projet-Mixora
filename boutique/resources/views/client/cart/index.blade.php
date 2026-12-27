@@ -36,7 +36,7 @@
                         @csrf
                         <button
                             type="submit"
-                            class="inline-flex min-h-[36px] items-center gap-1.5 rounded-[9px] border border-current bg-white px-3 text-xs font-semibold hover:bg-white/60"
+                            class="inline-flex min-h-[44px] items-center gap-1.5 rounded-[9px] border border-current bg-white px-3 text-xs font-semibold hover:bg-white/60"
                         >
                             <x-icon name="arrow-left" class="h-3.5 w-3.5" />
                             Annuler la suppression
@@ -130,7 +130,7 @@
                                     aria-hidden="true"
                                 >
                                     @if ($image)
-                                        <img src="{{ $image->url() }}" alt="" loading="lazy" class="h-full w-full object-cover {{ $available ? '' : 'opacity-60 grayscale-[35%]' }}">
+                                        <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover {{ $available ? '' : 'opacity-60 grayscale-[35%]' }}">
                                     @else
                                         <x-icon name="box" class="h-6 w-6 text-[#b9b2a0]" />
                                     @endif
@@ -138,7 +138,7 @@
                             @else
                                 <span class="{{ $thumbClass }}" aria-hidden="true">
                                     @if ($image)
-                                        <img src="{{ $image->url() }}" alt="" loading="lazy" class="h-full w-full object-cover opacity-60 grayscale-[35%]">
+                                        <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover opacity-60 grayscale-[35%]">
                                     @else
                                         <x-icon name="box" class="h-6 w-6 text-[#b9b2a0]" />
                                     @endif
@@ -148,7 +148,7 @@
                             <div class="min-w-0 flex-1">
                                 <div class="flex items-start justify-between gap-2">
                                     <div class="min-w-0">
-                                        <p class="text-[10px] font-bold tracking-[1.2px] text-gold uppercase">{{ $product->category?->name }}</p>
+                                        <p class="text-xs font-bold tracking-[1.2px] text-[#7a6114] uppercase">{{ $product->category?->name }}</p>
                                         <h2 class="text-sm leading-snug font-semibold text-ink">
                                             @if ($viewable)
                                                 <a href="{{ route('product.show', $product) }}" class="hover:text-emerald-brand">{{ $product->name }}</a>
@@ -156,7 +156,7 @@
                                                 {{ $product->name }}
                                             @endif
                                         </h2>
-                                        <p class="mt-0.5 text-[11px] text-muted">Unité : {{ $product->unit }}</p>
+                                        <p class="mt-0.5 text-xs text-muted">Unité : {{ $product->unit }}</p>
                                     </div>
 
                                     <form method="POST" action="{{ route('cart.remove', $product->id) }}" class="flex-none">
@@ -164,7 +164,7 @@
                                         @method('DELETE')
                                         <button
                                             type="submit"
-                                            class="inline-flex h-9 w-9 items-center justify-center rounded-[9px] border border-line bg-white text-muted transition-colors hover:border-[#c65b45] hover:text-[#c65b45]"
+                                            class="inline-flex h-11 w-11 items-center justify-center rounded-[9px] border border-line bg-white text-muted transition-colors hover:border-[#c65b45] hover:text-[#c65b45]"
                                             aria-label="Retirer {{ $product->name }} du panier"
                                             title="Retirer du panier"
                                         >
@@ -187,7 +187,7 @@
                                             <button
                                                 type="button"
                                                 onclick="const f = this.form; f.quantity.value = Math.max(1, (parseInt(f.quantity.value) || 1) - 1); f.submit();"
-                                                class="flex h-9 w-9 items-center justify-center text-emerald-brand disabled:opacity-35"
+                                                class="flex h-11 w-11 items-center justify-center text-emerald-brand disabled:opacity-35"
                                                 @disabled($quantity <= 1)
                                                 aria-label="Diminuer la quantité de {{ $product->name }}"
                                             >
@@ -203,12 +203,12 @@
                                                 max="{{ $stock }}"
                                                 inputmode="numeric"
                                                 onchange="this.form.submit()"
-                                                class="h-9 w-11 border-x border-line bg-white text-center text-xs font-bold text-ink focus:outline-none"
+                                                class="qty-input h-11 w-11 border-x border-line bg-white text-center text-base font-bold text-ink focus:outline-none sm:text-xs"
                                             >
                                             <button
                                                 type="button"
                                                 onclick="const f = this.form; f.quantity.value = Math.min({{ $stock }}, (parseInt(f.quantity.value) || 0) + 1); f.submit();"
-                                                class="flex h-9 w-9 items-center justify-center text-emerald-brand disabled:opacity-35"
+                                                class="flex h-11 w-11 items-center justify-center text-emerald-brand disabled:opacity-35"
                                                 @disabled($quantity >= $stock)
                                                 aria-label="Augmenter la quantité de {{ $product->name }}"
                                             >
@@ -216,7 +216,7 @@
                                             </button>
                                         </form>
                                     @else
-                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f6e7e4] px-2.5 py-1 text-[11px] font-semibold text-[#a4462f]">
+                                        <span class="inline-flex items-center gap-1.5 rounded-full bg-[#f6e7e4] px-2.5 py-1 text-xs font-semibold text-[#a4462f]">
                                             <x-icon name="close" class="h-3 w-3" />
                                             Plus disponible — à retirer
                                         </span>
@@ -225,17 +225,17 @@
                                     <div class="text-right">
                                         <p class="text-sm font-bold text-emerald-brand">{{ $fcfa($product->price) }}</p>
                                         @if ($available && $quantity > 1)
-                                            <p class="text-[11px] text-muted">Total ligne : {{ $fcfa($line['line_total']) }}</p>
+                                            <p class="text-xs text-muted">Total ligne : {{ $fcfa($line['line_total']) }}</p>
                                         @endif
                                     </div>
                                 </div>
 
                                 @if ($available && $quantity >= $stock)
-                                    <p class="mt-1.5 text-[11px] text-muted">Quantité maximale atteinte ({{ $stock }} en stock).</p>
+                                    <p class="mt-1.5 text-xs text-muted">Quantité maximale atteinte ({{ $stock }} en stock).</p>
                                 @endif
 
                                 @if (! $available)
-                                    <p class="mt-1.5 text-[11px] text-[#a4462f]">
+                                    <p class="mt-1.5 text-xs text-[#a4462f]">
                                         Ce produit n'est plus disponible : il n'est pas compté dans le total.
                                     </p>
                                 @endif
@@ -253,7 +253,7 @@
                         @if ($zones->isNotEmpty())
                             <form method="GET" action="{{ route('cart.index') }}" class="mt-3">
                                 <label for="cart-zone" class="form-label">Livraison estimée</label>
-                                <select id="cart-zone" name="zone" onchange="this.form.submit()" class="form-input h-11 py-0 text-sm">
+                                <select id="cart-zone" name="zone" onchange="this.form.submit()" class="form-input h-11 py-0 text-base sm:text-sm">
                                     @foreach ($zones as $zone)
                                         <option value="{{ $zone->id }}" @selected($selectedZone && $selectedZone->id === $zone->id)>
                                             {{ $zone->name }} — {{ $fcfa($zone->fee) }}
@@ -277,7 +277,7 @@
                                 <dt class="text-muted">
                                     Livraison
                                     @if ($selectedZone)
-                                        <span class="block text-[11px]">({{ $selectedZone->name }})</span>
+                                        <span class="block text-xs">({{ $selectedZone->name }})</span>
                                     @endif
                                 </dt>
                                 <dd class="font-semibold {{ $freeShipping ? 'text-emerald-brand' : 'text-ink' }}">
@@ -295,33 +295,9 @@
                                 <dd class="text-base font-bold text-emerald-brand">{{ $fcfa($total) }}</dd>
                             </div>
                         </dl>
-                        <p class="mt-1.5 text-[11px] text-muted">
+                        <p class="mt-1.5 text-xs text-muted">
                             Frais estimés : la zone exacte (ou le retrait magasin gratuit) est confirmée à l'étape suivante.
                         </p>
-
-                        {{-- Code promo : emplacement réservé, actif en V2 (cahier des charges §5.4) --}}
-                        <div class="mt-4 rounded-[10px] border border-dashed border-line bg-cream/60 p-3">
-                            <div class="flex items-center justify-between gap-2">
-                                <label for="promo-code" class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Code promo</label>
-                                <span class="rounded-full bg-gold-soft px-2 py-0.5 text-[10px] font-bold text-[#7a6114]">V2</span>
-                            </div>
-                            <div class="mt-2 flex gap-2">
-                                <input
-                                    id="promo-code"
-                                    type="text"
-                                    disabled
-                                    placeholder="Bientôt disponible"
-                                    class="form-input h-10 min-w-0 flex-1 py-0 text-xs disabled:cursor-not-allowed disabled:bg-white/70"
-                                >
-                                <button
-                                    type="button"
-                                    disabled
-                                    class="inline-flex h-10 flex-none items-center rounded-[10px] border border-line bg-white px-3 text-xs font-semibold text-muted disabled:cursor-not-allowed"
-                                >
-                                    Appliquer
-                                </button>
-                            </div>
-                        </div>
 
                         <div class="mt-4 space-y-2">
                             @if ($store['is_open'])
@@ -334,7 +310,7 @@
                                     <x-icon name="clock" class="h-4 w-4" />
                                     Commander (boutique fermée)
                                 </x-ui.button>
-                                <p class="text-center text-[11px] text-muted">
+                                <p class="text-center text-xs text-muted">
                                     Réouverture à {{ $store['hours'] }} — écrivez-nous sur WhatsApp en attendant.
                                 </p>
                             @endif
@@ -343,7 +319,7 @@
                             </x-ui.button>
                         </div>
 
-                        <p class="mt-3 flex items-center justify-center gap-1.5 text-center text-[11px] text-muted">
+                        <p class="mt-3 flex items-center justify-center gap-1.5 text-center text-xs text-muted">
                             <x-icon name="truck" class="h-3.5 w-3.5 text-emerald-brand" />
                             Livraison offerte dès {{ $fcfa($threshold) }}
                         </p>

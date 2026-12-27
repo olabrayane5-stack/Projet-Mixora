@@ -109,12 +109,14 @@ class HomeTest extends TestCase
     public function test_home_page_uses_a_photo_banner_and_shows_promotions_above_rayons(): void
     {
         $this->assertFileExists(public_path('images/accueil-banniere.webp'));
+        $this->assertFileExists(public_path('images/accueil-banniere-800.webp'));
 
         $response = $this->get(route('home'));
 
         $response->assertOk();
         // Grande bannière visuelle avec photo, accroche et bouton principal.
         $response->assertSee('images/accueil-banniere.webp', false);
+        $response->assertSee('images/accueil-banniere-800.webp', false);
         $response->assertSee('id="home-hero-title"', false);
         $response->assertSee('Découvrir la boutique');
         $response->assertSee('fetchpriority="high"', false);
@@ -175,26 +177,25 @@ class HomeTest extends TestCase
         $shop->assertSee('Crème éclat visage');
     }
 
-    public function test_home_gift_ideas_show_four_in_stock_under_10000_and_hide_when_none(): void
+    public function test_home_gift_ideas_show_only_new_cheap_products_not_already_shown(): void
     {
         $response = $this->get(route('home'));
 
         $response->assertOk();
-        // La section suit immédiatement les nouveautés sur l'accueil.
-        $response->assertSeeInOrder(['Nouveautés', 'Idées cadeaux à petit prix', 'Comment commander ?']);
-        // « Tout voir » filtre la boutique sur prix strictement inférieur à 10 000 FCFA.
-        $response->assertSee(route('shop.index', ['prix_max' => 9999]), false);
 
-        $giftProducts = $response->viewData('giftProducts');
-        $this->assertCount(4, $giftProducts);
-        foreach ($giftProducts as $product) {
-            $this->assertLessThan(10000, $product->price);
-            $this->assertGreaterThan(0, $product->stock);
-            $this->assertTrue($product->is_visible);
-        }
+        // En données de démonstration, la plupart des produits à moins de
+        // 10 000 FCFA sont déjà montrés en promotion, dans le zoom Beauté ou
+        // en nouveautés : seule la bougie vanille, encore inédite sur la page,
+        // apparaît dans les idées cadeaux.
+        $response->assertSee('Idées cadeaux à petit prix');
+        $this->assertSame(
+            ['Bougie vanille'],
+            $response->viewData('giftProducts')->pluck('name')->all()
+        );
 
-        // Borne stricte : 9 999 FCFA est inclus, 10 000 FCFA est exclu.
-        $categoryId = Category::query()->where('slug', 'beaute')->value('id');
+        // Borne stricte : 9 999 FCFA est inclus, 10 000 FCFA est exclu. Réunion
+        // dans un rayon absent du zoom, ni en promotion ni en nouveauté.
+        $categoryId = Category::query()->where('slug', 'cuisine')->value('id');
         $included = Product::query()->create([
             'category_id' => $categoryId,
             'name' => 'Cadeau juste sous le seuil',
@@ -215,9 +216,30 @@ class HomeTest extends TestCase
         ]);
 
         $response = $this->get(route('home'));
-        $giftIds = $response->viewData('giftProducts')->pluck('id')->all();
+        $response->assertOk();
+        // La section suit immédiatement les nouveautés sur l'accueil.
+        $response->assertSeeInOrder(['Nouveautés', 'Idées cadeaux à petit prix', 'Comment commander ?']);
+        // « Tout voir » filtre la boutique sur prix strictement inférieur à 10 000 FCFA.
+        $response->assertSee(route('shop.index', ['prix_max' => 9999]), false);
+
+        $giftProducts = $response->viewData('giftProducts');
+        foreach ($giftProducts as $product) {
+            $this->assertLessThan(10000, $product->price);
+            $this->assertGreaterThan(0, $product->stock);
+            $this->assertTrue($product->is_visible);
+        }
+
+        $giftIds = $giftProducts->pluck('id')->all();
         $this->assertContains($included->id, $giftIds);
         $this->assertNotContains($excluded->id, $giftIds);
+
+        // Aucun produit à petit prix n'apparaît deux fois sur l'accueil.
+        $alreadyShownIds = array_merge(
+            $response->viewData('promoProducts')->pluck('id')->all(),
+            $response->viewData('newProducts')->pluck('id')->all(),
+            $response->viewData('featuredCategory')['products']->pluck('id')->all(),
+        );
+        $this->assertEmpty(array_intersect($giftIds, $alreadyShownIds));
 
         // Aucun produit sous le seuil : la section est masquée.
         Product::query()->update(['price' => 10000]);
@@ -336,11 +358,13 @@ class HomeTest extends TestCase
 
         // Premier rayon visible (ordre d'affichage) avec au moins 2 produits
         // disponibles : Beauté en données de démonstration (3 en stock, 1 épuisé).
+        // La crème est déjà montrée en promotion (section du dessus) : le zoom
+        // ne répète que les 2 autres produits du rayon.
         $featured = $response->viewData('featuredCategory');
         $this->assertNotNull($featured);
         $this->assertSame('beaute', $featured['category']->slug);
         $this->assertSame('Soins du visage et du corps, savons, huiles et petits secrets de beauté.', $featured['phrase']);
-        $this->assertCount(3, $featured['products']);
+        $this->assertCount(2, $featured['products']);
         foreach ($featured['products'] as $product) {
             $this->assertSame($featured['category']->id, $product->category_id);
             $this->assertGreaterThan(0, $product->stock);

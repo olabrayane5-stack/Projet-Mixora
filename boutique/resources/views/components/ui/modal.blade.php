@@ -43,7 +43,7 @@
 
             <button
                 type="button"
-                class="inline-flex h-8 w-8 flex-none items-center justify-center rounded-[8px] text-muted hover:bg-cream hover:text-ink"
+                class="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[8px] text-muted hover:bg-cream hover:text-ink"
                 x-on:click="open = false"
                 aria-label="Fermer"
             >

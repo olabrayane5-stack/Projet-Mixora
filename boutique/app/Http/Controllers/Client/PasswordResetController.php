@@ -9,9 +9,11 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use Throwable;
 
 /**
  * Mot de passe oublié côté cliente (lien envoyé par email, MAIL_MAILER=log en local).
@@ -34,7 +36,19 @@ class PasswordResetController extends Controller
             'email' => 'email',
         ]);
 
-        $status = Password::sendResetLink($request->only('email'));
+        try {
+            $status = Password::sendResetLink($request->only('email'));
+        } catch (Throwable $exception) {
+            // Transport email en panne : message clair au lieu d'une erreur 500.
+            Log::error('Échec de l\'envoi du lien de réinitialisation.', [
+                'email' => (string) $request->input('email'),
+                'error' => $exception->getMessage(),
+            ]);
+
+            return back()
+                ->withInput($request->only('email'))
+                ->withErrors(['email' => 'Le service d\'email est momentanément indisponible. Réessayez plus tard ou contactez le magasin sur WhatsApp.']);
+        }
 
         if ($status === Password::RESET_LINK_SENT) {
             return back()->with('success', 'Un lien de réinitialisation vous a été envoyé par email.');

@@ -4,13 +4,13 @@
 
 @section('content')
     <div class="mx-auto max-w-3xl px-4">
-        <nav class="mt-4 flex items-center gap-1.5 text-xs text-muted" aria-label="Fil d'Ariane">
-            <a href="{{ route('home') }}" class="hover:text-emerald-brand">Accueil</a>
+        <nav class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Fil d'Ariane">
+            <a href="{{ route('home') }}" class="-mx-1 inline-flex min-h-[44px] items-center px-1 hover:text-emerald-brand">Accueil</a>
             <x-icon name="chevron-right" class="h-3 w-3" />
             <span class="text-ink">{{ $page->title }}</span>
         </nav>
 
-        <h1 class="mt-3 font-serif text-2xl text-ink sm:text-3xl">{{ $page->title }}</h1>
+        <h1 class="mt-1 font-serif text-2xl text-ink sm:text-3xl">{{ $page->title }}</h1>
 
         @if ($isLegal && ! app()->environment('production'))
             <p class="mt-3 flex items-start gap-2 rounded-[10px] border border-[#e6d39a] bg-gold-soft px-3 py-2 text-xs text-[#7a6114]">
@@ -31,12 +31,12 @@
                         <h2 id="faq-theme-{{ $loop->index }}" class="font-serif text-lg text-ink">{{ $theme }}</h2>
                         <div class="mt-1.5 divide-y divide-line">
                             @foreach ($section['items'] as $item)
-                                <details class="group py-3">
-                                    <summary class="flex cursor-pointer list-none items-start justify-between gap-3 text-sm font-semibold text-ink">
+                                <details class="group">
+                                    <summary class="flex min-h-[44px] cursor-pointer list-none items-center justify-between gap-3 py-3 text-sm font-semibold text-ink">
                                         <span>{{ $item['question'] }}</span>
-                                        <x-icon name="chevron-right" class="mt-0.5 h-4 w-4 flex-none text-muted transition-transform group-open:rotate-90" />
+                                        <x-icon name="chevron-right" class="h-4 w-4 flex-none text-muted transition-transform group-open:rotate-90" />
                                     </summary>
-                                    <p class="mt-2 text-sm leading-relaxed text-muted">{{ $item['answer'] }}</p>
+                                    <p class="pb-3 text-sm leading-relaxed text-muted">{{ $item['answer'] }}</p>
                                 </details>
                             @endforeach
                         </div>
@@ -55,7 +55,7 @@
                 <section class="mt-6" aria-labelledby="about-univers">
                     <div class="flex items-baseline justify-between gap-3">
                         <h2 id="about-univers" class="font-serif text-xl text-ink sm:text-2xl">Nos six univers</h2>
-                        <a href="{{ route('shop.categories') }}" class="link-emerald text-xs">Tous les rayons</a>
+                        <a href="{{ route('shop.categories') }}" class="link-emerald inline-flex min-h-[44px] items-center text-xs">Tous les rayons</a>
                     </div>
                     <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
                         @foreach ($categories as $category)
@@ -77,7 +77,7 @@
                                 @endif
                                 <span class="min-w-0 flex-1">
                                     <span class="block truncate font-serif text-base text-ink group-hover:text-emerald-brand">{{ $category->name }}</span>
-                                    <span class="block text-[11px] text-muted">
+                                    <span class="block text-xs text-muted">
                                         {{ $category->products_count }} produit{{ $category->products_count > 1 ? 's' : '' }}
                                     </span>
                                 </span>
@@ -136,7 +136,7 @@
                 <p class="text-sm text-emerald-deep">
                     Une question à propos de cette page ?
                 </p>
-                <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" size="sm">
+                <x-ui.button href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="w-full sm:w-auto">
                     <x-icon name="whatsapp" class="h-4 w-4" />
                     Écrire sur WhatsApp
                 </x-ui.button>
@@ -148,7 +148,7 @@
                 @foreach (['mentions-legales' => 'Mentions légales', 'cgv' => 'CGV', 'politique-confidentialite' => 'Confidentialité', 'retours-remboursements' => 'Retours et remboursements'] as $slug => $label)
                     <a
                         href="{{ route('pages.show', $slug) }}"
-                        class="rounded-full border px-3 py-1.5 font-semibold {{ $page->slug === $slug ? 'border-emerald-brand bg-emerald-brand text-white' : 'border-line bg-white text-muted hover:border-emerald-brand hover:text-emerald-brand' }}"
+                        class="inline-flex min-h-[44px] items-center rounded-full border px-3 py-1.5 font-semibold {{ $page->slug === $slug ? 'border-emerald-brand bg-emerald-brand text-white' : 'border-line bg-white text-muted hover:border-emerald-brand hover:text-emerald-brand' }}"
                     >
                         {{ $label }}
                     </a>

@@ -36,18 +36,18 @@
                 <form method="GET" action="{{ route('shop.index') }}" class="mt-2 flex gap-2">
                     <label for="not-found-search" class="sr-only">Rechercher un produit</label>
                     <input id="not-found-search" type="search" name="q" class="form-input h-11 min-w-0 flex-1 py-0" placeholder="Nom du produit…">
-                    <x-ui.button type="submit" size="sm">
+                    <x-ui.button type="submit" class="h-11">
                         <x-icon name="search" class="h-4 w-4" />
                         Chercher
                     </x-ui.button>
                 </form>
             </div>
 
-            <p class="mt-5 mb-8 text-xs text-muted">
+            <p class="mt-5 mb-8 flex flex-wrap items-center justify-center gap-x-1 text-xs text-muted">
                 Besoin d'aide ?
-                <a href="{{ route('contact') }}" class="link-emerald">Contactez-nous</a>
+                <a href="{{ route('contact') }}" class="link-emerald inline-flex min-h-[44px] items-center">Contactez-nous</a>
                 ou
-                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="link-emerald">écrivez-nous sur WhatsApp</a>.
+                <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" class="link-emerald inline-flex min-h-[44px] items-center">écrivez-nous sur WhatsApp</a>.
             </p>
         </div>
     </div>

@@ -13,7 +13,7 @@
 
 <div>
     <label for="field-zone_id" class="form-label">Zone de livraison (facultatif)</label>
-    <select id="field-zone_id" name="zone_id" class="form-input h-11 py-0 text-sm">
+    <select id="field-zone_id" name="zone_id" class="form-input h-11 py-0 text-base sm:text-sm">
         <option value="">Choisir une zone…</option>
         @foreach ($zones as $zone)
             <option value="{{ $zone->id }}" @selected((int) old('zone_id', $address?->zone_id) === $zone->id)>

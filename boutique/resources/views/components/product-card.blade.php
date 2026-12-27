@@ -2,7 +2,6 @@
 
 @php
     $image = $product->images->first();
-    $imageUrl = $image?->url();
     $discount = $product->discountPercent();
 
     // Alerte stock faible (seuil des réglages, mis en cache : aucun coût supplémentaire).
@@ -23,9 +22,14 @@
 
 <article {{ $attributes->merge(['class' => 'group relative flex flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_2px_10px_rgba(30,42,38,0.05)] transition duration-300 motion-safe:hover:-translate-y-1 hover:border-emerald-brand/40 hover:shadow-soft motion-reduce:transition-none']) }}>
     <div class="relative aspect-[4/3] overflow-hidden {{ $pastelClass }}">
-        @if ($imageUrl)
+        @if ($image)
+            @php $srcset = $image->srcset(); @endphp
             <img
-                src="{{ $imageUrl }}"
+                src="{{ $image->thumbUrl() }}"
+                @if ($srcset)
+                    srcset="{{ $srcset }}"
+                    sizes="(min-width: 1024px) 280px, (min-width: 640px) 45vw, 50vw"
+                @endif
                 alt="{{ $product->name }}"
                 width="800"
                 height="600"
@@ -36,24 +40,24 @@
         @else
             <div class="flex h-full w-full flex-col items-center justify-center gap-1.5 text-[#a79f8b]" aria-hidden="true">
                 <x-icon name="box" class="h-7 w-7" />
-                <span class="text-[10px] font-semibold tracking-[1.5px] uppercase">Photo à venir</span>
+                <span class="text-xs font-semibold tracking-[1.5px] uppercase">Photo à venir</span>
             </div>
         @endif
 
-        <div class="absolute top-2.5 left-2.5 flex flex-wrap gap-1.5">
+        {{-- Badges regroupés en haut à gauche : « Nouveau », remise et stock faible ne se chevauchent jamais. --}}
+        <div class="absolute top-2.5 right-2.5 left-2.5 flex flex-wrap gap-1.5">
             @if ($product->is_new)
-                <span class="rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm">Nouveau</span>
+                <span class="rounded-full bg-gold px-2.5 py-1 text-xs font-bold tracking-wide whitespace-nowrap text-[#2b2408] uppercase shadow-sm">Nouveau</span>
             @endif
             @if ($discount)
-                <span class="rounded-full bg-[#a4462f] px-2.5 py-1 text-[10px] font-bold tracking-wide text-white shadow-sm">-{{ $discount }} %</span>
+                <span class="rounded-full bg-[#a4462f] px-2.5 py-1 text-xs font-bold tracking-wide whitespace-nowrap text-white shadow-sm">-{{ $discount }} %</span>
+            @endif
+            @if ($lowStock)
+                <span class="rounded-full bg-gold px-2.5 py-1 text-xs font-bold tracking-wide whitespace-nowrap text-[#2b2408] uppercase shadow-sm">
+                    Plus que {{ $product->stock }}
+                </span>
             @endif
         </div>
-
-        @if ($lowStock)
-            <span class="absolute top-2.5 right-2.5 rounded-full bg-gold px-2.5 py-1 text-[10px] font-bold tracking-wide text-white uppercase shadow-sm">
-                Plus que {{ $product->stock }}
-            </span>
-        @endif
 
         {{-- Ajout rapide : bouton « + » rond, posé sur l'image (accessible dès le mobile). --}}
         @if ($quickAdd)
@@ -73,7 +77,7 @@
     </div>
 
     <div class="flex flex-1 flex-col p-3.5 sm:p-4">
-        <p class="text-[10px] font-bold tracking-[1.2px] text-gold uppercase">{{ $product->category->name }}</p>
+        <p class="text-xs font-bold tracking-[1.2px] text-[#7a6114] uppercase">{{ $product->category->name }}</p>
 
         <h3 class="mt-1 text-sm leading-snug font-semibold text-ink sm:text-[15px]">
             @if ($href)
@@ -90,6 +94,5 @@
             @endif
         </div>
 
-        <p class="mt-0.5 text-[11px] text-muted">Unité : {{ $product->unit }}</p>
     </div>
 </article>

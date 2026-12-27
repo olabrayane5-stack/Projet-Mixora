@@ -26,7 +26,7 @@
         <div class="mt-3 flex items-center gap-3">
             <a
                 href="{{ route('checkout.index') }}"
-                class="inline-flex h-10 w-10 flex-none items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream"
+                class="inline-flex h-11 w-11 flex-none items-center justify-center rounded-[9px] border border-line bg-white text-ink hover:bg-cream"
                 aria-label="Retour aux informations"
             >
                 <x-icon name="arrow-left" class="h-4 w-4" />
@@ -103,7 +103,7 @@
                 <section class="rounded-card border border-line bg-white p-4 sm:p-5" aria-labelledby="checkout-customer-title">
                     <div class="flex items-center justify-between gap-3">
                         <h2 id="checkout-customer-title" class="font-serif text-lg text-ink">Vos informations</h2>
-                        <a href="{{ route('checkout.index') }}" class="link-emerald inline-flex items-center gap-1.5 text-xs">
+                        <a href="{{ route('checkout.index') }}" class="link-emerald inline-flex min-h-[44px] items-center gap-1.5 text-xs">
                             <x-icon name="edit" class="h-3.5 w-3.5" />
                             Modifier
                         </a>
@@ -111,26 +111,26 @@
 
                     <dl class="mt-3 grid gap-x-4 gap-y-2.5 text-sm sm:grid-cols-2">
                         <div>
-                            <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Nom complet</dt>
+                            <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Nom complet</dt>
                             <dd class="text-ink">{{ $checkout['name'] }}</dd>
                         </div>
                         <div>
-                            <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Téléphone / WhatsApp</dt>
+                            <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Téléphone / WhatsApp</dt>
                             <dd class="text-ink">{{ \App\Support\Format::phoneDisplay($checkout['phone']) }}</dd>
                         </div>
                         @if (! empty($checkout['email']))
                             <div>
-                                <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Email</dt>
+                                <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Email</dt>
                                 <dd class="break-all text-ink">{{ $checkout['email'] }}</dd>
                             </div>
                         @endif
                         <div>
-                            <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Mode de réception</dt>
+                            <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Mode de réception</dt>
                             <dd class="text-ink">{{ $modeLabel }}</dd>
                         </div>
                         @if (! $isPickup)
                             <div class="sm:col-span-2">
-                                <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Adresse</dt>
+                                <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Adresse</dt>
                                 <dd class="text-ink">{{ $checkout['address'] }}</dd>
                                 @if (! empty($checkout['landmark']))
                                     <dd class="text-xs text-muted">Repère : {{ $checkout['landmark'] }}</dd>
@@ -138,14 +138,14 @@
                             </div>
                         @else
                             <div class="sm:col-span-2">
-                                <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Retrait</dt>
+                                <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Retrait</dt>
                                 <dd class="text-ink">{{ $store['name'] }}, {{ $store['address'] }}</dd>
                                 <dd class="text-xs text-muted">Ouvert {{ $store['hours'] }} — retrait gratuit.</dd>
                             </div>
                         @endif
                         @if (! empty($checkout['notes']))
                             <div class="sm:col-span-2">
-                                <dt class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Notes pour le livreur</dt>
+                                <dt class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Notes pour le livreur</dt>
                                 <dd class="text-ink">{{ $checkout['notes'] }}</dd>
                             </div>
                         @endif
@@ -177,7 +177,7 @@
                         Retour aux informations
                     </x-ui.button>
 
-                    <p class="mt-3 text-center text-[11px] text-muted">
+                    <p class="mt-3 text-center text-xs text-muted">
                         En validant, vous pourrez confirmer votre commande avec le magasin sur WhatsApp.
                     </p>
                 </div>

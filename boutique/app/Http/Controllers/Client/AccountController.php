@@ -37,16 +37,14 @@ class AccountController extends Controller
     }
 
     /**
-     * Détail d'une commande de la cliente (propriétaire du compte ou même email).
+     * Détail d'une commande de la cliente : uniquement les commandes rattachées
+     * à son compte (le même email seul ne suffit pas, voir attachGuestOrders).
      */
     public function order(Request $request, Order $order): View
     {
         $user = $request->user();
 
-        $owns = $order->user_id === $user->id
-            || ($order->email !== null && mb_strtolower($order->email) === mb_strtolower((string) $user->email));
-
-        abort_unless($owns, 404);
+        abort_unless($order->user_id !== null && $order->user_id === $user->id, 404);
 
         $order->load(['items', 'zone', 'statusHistories']);
 

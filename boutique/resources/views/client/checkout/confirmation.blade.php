@@ -16,16 +16,16 @@
             <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e2f3ec] text-emerald-brand">
                 <x-icon name="check" class="h-8 w-8" />
             </div>
-            <p class="mt-3 text-[11px] font-bold tracking-[1.5px] text-gold uppercase">Confirmation</p>
+            <p class="mt-3 text-xs font-bold tracking-[1.5px] text-[#7a6114] uppercase">Confirmation</p>
             <h1 class="mt-1 font-serif text-2xl text-ink sm:text-3xl">Merci {{ $firstName }} ! Commande enregistrée</h1>
             <p class="mt-1 text-sm text-muted">Nous vous contactons sur WhatsApp pour confirmer le paiement.</p>
         </div>
 
         {{-- Référence de suivi --}}
         <div class="mt-5 rounded-card border border-line bg-white p-4 text-center sm:p-5">
-            <p class="text-[11px] font-bold tracking-[1.2px] text-muted uppercase">Référence</p>
+            <p class="text-xs font-bold tracking-[1.2px] text-muted uppercase">Référence</p>
             <p class="mt-1 font-serif text-xl font-bold text-emerald-brand">{{ $order->reference }}</p>
-            <p class="text-[11px] text-muted">Gardez cette référence pour le suivi.</p>
+            <p class="text-xs text-muted">Gardez cette référence pour le suivi.</p>
         </div>
 
         {{-- Récapitulatif --}}
@@ -70,7 +70,7 @@
         </div>
 
         <p class="mt-3 text-center text-xs">
-            <a href="{{ $receiptUrl }}" class="link-emerald inline-flex items-center gap-1.5">
+            <a href="{{ $receiptUrl }}" class="link-emerald inline-flex min-h-[44px] items-center justify-center gap-1.5">
                 <x-icon name="box" class="h-3.5 w-3.5" />
                 Télécharger le reçu (PDF)
             </a>

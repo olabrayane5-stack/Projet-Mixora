@@ -3,7 +3,7 @@
 @php
     $variants = [
         'primary' => 'bg-emerald-brand text-white hover:bg-emerald-deep',
-        'gold' => 'bg-gold text-white hover:bg-[#b18f20]',
+        'gold' => 'bg-gold text-[#2b2408] hover:bg-[#b18f20]',
         'outline' => 'border border-emerald-brand text-emerald-brand bg-white hover:bg-[#e2f3ec]',
         'whatsapp' => 'bg-[#e2f3ec] text-emerald-brand hover:bg-[#d2eade]',
         'ghost' => 'border border-line text-ink bg-white hover:bg-cream',
@@ -13,7 +13,7 @@
     ];
 
     $sizes = [
-        'sm' => 'px-3 py-1.5 text-xs min-h-[36px]',
+        'sm' => 'px-3 py-1.5 text-xs min-h-[44px] sm:min-h-[36px]',
         'md' => 'px-4 py-2.5 text-sm min-h-[44px]',
         'lg' => 'px-5 py-3 text-[15px] min-h-[48px]',
     ];

@@ -124,7 +124,7 @@ class AccountAreaTest extends TestCase
         $response->assertSee('Contacter le magasin');
     }
 
-    public function test_guest_order_with_same_email_is_visible_in_the_account(): void
+    public function test_guest_order_with_same_email_but_not_attached_is_not_visible_in_the_account(): void
     {
         $customer = $this->customer();
 
@@ -141,6 +141,14 @@ class AccountAreaTest extends TestCase
             'payment_status' => 'en_attente',
             'status' => 'nouvelle',
         ]);
+
+        // Commande invitée non rattachée : le même email ne suffit pas.
+        $this->actingAs($customer)
+            ->get(route('account.orders.show', $guestOrder))
+            ->assertNotFound();
+
+        // Une fois rattachée au compte (email + téléphone vérifiés), elle est visible.
+        $guestOrder->update(['user_id' => $customer->id]);
 
         $this->actingAs($customer)
             ->get(route('account.orders.show', $guestOrder))

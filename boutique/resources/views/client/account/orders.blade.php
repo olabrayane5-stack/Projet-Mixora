@@ -33,7 +33,7 @@
                     <li class="rounded-card border border-line bg-white p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <p class="font-semibold text-ink">{{ $order->reference }}</p>
-                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-[11px] font-bold {{ $order->status->badgeClass() }}">
+                            <span class="inline-flex rounded-full px-2.5 py-0.5 text-xs font-bold {{ $order->status->badgeClass() }}">
                                 {{ $order->status->label() }}
                             </span>
                         </div>
@@ -42,12 +42,12 @@
                             {{ $order->items_count }} article{{ $order->items_count > 1 ? 's' : '' }} ·
                             {{ $fcfa($order->total) }}
                         </p>
-                        <p class="mt-0.5 text-[11px] text-muted">
+                        <p class="mt-0.5 text-xs text-muted">
                             {{ $order->mode->label() }}@if ($order->zone) - {{ $order->zone->name }}@endif · {{ $order->payment_method->label() }}
                             ({{ $order->payment_status->label() }})
                         </p>
 
-                        <x-ui.button href="{{ route('account.orders.show', $order) }}" variant="outline" size="sm" class="mt-2">
+                        <x-ui.button href="{{ route('account.orders.show', $order) }}" variant="outline" size="sm" class="mt-2 h-11">
                             Voir le détail
                             <x-icon name="chevron-right" class="h-3.5 w-3.5" />
                         </x-ui.button>

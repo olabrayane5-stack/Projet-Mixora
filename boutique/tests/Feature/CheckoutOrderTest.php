@@ -10,6 +10,7 @@ use App\Mail\NewOrderMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\StockMove;
 use App\Models\User;
 use App\Models\Zone;
 use App\Support\Cart;
@@ -128,7 +129,7 @@ class CheckoutOrderTest extends TestCase
         $this->assertSame($cremeStock - 1, $creme->refresh()->stock);
         $this->assertSame($savonStock - 1, $savon->refresh()->stock);
         $this->assertDatabaseCount('stock_moves', 2);
-        $move = \App\Models\StockMove::query()->where('product_id', $creme->id)->sole();
+        $move = StockMove::query()->where('product_id', $creme->id)->sole();
         $this->assertSame(-1, $move->qty);
         $this->assertSame(StockMoveType::SortieCommande, $move->type);
         $this->assertSame($order->id, $move->ref_order_id);
@@ -319,6 +320,20 @@ class CheckoutOrderTest extends TestCase
 
         $this->assertDatabaseCount('orders', 1);
         $this->assertCount(1, Mail::sent(NewOrderMail::class));
+    }
+
+    public function test_order_is_confirmed_even_if_email_transport_fails(): void
+    {
+        Mail::shouldReceive('to')->andThrow(new \RuntimeException('SMTP indisponible'));
+
+        $this->withSession($this->checkoutSession())
+            ->post(route('checkout.confirm'), ['payment_method' => 'mtn_momo'])
+            ->assertRedirect(route('checkout.confirmation'))
+            ->assertSessionHas('success')
+            ->assertSessionHas('warning', 'Votre commande est bien enregistrée, mais l\'email de confirmation n\'a pas pu être envoyé : notez précieusement votre référence.');
+
+        $this->assertDatabaseCount('orders', 1);
+        $this->assertSame([], Cart::raw());
     }
 
     public function test_logged_in_customer_is_attached_to_the_order(): void

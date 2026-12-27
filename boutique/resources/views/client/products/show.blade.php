@@ -12,6 +12,17 @@
         $plainDescription !== '' ? $plainDescription : $product->name.' disponible chez '.$store['name'].'.',
         155
     );
+
+    // Fond pastel doux derrière la photo, selon le rayon (même palette que les cartes produit).
+    $pastelByCategory = [
+        'beaute' => 'bg-[#f9e8e4]',
+        'maison' => 'bg-[#e8f0e9]',
+        'cuisine' => 'bg-[#f6ecd9]',
+        'electro' => 'bg-[#e6edf5]',
+        'kids' => 'bg-[#fdeeda]',
+        'mode' => 'bg-[#f3e6ee]',
+    ];
+    $pastelClass = $pastelByCategory[$product->category?->slug] ?? 'bg-[#efe9da]';
 @endphp
 
 @section('title', $product->name.' — '.$product->category->name.' | '.$store['name'])
@@ -26,17 +37,17 @@
     <div class="mx-auto max-w-6xl px-4">
         {{-- Fil d'Ariane --}}
         <nav class="mt-4 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Fil d'Ariane">
-            <a href="{{ route('home') }}" class="hover:text-emerald-brand">Accueil</a>
+            <a href="{{ route('home') }}" class="-mx-1 inline-flex min-h-[44px] items-center px-1 hover:text-emerald-brand">Accueil</a>
             <x-icon name="chevron-right" class="h-3 w-3" />
-            <a href="{{ route('shop.category', $product->category) }}" class="hover:text-emerald-brand">{{ $product->category->name }}</a>
+            <a href="{{ route('shop.category', $product->category) }}" class="-mx-1 inline-flex min-h-[44px] items-center px-1 hover:text-emerald-brand">{{ $product->category->name }}</a>
             <x-icon name="chevron-right" class="h-3 w-3" />
             <span class="text-ink" aria-current="page">{{ $product->name }}</span>
         </nav>
 
         <div class="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-8">
-            {{-- Galerie photos (5 maximum) --}}
+            {{-- Galerie photos (5 maximum) : grande image sur fond pastel du rayon --}}
             <section aria-label="Photos du produit" x-data="{ active: 0 }">
-                <div class="relative aspect-square overflow-hidden rounded-card border border-line bg-gradient-to-br from-[#efe9da] to-cream">
+                <div class="relative aspect-square overflow-hidden rounded-t-[28px] rounded-b-[28px] border border-line {{ $pastelClass }} lg:rounded-[28px]">
                     @if ($images->isEmpty())
                         <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-[#a79f8b]" aria-hidden="true">
                             <x-icon name="box" class="h-12 w-12" />
@@ -44,12 +55,18 @@
                         </div>
                     @else
                         @foreach ($images as $index => $image)
+                            @php $srcset = $image->srcset(); @endphp
                             <img
-                                src="{{ $image->url() }}"
+                                src="{{ $image->thumbUrl(\App\Support\ImageUpload::MEDIUM_WIDTH) }}"
+                                @if ($srcset)
+                                    srcset="{{ $srcset }}"
+                                    sizes="(min-width: 1024px) 560px, 100vw"
+                                @endif
                                 alt="{{ $product->name }} — photo {{ $index + 1 }}"
                                 x-show="active === {{ $index }}"
                                 @if ($index > 0) x-cloak @endif
                                 loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
+                                decoding="async"
                                 class="absolute inset-0 h-full w-full object-cover"
                             >
                         @endforeach
@@ -57,10 +74,10 @@
 
                     <div class="absolute top-3 left-3 flex flex-wrap gap-1.5">
                         @if ($product->is_new)
-                            <span class="rounded-full bg-gold px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white uppercase">Nouveau</span>
+                            <span class="rounded-full bg-gold px-2.5 py-0.5 text-xs font-bold tracking-wide text-[#2b2408] uppercase">Nouveau</span>
                         @endif
                         @if ($discount)
-                            <span class="rounded-full bg-[#a4462f] px-2.5 py-0.5 text-[10px] font-bold tracking-wide text-white">-{{ $discount }} %</span>
+                            <span class="rounded-full bg-[#a4462f] px-2.5 py-0.5 text-xs font-bold tracking-wide text-white">-{{ $discount }} %</span>
                         @endif
                     </div>
                 </div>
@@ -76,7 +93,7 @@
                                 :aria-pressed="active === {{ $index }} ? 'true' : 'false'"
                                 aria-label="Afficher la photo {{ $index + 1 }}"
                             >
-                                <img src="{{ $image->url() }}" alt="" loading="lazy" class="h-full w-full object-cover">
+                                <img src="{{ $image->thumbUrl() }}" alt="" loading="lazy" decoding="async" class="h-full w-full object-cover">
                             </button>
                         @endforeach
                     </div>
@@ -87,7 +104,7 @@
             <section>
                 <a
                     href="{{ route('shop.category', $product->category) }}"
-                    class="text-[11px] font-bold tracking-[1.5px] text-gold uppercase hover:text-emerald-brand"
+                    class="inline-flex min-h-[44px] items-center text-xs font-bold tracking-[1.5px] text-[#7a6114] uppercase hover:text-emerald-brand"
                 >
                     {{ $store['name'] }} {{ $product->category->name }}
                 </a>
@@ -99,7 +116,7 @@
                     @if ($product->hasPromotion())
                         <p class="text-sm text-muted line-through" aria-label="Ancien prix">{{ $fcfa($product->old_price) }}</p>
                         @if ($discount)
-                            <span class="rounded-full bg-[#a4462f] px-2 py-0.5 text-[10px] font-bold text-white">-{{ $discount }} %</span>
+                            <span class="rounded-full bg-[#a4462f] px-2 py-0.5 text-xs font-bold text-white">-{{ $discount }} %</span>
                         @endif
                     @endif
                 </div>
@@ -109,12 +126,6 @@
                     </p>
                 @endif
                 <p class="mt-1 text-xs text-muted">Unité : {{ $product->unit }}</p>
-
-                {{-- Emplacement variantes (V2) --}}
-                <div class="mt-4 flex items-start gap-2 rounded-[10px] border border-dashed border-line bg-white/60 px-3 py-2 text-xs text-muted">
-                    <x-icon name="grid" class="mt-0.5 h-4 w-4 flex-none text-emerald-brand" />
-                    <span>Déclinaisons (contenance, taille, parfum…) : proposées prochainement.</span>
-                </div>
 
                 {{-- Quantité et ajout au panier --}}
                 <form
@@ -149,7 +160,7 @@
                                 max="{{ $product->stock }}"
                                 value="1"
                                 inputmode="numeric"
-                                class="h-11 w-12 border-x border-line bg-white text-center text-sm font-bold text-ink focus:outline-none"
+                                class="qty-input h-11 w-12 border-x border-line bg-white text-center text-base font-bold text-ink focus:outline-none sm:text-sm"
                             >
                             <button
                                 type="button"
@@ -179,7 +190,7 @@
                         <x-icon name="cart" class="h-4 w-4 flex-none" />
                         Ajouter au panier
                     </x-ui.button>
-                    <p class="mt-1.5 text-[11px] text-muted">Quantité maximale : {{ $product->stock }} (stock disponible).</p>
+                    <p class="mt-1.5 text-xs text-muted">Quantité maximale : {{ $product->stock }} (stock disponible).</p>
                 </form>
 
                 <x-ui.button href="{{ $productWhatsappUrl }}" target="_blank" rel="noopener" variant="whatsapp" size="lg" class="mt-2 w-full">
@@ -193,7 +204,7 @@
                         href="https://wa.me/?text={{ rawurlencode($product->name.' — '.route('product.show', $product)) }}"
                         target="_blank"
                         rel="noopener"
-                        class="inline-flex items-center gap-1.5 text-muted hover:text-emerald-brand"
+                        class="inline-flex min-h-[44px] items-center gap-1.5 text-muted hover:text-emerald-brand"
                     >
                         <x-icon name="whatsapp" class="h-3.5 w-3.5" />
                         Partager ce produit sur WhatsApp
@@ -212,6 +223,7 @@
                                 au Bénin.
                             @endif
                             <span class="block">Offerte dès {{ $fcfa($store['free_shipping_threshold']) }} d'achat.</span>
+                            <span class="block">Délai confirmé avec le magasin sur WhatsApp après la commande.</span>
                         </span>
                     </li>
                     <li class="flex items-start gap-2">
@@ -254,7 +266,7 @@
             <section class="mt-10">
                 <div class="flex flex-wrap items-baseline justify-between gap-3">
                     <h2 class="font-serif text-xl text-ink sm:text-2xl">Vous aimerez aussi</h2>
-                    <a href="{{ route('shop.category', $product->category) }}" class="link-emerald text-xs">
+                    <a href="{{ route('shop.category', $product->category) }}" class="link-emerald inline-flex min-h-[44px] items-center text-xs">
                         Tout le rayon {{ $product->category->name }}
                     </a>
                 </div>
@@ -293,5 +305,5 @@
             ],
         ], fn ($value) => $value !== null);
     @endphp
-    <script type="application/ld+json">{!! json_encode($productSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
+    <script type="application/ld+json">{!! json_encode($productSchema, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}</script>
 @endpush

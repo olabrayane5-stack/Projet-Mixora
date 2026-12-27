@@ -14,7 +14,7 @@
             $state = $number === $step ? 'current' : ($number < $step ? 'done' : 'todo');
         @endphp
         <li
-            class="flex-1 rounded-[8px] px-2 py-1.5 text-center text-[11px] font-semibold sm:text-xs {{ $state === 'current' ? 'bg-emerald-brand text-white' : ($state === 'done' ? 'bg-[#cfe6dd] text-emerald-deep' : 'bg-[#efece3] text-muted') }}"
+            class="flex-1 rounded-[8px] px-2 py-1.5 text-center text-xs font-semibold {{ $state === 'current' ? 'bg-emerald-brand text-white' : ($state === 'done' ? 'bg-[#cfe6dd] text-emerald-deep' : 'bg-[#efece3] text-muted') }}"
             @if ($state === 'current') aria-current="step" @endif
         >
             {{ $label }}

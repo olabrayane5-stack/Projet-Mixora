@@ -9,16 +9,17 @@ use App\Http\Controllers\Controller;
 use App\Mail\NewOrderMail;
 use App\Mail\OrderConfirmationMail;
 use App\Models\Order;
+use App\Models\Product;
 use App\Models\Zone;
 use App\Services\CreateOrder;
 use App\Support\Cart;
 use App\Support\Format;
+use App\Support\SafeMail;
 use App\Support\Store;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
@@ -286,17 +287,21 @@ class CheckoutController extends Controller
         Session::put(self::LAST_ORDER_KEY, $order->id);
 
         $store = Store::info();
-        Mail::to($store['email'])->send(new NewOrderMail($order));
 
-        if ($order->email) {
-            Mail::to($order->email)->send(new OrderConfirmationMail($order));
+        // Les emails ne doivent jamais remettre en cause une commande enregistrée.
+        SafeMail::send($store['email'], new NewOrderMail($order), 'nouvelle commande '.$order->reference);
+
+        $warnings = $result['adjustments'];
+
+        if ($order->email && ! SafeMail::send($order->email, new OrderConfirmationMail($order), 'confirmation de la commande '.$order->reference)) {
+            $warnings[] = 'Votre commande est bien enregistrée, mais l\'email de confirmation n\'a pas pu être envoyé : notez précieusement votre référence.';
         }
 
         $redirect = redirect()->route('checkout.confirmation')
             ->with('success', 'Votre commande '.$order->reference.' a été enregistrée.');
 
-        if ($result['adjustments'] !== []) {
-            $redirect->with('warning', implode(' ', $result['adjustments']));
+        if ($warnings !== []) {
+            $redirect->with('warning', implode(' ', $warnings));
         }
 
         return $redirect;
@@ -332,7 +337,7 @@ class CheckoutController extends Controller
     /**
      * Lignes du panier réellement commandables (produits visibles, rayon visible, en stock).
      *
-     * @return list<array{product: \App\Models\Product, quantity: int, requested_quantity: int, line_total: int, available: bool}>
+     * @return list<array{product: Product, quantity: int, requested_quantity: int, line_total: int, available: bool}>
      */
     private function payableLines(): array
     {
@@ -466,7 +471,7 @@ class CheckoutController extends Controller
     }
 
     /**
-     * @param  list<array{product: \App\Models\Product, quantity: int, line_total: int, available: bool}>  $lines
+     * @param  list<array{product: Product, quantity: int, line_total: int, available: bool}>  $lines
      * @return array{subtotal: int, item_count: int, delivery_fee: int, total: int, free_shipping: bool, threshold: int, remaining: int}
      */
     private function summary(array $lines, string $mode, ?Zone $zone): array
@@ -492,5 +497,4 @@ class CheckoutController extends Controller
             'remaining' => $threshold > 0 ? max(0, $threshold - $subtotal) : 0,
         ];
     }
-
 }
