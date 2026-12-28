@@ -192,24 +192,48 @@ class AdminOrderTest extends TestCase
         $this->assertSame(OrderStatus::Confirmee, $order->refresh()->status);
     }
 
-    public function test_delivering_an_unpaid_order_adds_a_warning(): void
+    public function test_unpaid_prepaid_order_cannot_be_delivered_until_payment_received(): void
     {
+        // Commande prépayée (MoMo) non encaissée : la livraison est bloquée.
         $order = $this->makeOrder(['status' => OrderStatus::Pret->value]);
 
         $this->actingAs($this->owner())
             ->post(route('admin.orders.status', $order), ['status' => 'livree'])
-            ->assertSessionHas('success')
-            ->assertSessionHas('warning');
+            ->assertSessionHas('error');
 
-        $this->assertSame(OrderStatus::Livree, $order->refresh()->status);
+        $this->assertSame(OrderStatus::Pret, $order->refresh()->status);
 
-        // Paiement reçu : plus d'avertissement.
-        $paid = $this->makeOrder(['reference' => 'CMD-20261223-0002', 'status' => OrderStatus::Pret->value, 'payment_status' => PaymentStatus::Recu->value]);
+        // Espèces à la livraison : la préparation et l'envoi restent possibles
+        // sans encaissement, mais pas le passage à « Livrée ».
+        $cashOnDelivery = $this->makeOrder([
+            'reference' => 'CMD-20261223-0002',
+            'status' => OrderStatus::Confirmee->value,
+            'payment_method' => 'cash_on_delivery',
+        ]);
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.status', $cashOnDelivery), ['status' => 'preparation'])
+            ->assertSessionHas('success');
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.status', $cashOnDelivery), ['status' => 'pret'])
+            ->assertSessionHas('success');
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.status', $cashOnDelivery), ['status' => 'livree'])
+            ->assertSessionHas('error');
+
+        $this->assertSame(OrderStatus::Pret, $cashOnDelivery->refresh()->status);
+
+        // Paiement reçu : passage à « Livrée » autorisé.
+        $paid = $this->makeOrder(['reference' => 'CMD-20261223-0003', 'status' => OrderStatus::Pret->value, 'payment_status' => PaymentStatus::Recu->value]);
 
         $this->actingAs($this->owner())
             ->post(route('admin.orders.status', $paid), ['status' => 'livree'])
             ->assertSessionHas('success')
-            ->assertSessionMissing('warning');
+            ->assertSessionMissing('error');
+
+        $this->assertSame(OrderStatus::Livree, $paid->refresh()->status);
     }
 
     public function test_cancelling_restores_stock_and_traces_it(): void

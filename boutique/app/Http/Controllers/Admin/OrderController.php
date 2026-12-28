@@ -83,13 +83,34 @@ class OrderController extends Controller
         $to = OrderStatus::from($validated['status']);
         $note = filled($validated['note'] ?? null) ? trim((string) $validated['note']) : null;
         $from = null;
+        $paymentBlocked = false;
 
         // Le statut est relu et la transition revérifiée sous verrou : deux
         // changements concurrents ne peuvent pas s'appliquer tous les deux.
-        $updated = DB::transaction(function () use ($order, $request, $to, $note, &$from): bool {
+        $updated = DB::transaction(function () use ($order, $request, $to, $note, &$from, &$paymentBlocked): bool {
             $locked = Order::query()->whereKey($order->getKey())->lockForUpdate()->first();
 
             if ($locked === null || ! $locked->status->canTransitionTo($to)) {
+                return false;
+            }
+
+            // Pratique e-commerce standard : une commande payée à distance
+            // (MoMo, Celtis, PayPal) n'est préparée/livrée qu'une fois le
+            // paiement marqué « Reçu ». Les moyens payés à la remise du colis
+            // (espèces à la livraison, paiement au retrait, vente au comptoir
+            // à retirer plus tard) peuvent avancer jusqu'à la remise, mais
+            // ne passent à « Livrée » qu'après encaissement.
+            $paidAtHandover = $locked->payment_method->requiresDelivery()
+                || $locked->payment_method->requiresPickup()
+                || $locked->channel === 'counter';
+
+            $blockedByPayment = $locked->payment_status !== PaymentStatus::Recu && ($paidAtHandover
+                ? $to === OrderStatus::Livree
+                : in_array($to, [OrderStatus::Preparation, OrderStatus::Pret, OrderStatus::Livree], true));
+
+            if ($blockedByPayment) {
+                $paymentBlocked = true;
+
                 return false;
             }
 
@@ -105,6 +126,12 @@ class OrderController extends Controller
             return true;
         });
 
+        if ($paymentBlocked) {
+            return back()->with('error', $to === OrderStatus::Livree && ($order->payment_method->requiresDelivery() || $order->payment_method->requiresPickup() || $order->channel === 'counter')
+                ? 'Paiement non reçu : encaissez-le à la remise du colis, marquez-le « Reçu », puis passez la commande à « Livrée / retirée ».'
+                : 'Paiement non reçu : vérifiez l\'argent sur le compte de la boutique (WhatsApp / MoMo), marquez-le « Reçu », puis seulement préparez ou livrez la commande.');
+        }
+
         if (! $updated || $from === null) {
             return back()->with('error', 'Ce changement de statut n\'est plus autorisé : rechargez la page.');
         }
@@ -112,14 +139,7 @@ class OrderController extends Controller
         $order->refresh();
         $this->sendStatusMail($order, $from, $to, $note);
 
-        $redirect = back()->with('success', 'Statut mis à jour : '.$to->label().'.');
-
-        // Garde-fou : on ne devrait pas remettre une commande sans avoir encaissé.
-        if ($to === OrderStatus::Livree && $order->payment_status === PaymentStatus::EnAttente) {
-            $redirect->with('warning', 'Attention : le paiement de cette commande est encore en attente. Encaissez-le puis marquez-le « Reçu ».');
-        }
-
-        return $redirect;
+        return back()->with('success', 'Statut mis à jour : '.$to->label().'.');
     }
 
     /**

@@ -38,7 +38,11 @@ réordonner, masquer un rayon ou changer son image. Un rayon qui contient des pr
 - **Ouvrir une commande** : articles, cliente, adresse, notes de la cliente, paiement, historique.
 - **Changer le statut** : Nouvelle → Confirmée → En préparation → Prête/en livraison → Livrée. La cliente reçoit
   un email si elle en a laissé un.
-- **Paiement** : marquez « Reçu » quand l'argent est arrivé (MtN MoMo, Celtis, espèces…), ou « Échoué ».
+- **Paiement d'abord** : marquez « Reçu » dès que l'argent est arrivé sur le numéro de la boutique
+  (MtN MoMo, Celtis…) ou sur WhatsApp, ou « Échoué ». Le système bloque la préparation et la livraison
+  tant que le paiement d'une commande à distance n'est pas « Reçu ». Exceptions : espèces à la livraison
+  et paiement au retrait se règlent à la remise du colis — la commande peut alors avancer jusqu'à
+  « Prête » / « En livraison », mais elle ne passe à « Livrée » qu'une fois le paiement marqué « Reçu ».
 - **Note interne** : visible uniquement par l'équipe.
 - **WhatsApp à la cliente** : ouvre WhatsApp avec un message prêt.
 - **Imprimer le reçu (PDF)** : reçu de la commande.

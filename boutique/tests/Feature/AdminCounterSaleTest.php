@@ -191,6 +191,17 @@ class AdminCounterSaleTest extends TestCase
             ->assertSee('Retrait en cours')
             ->assertSee('Awa Bio');
 
+        // Tant que le paiement au retrait n'est pas encaissé, la remise est bloquée.
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.status', $order), ['status' => 'livree', 'note' => 'Remis contre le reçu'])
+            ->assertSessionHas('error');
+
+        // La cliente règle au retrait : la vendeuse marque le paiement « Reçu »,
+        // puis seulement remet la marchandise (« Livrée / retirée »).
+        $this->actingAs($this->owner())
+            ->post(route('admin.orders.payment', $order), ['payment_status' => 'recu'])
+            ->assertSessionHas('success');
+
         $this->actingAs($this->owner())
             ->post(route('admin.orders.status', $order), ['status' => 'livree', 'note' => 'Remis contre le reçu'])
             ->assertSessionHas('success');
