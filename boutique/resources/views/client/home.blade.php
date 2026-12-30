@@ -284,20 +284,14 @@
             </section>
         @endif
 
-        {{-- Nouveautés --}}
-        <section id="nouveautes" class="mt-10 scroll-mt-24 sm:mt-12" data-reveal>
-            <div class="flex items-baseline justify-between gap-3">
-                <h2 class="font-serif text-xl text-ink sm:text-2xl">Nouveautés</h2>
-                <a href="{{ route('shop.index', ['tri' => 'nouveautes']) }}" class="link-emerald text-xs">Tout voir</a>
-            </div>
+        {{-- Nouveautés : section entière affichée seulement s'il y a des nouveautés --}}
+        @if ($newProducts->isNotEmpty())
+            <section id="nouveautes" class="mt-10 scroll-mt-24 sm:mt-12" data-reveal>
+                <div class="flex items-baseline justify-between gap-3">
+                    <h2 class="font-serif text-xl text-ink sm:text-2xl">Nouveautés</h2>
+                    <a href="{{ route('shop.index', ['tri' => 'nouveautes']) }}" class="link-emerald text-xs">Tout voir</a>
+                </div>
 
-            @if ($newProducts->isEmpty())
-                <x-ui.empty-state
-                    class="mt-3"
-                    icon="star"
-                    title="Aucune nouveauté pour le moment"
-                />
-            @else
                 <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                     {{-- Maquette 01 : sur l'accueil, la carte mène à la fiche produit (bouton « Ajouter » sur la boutique). --}}
                     @foreach ($newProducts as $product)
@@ -311,8 +305,8 @@
                         </div>
                     @endforeach
                 </div>
-            @endif
-        </section>
+            </section>
+        @endif
 
         {{-- Idées cadeaux à petit prix : masquée si aucun produit en stock sous 10 000 FCFA. --}}
         @if ($giftProducts->isNotEmpty())
