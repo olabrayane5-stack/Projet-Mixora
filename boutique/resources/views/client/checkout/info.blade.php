@@ -255,7 +255,7 @@
                             Livraison à {{ $store['address'] }} et dans tout le Bénin : les frais dépendent de votre zone et sont offerts dès {{ $fcfa($summary['threshold']) }} d'achat.
                         </p>
                         <p x-show="!isDelivery" @if ($mode !== \App\Enums\OrderMode::Pickup->value) x-cloak @endif>
-                            Retrait magasin : {{ $store['name'] }}, {{ $store['address'] }} — ouvert {{ $store['hours'] }}. Retrait gratuit, paiement possible en magasin.
+                            Retrait magasin : {{ $store['name'] }}, {{ $store['address'] }} — ouvert {{ $store['hours'] }}. Vous payez d'abord (sur WhatsApp ou en magasin), vous gardez votre reçu, puis vous venez le présenter au magasin pour prendre votre colis. Retrait gratuit.
                         </p>
                     </div>
                 </section>

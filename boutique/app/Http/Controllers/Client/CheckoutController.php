@@ -56,7 +56,8 @@ class CheckoutController extends Controller
         $mode = (string) old('mode', $checkout['mode']);
 
         if (! in_array($mode, [OrderMode::Delivery->value, OrderMode::Pickup->value], true)) {
-            $mode = OrderMode::Delivery->value;
+            // Retrait magasin par défaut : gratuit, sans frais ajoutés au total.
+            $mode = OrderMode::Pickup->value;
         }
 
         $zoneId = (int) old('zone_id', $checkout['zone_id'] ?? 0);
@@ -394,7 +395,7 @@ class CheckoutController extends Controller
             'name' => (string) ($user?->name ?? ''),
             'phone' => Format::normalizePhone($user?->phone) ?? '',
             'email' => $user?->email,
-            'mode' => OrderMode::Delivery->value,
+            'mode' => OrderMode::Pickup->value,
             'zone_id' => null,
             'address' => null,
             'landmark' => null,
