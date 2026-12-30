@@ -296,7 +296,6 @@
                     class="mt-3"
                     icon="star"
                     title="Aucune nouveauté pour le moment"
-                    text="Les nouveaux articles du magasin apparaîtront ici."
                 />
             @else
                 <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
