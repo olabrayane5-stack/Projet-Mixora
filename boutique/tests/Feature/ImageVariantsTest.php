@@ -23,7 +23,7 @@ class ImageVariantsTest extends TestCase
 
         $this->assertStringEndsWith('.webp', $path);
         $thumb = ImageUpload::variantPath($path, 480);
-        $medium = ImageUpload::variantPath($path, 960);
+        $medium = ImageUpload::variantPath($path, 1000);
 
         Storage::disk('public')->assertExists($path);
         Storage::disk('public')->assertExists($thumb);
@@ -33,7 +33,7 @@ class ImageVariantsTest extends TestCase
 
         $this->assertStringContainsString($thumb, $image->thumbUrl());
         $this->assertStringContainsString($thumb.' 480w', $image->srcset());
-        $this->assertStringContainsString($medium.' 960w', $image->srcset());
+        $this->assertStringContainsString($medium.' 1000w', $image->srcset());
         $this->assertStringContainsString($path.' 1200w', $image->srcset());
 
         ImageUpload::delete($path);
@@ -77,7 +77,7 @@ class ImageVariantsTest extends TestCase
 
         Storage::disk('public')->assertExists('products/ancienne.webp');
         Storage::disk('public')->assertExists('products/ancienne-480.webp');
-        Storage::disk('public')->assertExists('products/ancienne-960.webp');
+        Storage::disk('public')->assertExists('products/ancienne-1000.webp');
     }
 
     public function test_product_page_uses_thumbnail_and_srcset(): void
@@ -109,7 +109,7 @@ class ImageVariantsTest extends TestCase
 
         $response->assertOk();
         $response->assertSee('-480.webp 480w', false);
-        $response->assertSee('-960.webp 960w', false);
+        $response->assertSee('-1000.webp 1000w', false);
         $response->assertSee('sizes="(min-width: 1024px) 560px, 100vw"', false);
     }
 }

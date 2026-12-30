@@ -38,7 +38,7 @@
         <div class="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-8">
             {{-- Galerie photos (5 maximum) : grande image entière sur fond blanc --}}
             <section aria-label="Photos du produit" x-data="{ active: 0 }">
-                <div class="relative aspect-square overflow-hidden rounded-t-[28px] rounded-b-[28px] border border-line bg-white lg:rounded-[28px]">
+                <div class="relative flex aspect-square items-center justify-center overflow-hidden rounded-t-[28px] rounded-b-[28px] border border-line bg-white lg:rounded-[28px]">
                     @if ($images->isEmpty())
                         <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-[#a79f8b]" aria-hidden="true">
                             <x-icon name="box" class="h-12 w-12" />
@@ -58,7 +58,8 @@
                                 @if ($index > 0) x-cloak @endif
                                 loading="{{ $index === 0 ? 'eager' : 'lazy' }}"
                                 decoding="async"
-                                class="absolute inset-0 h-full w-full object-contain"
+                                style="max-width: min(100%, {{ $image->width() ?? 100000 }}px); max-height: min(100%, {{ $image->height() ?? 100000 }}px)"
+                                class="max-h-full w-auto max-w-full object-contain"
                             >
                         @endforeach
                     @endif

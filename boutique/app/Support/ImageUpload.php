@@ -9,22 +9,22 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Enregistre une image envoyée par l'admin en WebP compressé (qualité 82, largeur max 1600 px)
- * et génère des vignettes WebP (480 px pour les cartes et paniers, 960 px pour les fiches produit).
+ * Enregistre une image envoyée par l'admin en WebP compressé (qualité 85, largeur max 1600 px)
+ * et génère des vignettes WebP (480 px pour les cartes et paniers, 1000 px pour les fiches produit).
  * Si la conversion échoue (fichier illisible, GD sans WebP), le fichier original est conservé.
  */
 final class ImageUpload
 {
-    public const QUALITY = 82;
+    public const QUALITY = 85;
 
     public const MAX_WIDTH = 1600;
 
     public const THUMB_WIDTH = 480;
 
-    public const MEDIUM_WIDTH = 960;
+    public const MEDIUM_WIDTH = 1000;
 
     /**
-     * Largeurs des vignettes générées (fichiers « nom-480.webp », « nom-960.webp »).
+     * Largeurs des vignettes générées (fichiers « nom-480.webp », « nom-1000.webp »).
      *
      * @var list<int>
      */

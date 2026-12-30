@@ -11,7 +11,7 @@ class GenerateImageVariants extends Command
 {
     protected $signature = 'images:variants';
 
-    protected $description = 'Génère les vignettes WebP (480 et 960 px) manquantes pour les photos produits et rayons';
+    protected $description = 'Génère les vignettes WebP (480 et 1000 px) manquantes pour les photos produits et rayons';
 
     public function handle(): int
     {
