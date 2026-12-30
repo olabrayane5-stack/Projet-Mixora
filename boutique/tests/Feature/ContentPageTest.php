@@ -68,15 +68,17 @@ class ContentPageTest extends TestCase
             ->assertSee(route('pages.show', 'faq'), false);
     }
 
-    public function test_tracking_page_shows_help_content(): void
+    public function test_tracking_page_is_simple_form_with_discreet_help(): void
     {
         $this->get(route('orders.track'))
             ->assertOk()
-            ->assertSee('Où trouver ma référence ?')
-            ->assertSee('Comment suivre votre commande')
+            ->assertSee('Référence de commande')
             ->assertSee('CMD-AAAAMMJJ-XXXX')
             ->assertSee('Écrire sur WhatsApp')
-            ->assertSee(route('contact'), false);
+            ->assertSee(route('contact'), false)
+            ->assertDontSee('Où trouver ma référence ?')
+            ->assertDontSee('Comment suivre votre commande')
+            ->assertDontSee('Que veut dire chaque statut ?');
     }
 
     public function test_header_and_footer_link_to_the_contact_page(): void

@@ -161,17 +161,17 @@ class OrderTrackingTest extends TestCase
             ->assertSee('Annulée');
     }
 
-    public function test_tracking_page_explains_each_status(): void
+    public function test_tracking_page_does_not_list_status_explanations(): void
     {
         $this->get(route('orders.track'))
             ->assertOk()
-            ->assertSee('Que veut dire chaque statut ?')
-            ->assertSee('Votre commande est enregistrée ; le magasin la vérifie avant de la confirmer.')
-            ->assertSee("Commande prête : elle est en cours d'acheminement ou vous attend au magasin pour le retrait.")
-            ->assertSee('Commande annulée. Contactez le magasin sur WhatsApp pour toute question.');
+            ->assertSee('Référence de commande')
+            ->assertDontSee('Que veut dire chaque statut ?')
+            ->assertDontSee('Votre commande est enregistrée ; le magasin la vérifie avant de la confirmer.')
+            ->assertDontSee("Commande prête : elle est en cours d'acheminement ou vous attend au magasin pour le retrait.");
     }
 
-    public function test_found_order_shows_the_explanation_of_its_status(): void
+    public function test_found_order_shows_its_status_without_explanation_paragraph(): void
     {
         $order = $this->makeOrder(
             ['status' => OrderStatus::Preparation->value],
@@ -183,7 +183,8 @@ class OrderTrackingTest extends TestCase
             'phone' => $order->phone,
         ])
             ->assertOk()
-            ->assertSee('Vos articles sont en cours de préparation.');
+            ->assertSee('En préparation')
+            ->assertDontSee('Vos articles sont en cours de préparation.');
     }
 
     public function test_tracking_page_hides_whatsapp_help_when_number_is_missing(): void
