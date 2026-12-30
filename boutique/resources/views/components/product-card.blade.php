@@ -8,20 +8,11 @@
     $lowStockThreshold = (int) \App\Models\Setting::get('low_stock_threshold', 5);
     $lowStock = $product->stock > 0 && $product->stock <= $lowStockThreshold;
 
-    // Fond pastel doux derrière la photo, selon le rayon (repli crème MIXORA).
-    $pastelByCategory = [
-        'beaute' => 'bg-[#f9e8e4]',
-        'maison' => 'bg-[#e8f0e9]',
-        'cuisine' => 'bg-[#f6ecd9]',
-        'electro' => 'bg-[#e6edf5]',
-        'kids' => 'bg-[#fdeeda]',
-        'mode' => 'bg-[#f3e6ee]',
-    ];
-    $pastelClass = $pastelByCategory[$product->category?->slug] ?? 'bg-[#efe9da]';
+    // Fond blanc neutre derrière la photo (standard des grandes places de marché).
 @endphp
 
 <article {{ $attributes->merge(['class' => 'group relative flex h-full flex-col overflow-hidden rounded-[22px] border border-line bg-white shadow-[0_2px_10px_rgba(30,42,38,0.05)] transition duration-300 motion-safe:hover:-translate-y-1 hover:border-emerald-brand/40 hover:shadow-soft motion-reduce:transition-none']) }}>
-    <div class="relative aspect-[4/3] overflow-hidden {{ $pastelClass }}">
+    <div class="relative aspect-[4/3] overflow-hidden bg-white">
         @if ($image)
             @php $srcset = $image->srcset(); @endphp
             <img

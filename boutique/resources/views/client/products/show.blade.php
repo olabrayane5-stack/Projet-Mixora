@@ -13,16 +13,7 @@
         155
     );
 
-    // Fond pastel doux derrière la photo, selon le rayon (même palette que les cartes produit).
-    $pastelByCategory = [
-        'beaute' => 'bg-[#f9e8e4]',
-        'maison' => 'bg-[#e8f0e9]',
-        'cuisine' => 'bg-[#f6ecd9]',
-        'electro' => 'bg-[#e6edf5]',
-        'kids' => 'bg-[#fdeeda]',
-        'mode' => 'bg-[#f3e6ee]',
-    ];
-    $pastelClass = $pastelByCategory[$product->category?->slug] ?? 'bg-[#efe9da]';
+    // Fond blanc neutre derrière la photo (standard des grandes places de marché).
 @endphp
 
 @section('title', $product->name.' — '.$product->category->name.' | '.$store['name'])
@@ -45,9 +36,9 @@
         </nav>
 
         <div class="mt-4 grid gap-6 lg:grid-cols-2 lg:gap-8">
-            {{-- Galerie photos (5 maximum) : grande image sur fond pastel du rayon --}}
+            {{-- Galerie photos (5 maximum) : grande image entière sur fond blanc --}}
             <section aria-label="Photos du produit" x-data="{ active: 0 }">
-                <div class="relative aspect-square overflow-hidden rounded-t-[28px] rounded-b-[28px] border border-line {{ $pastelClass }} lg:rounded-[28px]">
+                <div class="relative aspect-square overflow-hidden rounded-t-[28px] rounded-b-[28px] border border-line bg-white lg:rounded-[28px]">
                     @if ($images->isEmpty())
                         <div class="flex h-full w-full flex-col items-center justify-center gap-2 text-[#a79f8b]" aria-hidden="true">
                             <x-icon name="box" class="h-12 w-12" />
