@@ -52,7 +52,7 @@
 
         {{-- Ajout rapide : bouton « + » rond, posé sur l'image (accessible dès le mobile). --}}
         @if ($quickAdd)
-            <form method="POST" action="{{ route('cart.add') }}" class="absolute right-2.5 bottom-2.5 z-10">
+            <form method="POST" action="{{ route('cart.add') }}" class="absolute right-2.5 bottom-2.5 z-10" data-quick-add>
                 @csrf
                 <input type="hidden" name="product_id" value="{{ $product->id }}">
                 <input type="hidden" name="quantity" value="1">

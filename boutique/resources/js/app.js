@@ -12,7 +12,7 @@ window.Alpine = Alpine;
  * La validation serveur reste la référence (les règles miroir sont dans CheckoutController@storeInfo).
  */
 Alpine.data('checkoutForm', (config) => ({
-    mode: config.mode ?? 'delivery',
+    mode: config.mode ?? 'pickup',
     zoneId: config.zoneId ? String(config.zoneId) : '',
     zones: config.zones ?? [],
     threshold: Number(config.threshold ?? 0),
@@ -266,5 +266,96 @@ if (document.readyState === 'loading') {
 } else {
     initReveal();
 }
+
+/**
+ * Ajout rapide au panier sans rechargement (bouton « + » des cartes et
+ * bouton de la fiche) : requête silencieuse, compteur et confirmation
+ * mis à jour sur place, comme sur les grandes boutiques. Sans JavaScript
+ * (ou en cas d'échec réseau), le formulaire classique reste utilisé.
+ */
+function showQuickAddToast(message, type = 'success') {
+    const styles = {
+        success: ['#0F6B5C', '#e2f3ec'],
+        warning: ['#8a6d1d', '#fdf3d3'],
+        error: ['#a4462f', '#f6e7e4'],
+        info: ['#2f5d8a', '#e3ecf6'],
+    };
+    const [color, bg] = styles[type] ?? styles.success;
+    const toast = document.createElement('div');
+    toast.setAttribute('role', type === 'error' ? 'alert' : 'status');
+    toast.style.cssText = `position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:80;max-width:min(92vw,420px);background:${bg};color:${color};border:1px solid ${color};border-radius:12px;padding:10px 16px;font-size:14px;font-weight:600;box-shadow:0 10px 30px rgba(15,60,50,.15);text-align:center;`;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    window.setTimeout(() => toast.remove(), 4500);
+}
+
+function updateCartBadges(data) {
+    const count = Number(data.cartCount ?? 0);
+
+    document.querySelectorAll('[data-cart-count]').forEach((badge) => {
+        badge.textContent = count;
+        badge.style.display = count > 0 ? '' : 'none';
+    });
+
+    document.querySelectorAll('[data-cart-subtotal]').forEach((element) => {
+        element.textContent = data.cartSubtotal ?? '';
+    });
+
+    if (count <= 0) {
+        return;
+    }
+
+    document.querySelectorAll('a[href$="/panier"]').forEach((link) => {
+        if (link.querySelector('[data-cart-count]')) {
+            return;
+        }
+
+        const badge = document.createElement('span');
+        badge.dataset.cartCount = '';
+        badge.className = 'absolute -top-1.5 -right-2.5 min-w-[18px] rounded-full bg-gold px-1.5 text-center text-xs leading-[18px] font-bold text-[#2b2408]';
+        badge.textContent = count;
+        (link.querySelector('span.relative') ?? link).appendChild(badge);
+    });
+}
+
+document.addEventListener('submit', async (event) => {
+    const form = event.target.closest?.('form[data-quick-add]');
+
+    if (!form) {
+        return;
+    }
+
+    event.preventDefault();
+    const button = form.querySelector('button[type="submit"]');
+
+    if (button) {
+        button.disabled = true;
+    }
+
+    try {
+        const response = await fetch(form.action, {
+            method: 'POST',
+            body: new FormData(form),
+            headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin',
+        });
+        const data = await response.json().catch(() => null);
+
+        if (!response.ok || !data) {
+            form.submit();
+
+            return;
+        }
+
+        updateCartBadges(data);
+        showQuickAddToast(data.message || 'Ajouté au panier.', data.type || 'success');
+    } catch {
+        form.submit();
+    } finally {
+        if (button) {
+            button.disabled = false;
+        }
+    }
+});
 
 Alpine.start();

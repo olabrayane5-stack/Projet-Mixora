@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Product;
 use App\Models\Zone;
 use App\Support\Cart;
+use App\Support\Format;
 use App\Support\Store;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 
@@ -79,7 +81,7 @@ class CartController extends Controller
     /**
      * Ajoute un produit au panier (session).
      */
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request): RedirectResponse|JsonResponse
     {
         $validated = $request->validate([
             'product_id' => ['required', 'integer'],
@@ -98,27 +100,29 @@ class CartController extends Controller
         }
 
         if ($product->isOutOfStock()) {
-            return back()->with('error', '« '.$product->name.' » est momentanément épuisé.');
+            return $this->respondQuickAdd($request, 'error', '« '.$product->name.' » est momentanément épuisé.');
         }
 
         $requested = (int) ($validated['quantity'] ?? 1);
         $added = Cart::add($product, $requested);
 
         if ($added === 0) {
-            return back()->with(
+            return $this->respondQuickAdd(
+                $request,
                 'warning',
                 'Vous avez déjà tout le stock disponible de « '.$product->name.' » dans votre panier ('.$product->stock.' maximum).'
             );
         }
 
         if ($added < $requested) {
-            return back()->with(
+            return $this->respondQuickAdd(
+                $request,
                 'warning',
                 'Quantité ajustée : '.$added.' '.($added > 1 ? 'unités ajoutées' : 'unité ajoutée').' pour « '.$product->name.' » (stock limité à '.$product->stock.').'
             );
         }
 
-        return back()->with('success', '« '.$product->name.' » a été ajouté à votre panier.');
+        return $this->respondQuickAdd($request, 'success', '« '.$product->name.' » a été ajouté à votre panier.');
     }
 
     /**
@@ -236,6 +240,25 @@ class CartController extends Controller
         }
 
         return redirect()->route('cart.index')->with('success', '« '.$product->name.' » a été remis dans votre panier.');
+    }
+
+    /**
+     * Réponse de l'ajout rapide : JSON pour l'appel JavaScript sans
+     * rechargement (bouton « + » des cartes et de la fiche), redirection
+     * classique sinon (sans JavaScript).
+     */
+    private function respondQuickAdd(Request $request, string $type, string $message): RedirectResponse|JsonResponse
+    {
+        if ($request->expectsJson()) {
+            return response()->json([
+                'type' => $type,
+                'message' => $message,
+                'cartCount' => Cart::count(),
+                'cartSubtotal' => Format::fcfa(Cart::subtotal()),
+            ]);
+        }
+
+        return back()->with($type, $message);
     }
 
     private function findVisibleProduct(int $id): ?Product

@@ -41,6 +41,25 @@ class CartTest extends TestCase
         $this->assertSame(24000, Cart::subtotal());
     }
 
+    public function test_quick_add_via_json_adds_without_redirect(): void
+    {
+        $product = Product::query()->where('slug', 'creme-eclat-visage')->firstOrFail();
+
+        $this->postJson(route('cart.add'), [
+            'product_id' => $product->id,
+            'quantity' => 1,
+        ])
+            ->assertOk()
+            ->assertJson([
+                'type' => 'success',
+                'message' => '« Crème éclat visage » a été ajouté à votre panier.',
+                'cartCount' => 1,
+                'cartSubtotal' => '12 000 FCFA',
+            ]);
+
+        $this->assertSame([$product->id => 1], session(Cart::SESSION_KEY));
+    }
+
     public function test_cart_count_is_shown_in_the_header(): void
     {
         $product = Product::query()->where('slug', 'creme-eclat-visage')->firstOrFail();

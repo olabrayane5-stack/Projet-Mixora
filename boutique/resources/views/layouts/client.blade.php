@@ -142,7 +142,7 @@
                     <x-icon name="cart" class="h-4 w-4" />
                     <span class="hidden sm:inline">Panier</span>
                     @if ($cartCount > 0)
-                        <span class="absolute -top-1.5 -right-1.5 min-w-[18px] rounded-full bg-gold px-1.5 text-center text-xs leading-[18px] font-bold text-[#2b2408]">{{ $cartCount }}</span>
+                        <span data-cart-count class="absolute -top-1.5 -right-1.5 min-w-[18px] rounded-full bg-gold px-1.5 text-center text-xs leading-[18px] font-bold text-[#2b2408]">{{ $cartCount }}</span>
                     @endif
                 </a>
             </div>
@@ -285,11 +285,11 @@
                     <span class="inline-flex min-w-0 items-center gap-2.5">
                         <span class="relative flex-none">
                             <x-icon name="cart" class="h-5 w-5" />
-                            <span class="absolute -top-2 -right-2.5 min-w-[18px] rounded-full bg-gold px-1 text-center text-xs leading-[18px] font-bold text-[#2b2408]">{{ $cartCount }}</span>
+                            <span data-cart-count class="absolute -top-2 -right-2.5 min-w-[18px] rounded-full bg-gold px-1 text-center text-xs leading-[18px] font-bold text-[#2b2408]">{{ $cartCount }}</span>
                         </span>
                         <span class="truncate text-sm font-semibold">Voir le panier</span>
                     </span>
-                    <span class="flex-none text-sm font-bold">{{ \App\Support\Format::fcfa($cartSubtotal) }}</span>
+                    <span data-cart-subtotal class="flex-none text-sm font-bold">{{ \App\Support\Format::fcfa($cartSubtotal) }}</span>
                 </a>
             </div>
         </div>
@@ -430,7 +430,7 @@
                 <span class="relative">
                     <x-icon :name="$link['icon']" class="h-5 w-5" />
                     @if ($link['label'] === 'Panier' && $cartCount > 0)
-                        <span class="absolute -top-1.5 -right-2.5 min-w-[16px] rounded-full bg-gold px-1 text-center text-xs leading-4 font-bold text-[#2b2408]">{{ $cartCount }}</span>
+                        <span data-cart-count class="absolute -top-1.5 -right-2.5 min-w-[16px] rounded-full bg-gold px-1 text-center text-xs leading-4 font-bold text-[#2b2408]">{{ $cartCount }}</span>
                     @endif
                 </span>
                 {{ $link['label'] }}

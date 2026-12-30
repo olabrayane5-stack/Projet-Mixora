@@ -123,6 +123,7 @@
                 <form
                     method="POST"
                     action="{{ route('cart.add') }}"
+                    data-quick-add
                     class="mt-4"
                     x-data="{ qty: 1, max: {{ max(1, (int) $product->stock) }} }"
                     x-on:submit="qty = Math.min(Math.max(1, parseInt(qty) || 1), max)"
