@@ -358,4 +358,83 @@ document.addEventListener('submit', async (event) => {
     }
 });
 
+/**
+ * « Voir plus de produits » de la boutique : la page suivante est chargée
+ * en arrière-plan et ses cartes sont ajoutées à la grille, sans rechargement
+ * (comme sur les grandes boutiques). Sans JavaScript, le bouton reste un
+ * lien classique vers la page suivante.
+ */
+document.addEventListener('click', async (event) => {
+    const button = event.target.closest?.('[data-load-more-button]');
+
+    if (!button) {
+        return;
+    }
+
+    const container = document.querySelector('[data-load-more]');
+    const grid = document.getElementById('product-grid');
+
+    if (!container || !grid) {
+        return;
+    }
+
+    event.preventDefault();
+    const originalHtml = button.innerHTML;
+    button.disabled = true;
+    button.textContent = 'Chargement…';
+
+    try {
+        const response = await fetch(button.href, {
+            headers: { Accept: 'text/html' },
+            credentials: 'same-origin',
+        });
+
+        if (!response.ok) {
+            throw new Error('Chargement impossible');
+        }
+
+        const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
+        const nextGrid = doc.getElementById('product-grid');
+        const nextButton = doc.querySelector('[data-load-more-button]');
+
+        if (!nextGrid) {
+            window.location.href = button.href;
+
+            return;
+        }
+
+        [...nextGrid.children].forEach((child) => grid.appendChild(document.importNode(child, true)));
+
+        const fetchedCount = doc.querySelector('[data-load-more-count]')?.textContent ?? '';
+        const total = fetchedCount.match(/sur\s+(\d+)/)?.[1];
+        const countElement = container.querySelector('[data-load-more-count]');
+
+        if (countElement && total) {
+            countElement.textContent = `${grid.querySelectorAll(':scope > article').length} sur ${total} produits`;
+        }
+
+        if (nextButton) {
+            button.href = nextButton.href;
+            window.history.pushState({}, '', nextButton.href);
+            button.innerHTML = originalHtml;
+        } else {
+            container.remove();
+
+            return;
+        }
+    } catch {
+        window.location.href = button.href;
+
+        return;
+    } finally {
+        if (document.body.contains(button)) {
+            button.disabled = false;
+
+            if (button.innerHTML === 'Chargement…') {
+                button.innerHTML = originalHtml;
+            }
+        }
+    }
+});
+
 Alpine.start();

@@ -308,6 +308,8 @@ class ShopTest extends TestCase
             && $products->count() === 20
             && $products->lastPage() === 2);
         $this->assertStringContainsString('tri=prix-asc', $page1->viewData('products')->url(2));
+        $page1->assertSee('Voir plus de produits');
+        $page1->assertSee('page=2', false);
 
         $page2 = $this->get(route('shop.index', ['tri' => 'prix-asc', 'page' => 2]));
         $page2->assertOk();

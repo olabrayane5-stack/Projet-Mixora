@@ -315,13 +315,21 @@
                 @endif
             </div>
         @else
-            <div class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            <div id="product-grid" class="mt-3 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
                 @foreach ($products as $product)
                     <x-product-card :product="$product" :href="route('product.show', $product)" />
                 @endforeach
             </div>
 
-            <x-ui.pagination :paginator="$products" class="mt-6" />
+            @if ($products->hasMorePages())
+                <div class="mt-8 text-center" data-load-more>
+                    <x-ui.button href="{{ $products->nextPageUrl() }}" variant="outline" size="lg" data-load-more-button class="w-full sm:w-auto">
+                        Voir plus de produits
+                        <x-icon name="chevron-right" class="h-4 w-4 flex-none" />
+                    </x-ui.button>
+                    <p class="mt-2 text-xs text-muted" data-load-more-count>{{ $products->count() }} sur {{ $products->total() }} produits</p>
+                </div>
+            @endif
         @endif
 
         {{-- Aide WhatsApp (masquée si aucun numéro n'est configuré) --}}
