@@ -25,7 +25,11 @@
 @endif
 
 @section('content')
-    <div class="mx-auto max-w-6xl px-4">
+    <div
+        class="mx-auto max-w-6xl px-4"
+        x-data="{ stickyAddVisible: false }"
+        x-init="const target = document.getElementById('product-add-btn'); if (target) { new IntersectionObserver(([entry]) => { stickyAddVisible = !entry.isIntersecting && entry.boundingClientRect.top < 0; }, { threshold: 0 }).observe(target); }"
+    >
         {{-- Fil d'Ariane --}}
         <nav class="mt-4 flex flex-wrap items-center gap-1.5 text-xs text-muted" aria-label="Fil d'Ariane">
             <a href="{{ route('home') }}" class="-mx-1 inline-flex min-h-[44px] items-center px-1 hover:text-emerald-brand">Accueil</a>
@@ -119,8 +123,22 @@
                 @endif
                 <p class="mt-1 text-xs text-muted">Unité : {{ $product->unit }}</p>
 
+                {{-- Disponibilité (avant les boutons d'achat) --}}
+                @if ($lowStock)
+                    <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#7a6114]">
+                        <x-icon name="clock" class="h-3.5 w-3.5" />
+                        Plus que {{ $product->stock }} en stock
+                    </p>
+                @else
+                    <p class="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-brand">
+                        <x-icon name="check" class="h-3.5 w-3.5" />
+                        En stock ({{ $product->stock }})
+                    </p>
+                @endif
+
                 {{-- Quantité et ajout au panier --}}
                 <form
+                    id="product-add-form"
                     method="POST"
                     action="{{ route('cart.add') }}"
                     data-quick-add
@@ -131,8 +149,8 @@
                     @csrf
                     <input type="hidden" name="product_id" value="{{ $product->id }}">
 
-                    {{-- Quantité à gauche, disponibilité à droite (maquette 03 - Fiche produit) --}}
-                    <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+                    {{-- Sélecteur de quantité (la disponibilité est affichée sous le prix) --}}
+                    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
                         <div class="flex flex-none items-center rounded-[10px] border border-line bg-white">
                             <button
                                 type="button"
@@ -166,23 +184,14 @@
                             </button>
                         </div>
 
-                        @if ($lowStock)
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#7a6114]">
-                                <x-icon name="clock" class="h-3.5 w-3.5" />
-                                Plus que {{ $product->stock }} en stock
-                            </span>
-                        @else
-                            <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-brand">
-                                <x-icon name="check" class="h-3.5 w-3.5" />
-                                En stock ({{ $product->stock }})
-                            </span>
-                        @endif
                     </div>
 
-                    <x-ui.button type="submit" size="lg" class="mt-3 w-full">
-                        <x-icon name="cart" class="h-4 w-4 flex-none" />
-                        Ajouter au panier
-                    </x-ui.button>
+                    <div id="product-add-btn">
+                            <x-ui.button type="submit" size="lg" class="mt-3 w-full">
+                            <x-icon name="cart" class="h-4 w-4 flex-none" />
+                            Ajouter au panier
+                        </x-ui.button>
+                    </div>
                     <p class="mt-1.5 text-xs text-muted">Quantité maximale : {{ $product->stock }} (stock disponible).</p>
                 </form>
 
@@ -203,6 +212,20 @@
                         Partager ce produit sur WhatsApp
                     </a>
                 </p>
+
+                {{-- Description : juste après les boutons d'achat, en paragraphes lisibles --}}
+                <section class="mt-6" aria-labelledby="product-description-title">
+                    <h2 id="product-description-title" class="font-serif text-lg text-ink">Description</h2>
+                    @if ($description !== '')
+                        <div class="mt-2 space-y-3 text-[15px] leading-relaxed text-ink">
+                            @foreach (array_values(array_filter(array_map('trim', preg_split('/\R\s*\R/', $description) ?: []))) as $paragraph)
+                                <p class="whitespace-pre-line">{{ $paragraph }}</p>
+                            @endforeach
+                        </div>
+                    @else
+                        <p class="mt-2 text-sm text-muted">Description à venir pour ce produit.</p>
+                    @endif
+                </section>
 
                 {{-- Réassurance : livraison, retrait, paiement (données réelles des réglages) --}}
                 <ul class="mt-5 space-y-2.5 rounded-card border border-line bg-white p-4 text-xs text-muted">
@@ -239,17 +262,26 @@
             </section>
         </div>
 
-        {{-- Description --}}
-        <section class="mt-8">
-            <h2 class="font-serif text-xl text-ink">Description</h2>
-            <div class="mt-2 rounded-card border border-line bg-white p-5 text-sm leading-relaxed text-ink">
-                @if ($description !== '')
-                    <p class="whitespace-pre-line">{{ $description }}</p>
-                @else
-                    <p class="text-muted">Description à venir pour ce produit.</p>
-                @endif
+        {{-- Barre d'achat fixe mobile : visible quand le bouton principal a défilé hors écran --}}
+        <div
+            x-cloak
+            x-show="stickyAddVisible"
+            x-transition.opacity.duration.200ms
+            class="fixed inset-x-0 z-30 px-4 md:hidden {{ $cartCount > 0 && $cartSubtotal > 0 ? 'bottom-[132px]' : 'bottom-[64px]' }}"
+        >
+            <div class="mx-auto flex max-w-xl items-center gap-3 rounded-full border border-line bg-white/95 p-2 pl-4 shadow-soft backdrop-blur">
+                <div class="min-w-0 flex-none">
+                    <p class="text-sm leading-tight font-bold whitespace-nowrap text-emerald-brand">{{ $fcfa($product->price) }}</p>
+                    @if ($product->hasPromotion())
+                        <p class="text-[11px] leading-tight text-muted line-through">{{ $fcfa($product->old_price) }}</p>
+                    @endif
+                </div>
+                <x-ui.button type="submit" form="product-add-form" size="lg" class="min-w-0 flex-1">
+                    <x-icon name="cart" class="h-4 w-4 flex-none" />
+                    Ajouter au panier
+                </x-ui.button>
             </div>
-        </section>
+        </div>
 
         {{-- Vus récemment (hors produit courant) --}}
         <x-recently-viewed :products="$recentProducts" class="mt-10" />
