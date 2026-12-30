@@ -288,7 +288,7 @@
                 Le rayon est reconnu par son nom ou son slug ; les produits dont le slug existe déjà sont ignorés.
             </p>
 
-            <form method="POST" action="{{ route('admin.products.import') }}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+            <form id="products-import" method="POST" action="{{ route('admin.products.import') }}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
                 @csrf
                 <input
                     type="file"
@@ -309,6 +309,45 @@
                 </div>
             </form>
             @error('file')
+                <p class="form-error">{{ $message }}</p>
+            @enderror
+            <label class="mt-3 inline-flex min-h-[44px] cursor-pointer items-center gap-2 text-xs font-semibold text-ink">
+                <input type="checkbox" name="update_existing" value="1" class="h-5 w-5 rounded border-line accent-emerald-brand" form="products-import">
+                Mettre à jour les produits existants (prix, stock, description) au lieu de les ignorer
+            </label>
+            <p class="text-xs text-muted">Astuce non-développeur : exportez le catalogue, modifiez prix et stocks dans un tableur (Excel), puis réimportez avec cette case cochée.</p>
+        </div>
+
+        {{-- Import de photos en masse : le nom du fichier rattache la photo au produit --}}
+        <div class="mt-4 rounded-card border border-line bg-white p-4 sm:p-5">
+            <h2 class="font-serif text-lg text-ink">Importer des photos en masse</h2>
+            <p class="mt-0.5 text-xs text-muted">
+                Téléchargez les photos depuis Internet, renommez chaque fichier avec le nom du produit
+                (par exemple <span class="font-semibold text-ink">savon-dove-barre-de-savon-creme-90-g.jpg</span>),
+                sélectionnez-les toutes ici : chaque photo sera rattachée automatiquement au produit qui porte ce nom.
+                Les visuels provisoires sont remplacés.
+            </p>
+
+            <form method="POST" action="{{ route('admin.products.photos.import') }}" enctype="multipart/form-data" class="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center">
+                @csrf
+                <input
+                    type="file"
+                    name="photos[]"
+                    accept="image/jpeg,image/png,image/webp"
+                    multiple
+                    required
+                    class="block min-h-[44px] w-full min-w-0 flex-1 text-xs text-muted file:mr-3 file:rounded-[9px] file:border file:border-line file:bg-white file:px-3 file:py-3.5 file:text-xs file:font-semibold file:text-ink hover:file:bg-cream"
+                    aria-label="Photos des produits"
+                >
+                <x-ui.button type="submit" size="sm" class="flex-none">
+                    <x-icon name="box" class="h-4 w-4" />
+                    Importer les photos
+                </x-ui.button>
+            </form>
+            @error('photos')
+                <p class="form-error">{{ $message }}</p>
+            @enderror
+            @error('photos.*')
                 <p class="form-error">{{ $message }}</p>
             @enderror
         </div>

@@ -253,12 +253,16 @@ class ProductController extends Controller
     }
 
     /**
-     * Import CSV : lignes valides créées, lignes en erreur listées.
+     * Import CSV : lignes valides créées (ou mises à jour si demandé), erreurs listées.
+     * Pensé pour les collaborateurs non développeurs : un tableur suffit,
+     * les produits existants peuvent recevoir prix, stock et description
+     * depuis le même fichier modèle.
      */
     public function import(Request $request): RedirectResponse
     {
-        $request->validate([
+        $validated = $request->validate([
             'file' => ['required', 'file', 'max:2048'],
+            'update_existing' => ['nullable', 'boolean'],
         ], [
             'file.required' => 'Choisissez un fichier CSV.',
             'file.file' => 'Le fichier n\'a pas pu être envoyé.',
@@ -274,8 +278,12 @@ class ProductController extends Controller
             ]);
         }
 
-        $result = $this->importCsv($file);
+        $result = $this->importCsv($file, (bool) ($validated['update_existing'] ?? false));
         $message = $result['created'].' produit'.($result['created'] > 1 ? 's ont' : ' a').' été importé'.($result['created'] > 1 ? 's' : '').'.';
+
+        if ($result['updated'] > 0) {
+            $message .= ' '.$result['updated'].' produit'.($result['updated'] > 1 ? 's ont' : ' a').' été mis à jour.';
+        }
 
         if ($result['skipped'] > 0) {
             $message .= ' '.$result['skipped'].' ligne'.($result['skipped'] > 1 ? 's' : '').' ignorée'.($result['skipped'] > 1 ? 's' : '').' (produit déjà existant).';
@@ -292,11 +300,72 @@ class ProductController extends Controller
     }
 
     /**
-     * Analyse le CSV et crée les produits valides.
-     *
-     * @return array{created: int, skipped: int, errors: list<string>}
+     * Import de photos en masse, pensé pour les collaborateurs : chaque
+     * fichier téléchargé sur le net et renommé avec le nom (slug) du
+     * produit est rattaché automatiquement à ce produit. Les visuels
+     * provisoires (SVG nommé avec le slug) sont remplacés.
      */
-    private function importCsv(UploadedFile $file): array
+    public function importPhotos(Request $request): RedirectResponse
+    {
+        $request->validate([
+            'photos' => ['required', 'array', 'min:1', 'max:50'],
+            'photos.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+        ], [
+            'photos.required' => 'Choisissez au moins une photo.',
+            'photos.max' => 'Vous pouvez importer 50 photos à la fois maximum.',
+            'photos.*.image' => 'Chaque fichier doit être une image.',
+            'photos.*.mimes' => 'Les photos doivent être au format JPG, PNG ou WebP.',
+            'photos.*.max' => 'Chaque photo ne doit pas dépasser 2 Mo.',
+        ]);
+
+        $matched = 0;
+        $unmatched = [];
+
+        foreach ($request->file('photos', []) as $file) {
+            $slug = Str::slug(pathinfo($file->getClientOriginalName(), PATHINFO_FILENAME));
+            $product = $slug !== ''
+                ? Product::query()->where('slug', $slug)->with('images')->first()
+                : null;
+
+            if ($product === null) {
+                $unmatched[] = $file->getClientOriginalName();
+                continue;
+            }
+
+            // Visuel provisoire de ce produit (SVG au nom du slug) : remplacé.
+            foreach ($product->images as $image) {
+                if ($image->path === 'products/'.$slug.'.svg') {
+                    ImageUpload::delete($image->path);
+                    $image->delete();
+                }
+            }
+
+            $product->load('images');
+            $product->images()->create([
+                'path' => ImageUpload::store($file, 'products'),
+                'sort_order' => (int) $product->images->max('sort_order') + 1,
+            ]);
+            $matched++;
+        }
+
+        $redirect = redirect()->route('admin.products.index')
+            ->with('success', $matched.' photo'.($matched > 1 ? 's ont' : ' a').' été rattachée'.($matched > 1 ? 's' : '').' à son produit.');
+
+        if ($unmatched !== []) {
+            $shown = array_slice($unmatched, 0, 8);
+            $redirect->with('warning', 'Aucun produit trouvé pour : '.implode(' ', $shown).(count($unmatched) > 8 ? ' …' : ''));
+        }
+
+        return $redirect;
+    }
+
+    /**
+     * Analyse le CSV et crée les produits valides (ou met à jour les
+     * existants quand la case correspondante est cochée).
+     *
+     * @return array{created: int, updated: int, skipped: int, errors: list<string>}
+     */
+    private function importCsv(UploadedFile $file, bool $updateExisting = false): array
     {
         $handle = fopen($file->getRealPath(), 'r');
 
@@ -314,7 +383,7 @@ class ProductController extends Controller
         if ($header === false) {
             fclose($handle);
 
-            return ['created' => 0, 'skipped' => 0, 'errors' => ['Le fichier CSV est vide.']];
+            return ['created' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => ['Le fichier CSV est vide.']];
         }
 
         $header = array_map(
@@ -336,6 +405,7 @@ class ProductController extends Controller
         $categoriesBySlug = Category::query()->get()->keyBy('slug');
 
         $created = 0;
+        $updated = 0;
         $skipped = 0;
         $errors = [];
         $lineNumber = 1;
@@ -384,8 +454,8 @@ class ProductController extends Controller
                 continue;
             }
 
-            $stock = $value('stock');
-            $stock = $stock === '' ? 0 : (int) $stock;
+            $stockRaw = $value('stock');
+            $stock = $stockRaw === '' ? 0 : (int) $stockRaw;
 
             if ($stock < 0) {
                 $errors[] = "Ligne {$lineNumber} : stock négatif.";
@@ -394,8 +464,9 @@ class ProductController extends Controller
             }
 
             $slug = Str::slug($name);
+            $existing = $slug !== '' ? Product::query()->where('slug', $slug)->first() : null;
 
-            if ($slug === '' || Product::query()->where('slug', $slug)->exists()) {
+            if ($slug === '' || ($existing !== null && ! $updateExisting)) {
                 $skipped++;
 
                 continue;
@@ -403,6 +474,41 @@ class ProductController extends Controller
 
             $unit = $value('unit');
             $description = $value('description');
+
+            if ($existing !== null) {
+                // Mise à jour d'un produit existant : seules les cellules
+                // remplies du CSV écrasent les valeurs actuelles.
+                $data = [
+                    'category_id' => $category->id,
+                    'price' => (int) $price,
+                    'old_price' => $oldPrice,
+                ];
+
+                if ($stockRaw !== '') {
+                    $data['stock'] = (int) $stockRaw;
+                }
+
+                if ($unit !== '') {
+                    $data['unit'] = mb_substr($unit, 0, 30);
+                }
+
+                if ($description !== '') {
+                    $data['description'] = $description;
+                }
+
+                if ($value('visible') !== '') {
+                    $data['is_visible'] = $this->csvBoolean($value('visible'), true);
+                }
+
+                if ($value('is_new') !== '') {
+                    $data['is_new'] = $this->csvBoolean($value('is_new'), false);
+                }
+
+                $existing->update($data);
+                $updated++;
+
+                continue;
+            }
 
             Product::query()->create([
                 'category_id' => $category->id,
@@ -422,7 +528,7 @@ class ProductController extends Controller
 
         fclose($handle);
 
-        return ['created' => $created, 'skipped' => $skipped, 'errors' => $errors];
+        return ['created' => $created, 'updated' => $updated, 'skipped' => $skipped, 'errors' => $errors];
     }
 
     private function csvBoolean(string $value, bool $default): bool

@@ -158,6 +158,7 @@ Route::prefix(config('mixora.admin_path', 'admin'))->name('admin.')->group(funct
             Route::get('products/export', [AdminProductController::class, 'export'])->name('products.export');
             Route::get('products/modele', [AdminProductController::class, 'template'])->name('products.template');
             Route::post('products/import', [AdminProductController::class, 'import'])->name('products.import');
+            Route::post('products/photos/import', [AdminProductController::class, 'importPhotos'])->name('products.photos.import');
             Route::post('products/{product}/toggle', [AdminProductController::class, 'toggle'])->name('products.toggle');
             Route::post('products/{product}/duplicate', [AdminProductController::class, 'duplicate'])->name('products.duplicate');
             Route::resource('products', AdminProductController::class)->except('show');

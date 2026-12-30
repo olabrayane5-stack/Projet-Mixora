@@ -26,6 +26,14 @@ stock faible et ruptures, dernières commandes et produits les plus vendus. Cliq
   (masquez-le) pour garder l'historique des ventes.
 - **Import / export CSV** : « Export CSV » télécharge tout le catalogue ; « Modèle CSV » donne le fichier à remplir
   pour importer plusieurs produits d'un coup (les produits dont le slug existe déjà sont ignorés).
+- **Mettre à jour prix et stocks en masse (sans développeur)** : exportez le catalogue, modifiez les prix et
+  stocks dans un tableur (Excel ou LibreOffice), réimportez le fichier en cochant
+  « Mettre à jour les produits existants » : prix, ancien prix, stock, descriptions et visibilité sont remplacés
+  pour les produits qui portent le même nom. Sans la case, les produits existants sont ignorés (aucun doublon).
+- **Photos en masse** : téléchargez les photos depuis Internet, renommez chaque fichier avec le nom du produit
+  (par exemple `savon-dove-barre-de-savon-creme-90-g.jpg`), sélectionnez-les toutes dans « Importer des photos
+  en masse » en bas de la page Produits : chacune sera rattachée automatiquement au produit qui porte ce nom,
+  et les visuels provisoires sont remplacés. Les fichiers sans produit correspondant sont signalés.
 
 ## 4. Rayons
 

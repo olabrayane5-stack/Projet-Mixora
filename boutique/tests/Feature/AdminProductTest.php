@@ -350,6 +350,67 @@ class AdminProductTest extends TestCase
             ->assertSessionHas('success');
 
         $this->assertSame(1, Product::query()->where('slug', 'produit-importe')->count());
+
+        // Troisième import avec mise à jour : prix, ancien prix, stock et
+        // description du produit existant sont remplacés, sans doublon.
+        $updatedCsv = "name,category,price,old_price,stock,unit,description,visible,is_new\n"
+            ."Produit importé,Beauté,3900,5200,9,pièce,Description mise à jour,1,1\n";
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.products.import'), [
+                'file' => UploadedFile::fake()->createWithContent('produits.csv', $updatedCsv),
+                'update_existing' => '1',
+            ])
+            ->assertSessionHas('success');
+
+        $this->assertSame(1, Product::query()->where('slug', 'produit-importe')->count());
+        $imported->refresh();
+        $this->assertSame(3900, $imported->price);
+        $this->assertSame(5200, $imported->old_price);
+        $this->assertSame(9, $imported->stock);
+        $this->assertSame('Description mise à jour', $imported->description);
+        $this->assertTrue($imported->is_new);
+    }
+
+    public function test_bulk_photo_import_matches_files_to_product_slugs_and_replaces_placeholders(): void
+    {
+        $savon = $this->product('savon-karite');
+
+        // Visuel provisoire emoji (SVG au nom du slug) sur un produit de test.
+        $placeholder = Product::query()->create([
+            'category_id' => $this->category('beaute')->id,
+            'name' => 'Produit Emoji',
+            'slug' => 'produit-emoji',
+            'price' => 1000,
+            'stock' => 3,
+            'unit' => 'pièce',
+            'is_visible' => true,
+        ]);
+        Storage::disk('public')->put('products/produit-emoji.svg', '<svg xmlns="http://www.w3.org/2000/svg"></svg>');
+        $placeholder->images()->create(['path' => 'products/produit-emoji.svg', 'sort_order' => 1]);
+
+        $this->actingAs($this->owner())
+            ->post(route('admin.products.photos.import'), [
+                'photos' => [
+                    UploadedFile::fake()->image('savon-karite.jpg'),
+                    UploadedFile::fake()->image('produit-emoji.jpg'),
+                    UploadedFile::fake()->image('produit-inconnu.jpg'),
+                ],
+            ])
+            ->assertRedirect(route('admin.products.index'))
+            ->assertSessionHas('success')
+            ->assertSessionHas('warning');
+
+        // Photo rattachée au savon par son nom de fichier.
+        $this->assertSame(1, $savon->images()->count());
+        Storage::disk('public')->assertExists($savon->images()->first()->path);
+
+        // Le visuel emoji provisoire est remplacé par la vraie photo.
+        $placeholder->refresh();
+        $this->assertSame(1, $placeholder->images()->count());
+        $this->assertStringEndsWith('.webp', $placeholder->images()->first()->path);
+        Storage::disk('public')->assertMissing('products/produit-emoji.svg');
+        Storage::disk('public')->assertExists($placeholder->images()->first()->path);
     }
 
     public function test_import_file_is_required_and_must_be_csv(): void
